@@ -29,6 +29,15 @@ done
 cp "$REPO/layouts/velin.json" "$REPO/layouts/velin.svg" "$HOME_DIR/layouts/"
 cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 
+# velin-agent: Velín's roles and `velin agent ...` on hc (agent/velin-agent.mjs, Node), on PATH, and the
+# templates velin-<role> for `hc run velin-coder "task"`.
+mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
+cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
+rm -f "$HOME_DIR/velin/agent/velin_agent.py"
+chmod +x "$HOME_DIR/velin/agent/velin-agent.mjs"
+ln -sf "$HOME_DIR/velin/agent/velin-agent.mjs" "$HOME/.local/bin/velin-agent"
+"$HOME_DIR/velin/agent/velin-agent.mjs" templates >/dev/null || echo "install.sh: velin-agent templates failed (is Velín's repo at velinRepo?)" >&2
+
 # Velín's own settings (the Nastavení dialog) live in velin/settings.json; the folder must exist.
 mkdir -p "$HOME_DIR/velin"
 

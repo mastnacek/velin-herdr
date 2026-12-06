@@ -1,0 +1,544 @@
+#!/usr/bin/env node
+// velin-agent: Velín's agent roles and `velin agent ...` for Herdr (Node, no dependencies).
+//
+// The roles are Velín's own layers, the same files Velín reads, so an edit counts in both apps:
+//   bundled  <velinRepo>/src/main/resources/roles.json (+ roles/prompts, roles/.claude/hooks)
+//   repo     <orchestrationRepo>/.velin/roles.json (when the bundled or user file names one)
+//   user     ~/.velin/roles.json, prompt copies ~/.velin/roles/prompts/<role>.md (user > repo > bundled)
+// velinRepo: ~/.config/herdr-app/velin/settings.json "velinRepo", else $VELIN_REPO, else ~/100_projects/velin.
+//
+// Commands (one JSON line out; exit 0 = ok, 1 = {"ok":false,"error":...,"code":...}):
+//   launch <role> [--model m]          exec claude for the role (Velín's LaunchPlan.local)
+//   argv <role> [--model m]            that command and its environment, nothing started
+//   agent list [--all]
+//   agent start <name> --role r [--cwd d] [--worktree task] [--model m] [--message text]
+//               [--notify parent|none] [--pane right|down]
+//         a new session (a tab in the starter's project); a pane beside it only with --pane
+//   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
+//   agent read <name> [--last n] | stop <name> | end <name>
+//   roles show | set <role> <field> <json> | add <id> | duplicate <id> | delete <id> | default <id>
+//   prompt show <role> | save <role> <file> | reset <role> | diff <role> <file>
+//   templates                          Herdr templates velin-<role> (hc run velin-coder "task")
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, unlinkSync, chmodSync, statSync, realpathSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HOME = homedir();
+const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
+const USER_FILE = join(VELIN_HOME, "roles.json");
+const USER_PROMPTS = join(VELIN_HOME, "roles", "prompts");
+const APP = process.env.HERDR_APP_HOME || join(HOME, ".config", "herdr-app");
+const CACHE = join(HOME, ".cache", "velin-herdr");
+const TEMPLATES = join(process.env.XDG_CONFIG_HOME || join(HOME, ".config"), "herdr-core", "templates");
+const ME = realpathSync(fileURLToPath(import.meta.url));
+const HERE = dirname(ME);
+const ROLES_DIR_TOKEN = "{ROLES_DIR}";
+const ID = /^[a-z][a-z0-9-]{1,31}$/;
+const NAME = /^[a-z0-9_-]{1,32}$/;
+const ORDER = ["orchestrator", "coder", "tester", "advisor", "reviewer", "kolega", "maintainer"];
+// the fields the editor may write; the rest of a role stays as the layers say
+const FIELDS = new Set(["label", "color", "icon", "robot", "disabled", "model", "effort", "permissionMode", "tools",
+  "allowedTools", "disallowedTools", "hooks", "addDirs", "noMcp", "mcpServers", "env", "fallbackModels", "autocompact",
+  "maxBudgetUsd", "translate", "worktree", "scratch", "cwd", "promptMode", "isolation"]);
+
+class Fail extends Error {
+  constructor(message, code = "error") { super(message); this.code = code; }
+}
+
+const out = (obj, code = 0) => { process.stdout.write(`${JSON.stringify(obj)}\n`); process.exit(code); };
+const expand = (p) => (typeof p === "string" && (p === "~" || p.startsWith("~/")) ? HOME + p.slice(1) : p);
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const lf = (s) => s.replace(/\r\n/g, "\n");
+
+function readJson(path) {
+  let text;
+  try { text = readFileSync(path, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; throw new Fail(`${path}: ${e.message}`, "bad_file"); }
+  try { return JSON.parse(text); } catch (e) { throw new Fail(`${path}: ${e.message}`, "bad_file"); }
+}
+
+function readText(path) {
+  try { return readFileSync(path, "utf8"); } catch { return null; }
+}
+
+function writeAtomic(path, text) {
+  mkdirSync(dirname(path), { recursive: true });
+  const tmp = join(dirname(path), `.${Date.now()}-${process.pid}.tmp`);
+  writeFileSync(tmp, text);
+  renameSync(tmp, path);
+}
+
+const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
+const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
+
+function which(cmd) {
+  const r = spawnSync("sh", ["-c", 'command -v "$1"', "sh", cmd], { encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+
+// -- the layers ------------------------------------------------------------------------------------
+
+function velinRepo() {
+  const s = readJson(join(APP, "velin", "settings.json")) || {};
+  return expand(s.velinRepo || process.env.VELIN_REPO || "~/100_projects/velin");
+}
+
+const bundledDir = () => join(velinRepo(), "src", "main", "resources", "roles");
+
+/** roles merged per role and field; null removes; other top-level keys replace */
+function merge(base, over) {
+  const res = { ...base };
+  for (const [k, v] of Object.entries(over || {})) {
+    if (k === "roles") {
+      const roles = Object.fromEntries(Object.entries(base.roles || {}).map(([r, f]) => [r, { ...f }]));
+      for (const [r, fields] of Object.entries(v || {})) {
+        if (fields === null) { delete roles[r]; continue; }
+        const cur = (roles[r] ??= {});
+        for (const [f, val] of Object.entries(fields)) {
+          if (val === null) delete cur[f]; else cur[f] = val;
+        }
+      }
+      res.roles = roles;
+    } else if (v === null) delete res[k];
+    else res[k] = v;
+  }
+  return res;
+}
+
+function layers() {
+  const bundled = readJson(join(velinRepo(), "src", "main", "resources", "roles.json"));
+  if (!bundled) throw new Fail(`Velín's roles.json not found in ${velinRepo()} (setting velinRepo)`, "no_velin");
+  const user = readJson(USER_FILE) || {};
+  const repoDir = String(user.orchestrationRepo || bundled.orchestrationRepo || "").trim();
+  const repo = repoDir ? readJson(join(expand(repoDir), ".velin", "roles.json")) : null;
+  return { bundled, repo: repo || {}, user, repoDir: repoDir ? expand(repoDir) : null };
+}
+
+function catalog() {
+  const L = layers();
+  const merged = merge(merge(L.bundled, L.repo), L.user);
+  const roles = merged.roles || {};
+  const ids = [...ORDER.filter((r) => r in roles), ...Object.keys(roles).filter((r) => !ORDER.includes(r))];
+  return { merged, ids, L };
+}
+
+function sourceOf(id, L) {
+  if (id in (L.bundled.roles || {})) return "bundled";
+  if (id in (L.repo.roles || {})) return "repo";
+  return "custom";
+}
+
+// -- prompts ---------------------------------------------------------------------------------------
+
+/** the repo's file, else the bundled one */
+function promptOriginal(role, repoDir) {
+  const name = role.prompt || "";
+  if (!name) return { text: "", where: "none" };
+  if (repoDir && isFile(join(repoDir, ".velin", name))) return { text: readText(join(repoDir, ".velin", name)), where: "repo" };
+  const f = join(bundledDir(), name);
+  return isFile(f) ? { text: readText(f), where: "bundled" } : { text: "", where: "none" };
+}
+
+function promptApplying(id, role, repoDir) {
+  const copy = join(USER_PROMPTS, `${id}.md`);
+  return isFile(copy) ? { text: readText(copy), where: "user" } : promptOriginal(role, repoDir);
+}
+
+// -- the launch (Velín's LaunchPlan.local + interactiveCommand) -----------------------------------
+
+function mcpConfig(names) {
+  const servers = (readJson(join(HOME, ".claude.json")) || {}).mcpServers || {};
+  return { mcpServers: Object.fromEntries(names.filter((n) => n in servers).map((n) => [n, servers[n]])) };
+}
+
+function plan(id, cwd, modelOverride) {
+  const { merged, L } = catalog();
+  const role = (merged.roles || {})[id];
+  if (!role) throw new Fail(`unknown role ${id}`, "no_role");
+  if (role.disabled) throw new Fail(`role ${id} is switched off`, "disabled");
+  const run = join(CACHE, "launch");
+  mkdirSync(run, { recursive: true });
+  const stamp = `${id}-${process.pid}-${Date.now()}`;
+  const args = [];
+  const env = {};
+
+  let text = promptApplying(id, role, L.repoDir).text;
+  const local = join(cwd, "prompts", `${id}.local.md`);
+  if (isFile(local)) text += `\n\n${readText(local)}`;
+  if (role.orchestrator || id === "orchestrator") text += `\n\n${readText(join(HERE, "control-prompt.md")) ?? ""}`;
+  if (text.trim()) {
+    const f = join(run, `${stamp}-rules.md`);
+    writeFileSync(f, text.split(ROLES_DIR_TOKEN).join(bundledDir()));
+    args.push(role.promptMode === "replace" ? "--system-prompt-file" : "--append-system-prompt-file", f);
+  }
+
+  const settings = {};
+  const plugins = role.translate ? {} : { "cc-prompt-translate@mastnacek": false };
+  Object.assign(plugins, role.plugins || {});
+  if (Object.keys(plugins).length) settings.enabledPlugins = plugins;
+  const hooks = merged.hooks || {};
+  const pre = (role.hooks || []).map((h) => {
+    const spec = hooks[h];
+    if (!spec) throw new Fail(`role ${id}: unknown hook ${h}`, "bad_role");
+    return { matcher: spec.matcher ?? ".*", hooks: [{ type: "command", command: `bash "${join(bundledDir(), spec.script)}"` }] };
+  });
+  if (pre.length) settings.hooks = { PreToolUse: pre };
+  if (Object.keys(settings).length) {
+    const f = join(run, `${stamp}-settings.json`);
+    writeFileSync(f, JSON.stringify(settings));
+    args.push("--settings", f);
+  }
+
+  if (role.disallowedTools?.length) args.push("--disallowedTools", role.disallowedTools.join(","));
+  const tools = role.tools || [];
+  if (tools.length) args.push("--tools", tools.join(","));
+  const allowed = [...tools, ...(role.allowedTools || []).filter((t) => !tools.includes(t))];
+  if (allowed.length) args.push("--allowedTools", allowed.join(","));
+  if (role.mcpServers?.length) {
+    const f = join(run, `${stamp}-mcp.json`); // the servers may hold tokens: a file only the owner reads
+    writeFileSync(f, JSON.stringify(mcpConfig(role.mcpServers)));
+    chmodSync(f, 0o600);
+    args.push("--strict-mcp-config", "--mcp-config", f);
+  } else if (role.noMcp) {
+    args.push("--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}');
+  }
+  const dirs = (role.addDirs || []).map(expand);
+  if (role.scratch && process.env.AGENT_SCRATCH) dirs.push(process.env.AGENT_SCRATCH);
+  for (const d of dirs) args.push("--add-dir", d);
+  if (role.fallbackModels?.length) args.push("--fallback-model", role.fallbackModels.join(","));
+  if (role.autocompact) args.push("--autocompact", String(role.autocompact));
+  if (role.staticPrompt) args.push("--exclude-dynamic-system-prompt-sections");
+  if (role.permissionPrompts) args.push("--permission-prompts", role.permissionPrompts);
+  for (const d of role.pluginDirs || []) args.push("--plugin-dir", expand(d));
+  if (role.isolation === "safe") args.push("--safe-mode");
+  else if (role.isolation === "restricted") args.push("--restricted");
+  if (role.settingSources?.length) args.push("--setting-sources", role.settingSources.join(","));
+  if (role.noSlashCommands) args.push("--disable-slash-commands");
+  if (role.maxBudgetUsd > 0) args.push("--max-budget-usd", String(role.maxBudgetUsd));
+  if (role.noPersistence) args.push("--no-session-persistence");
+
+  for (const [k, v] of Object.entries(merged.env || {})) env[k] = String(v);
+  for (const [k, v] of Object.entries(role.env || {})) env[k] = String(v);
+  env.CC_ROLE = id;
+  const prepend = (merged.pathPrepend || []).map(expand).join(":");
+  if (prepend) env.PATH = `${prepend}:${process.env.PATH || ""}`;
+  const model = modelOverride || role.model || "";
+  const cmd = [which("claude") || "claude", "--permission-mode", role.permissionMode || "default"];
+  if (model) cmd.push("--model", model);
+  if (role.effort) cmd.push("--effort", role.effort);
+  return { argv: [...cmd, ...args], env, cwd: role.cwd ? expand(role.cwd) : cwd };
+}
+
+// -- hc ---------------------------------------------------------------------------------------------
+
+function hc(args, check = true) {
+  const r = spawnSync("hc", args, { encoding: "utf8" });
+  if (check && r.status !== 0) throw new Fail((r.stderr || r.stdout || "").trim() || `hc ${args[0]} failed`, "hc");
+  return r;
+}
+
+function terminal(name) {
+  const r = hc(["get", name, "--json"], false);
+  if (r.status !== 0) throw new Fail(`no agent ${name}`, "no_agent");
+  return JSON.parse(r.stdout);
+}
+
+// hc reports the agent's status as { app, state, msg } (or nothing for a plain program)
+const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.state : t.status) ?? null;
+
+function worktree(cwd, task) {
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(task)) throw new Fail(`bad worktree name ${task}`, "bad_args");
+  const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  if (top.status !== 0) throw new Fail(`${cwd} is not in a git repository (--worktree needs one)`, "no_repo");
+  const root = top.stdout.trim();
+  const wt = join(root, ".claude", "worktrees", task);
+  if (isDir(wt)) return wt;
+  const branch = `agent/${task}`;
+  const has = spawnSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).status === 0;
+  const r = spawnSync("git", ["-C", root, "worktree", "add", wt, ...(has ? [branch] : ["-b", branch])], { encoding: "utf8" });
+  if (r.status !== 0) throw new Fail(r.stderr.trim(), "worktree");
+  return wt;
+}
+
+function assistantTexts(path, last) {
+  const text = readText(path);
+  if (!text) return [];
+  const texts = [];
+  for (const line of text.split("\n")) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (e.type !== "assistant" || e.isSidechain) continue;
+    const t = (e.message?.content || []).filter((c) => c?.type === "text" && c.text?.trim()).map((c) => c.text).join("\n");
+    if (t) texts.push(t);
+  }
+  return texts.slice(-last);
+}
+
+function opt(args, name, def = undefined) {
+  const i = args.indexOf(name);
+  if (i < 0) return def;
+  if (i + 1 >= args.length) throw new Fail(`${name} needs a value`, "bad_args");
+  const v = args[i + 1];
+  args.splice(i, 2);
+  return v;
+}
+
+function flag(args, name) {
+  const i = args.indexOf(name);
+  if (i < 0) return false;
+  args.splice(i, 1);
+  return true;
+}
+
+function agent(args) {
+  const cmd = args.shift();
+  if (!cmd) throw new Fail("agent list|start|send|wait|read|stop|end", "bad_args");
+  if (cmd === "list") {
+    const all = flag(args, "--all");
+    const me = process.env.HC_TERMINAL_ID;
+    const ts = JSON.parse(hc(["ls", "--json"]).stdout || "{}").terminals || [];
+    return { ok: true, agents: ts.filter((t) => all || !me || t.parent === me)
+      .map((t) => ({ name: t.name || t.address, address: t.address, state: t.state, status: stateOf(t), where: t.where, parent: t.parent ?? null })) };
+  }
+  const name = args.shift();
+  if (!name) throw new Fail(`agent ${cmd} needs a name`, "bad_args");
+
+  if (cmd === "start") {
+    const role = opt(args, "--role");
+    if (!role) throw new Fail("--role is required", "bad_args");
+    let cwd = resolve(expand(opt(args, "--cwd", process.cwd())));
+    const task = opt(args, "--worktree");
+    const model = opt(args, "--model");
+    const message = opt(args, "--message", "");
+    const notify = opt(args, "--notify", "parent");
+    const pane = opt(args, "--pane");
+    for (const unused of ["--task", "--project", "--parent"]) opt(args, unused);
+    if (pane !== undefined && pane !== "right" && pane !== "down") throw new Fail("--pane is right or down", "bad_args");
+    if (!NAME.test(name)) throw new Fail("a name is 1-32 of a-z 0-9 - _", "bad_args");
+    if (task) cwd = worktree(cwd, task);
+    plan(role, cwd, model); // a bad role is refused before anything starts
+    const launch = `node "${ME}" launch ${role}${model ? ` --model ${model}` : ""}`;
+    const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
+    if (notify === "none") common.push("--no-notify");
+    let r;
+    if (message) {
+      // a one-off template: core starts the agent, waits for its first status, then sends the task
+      mkdirSync(TEMPLATES, { recursive: true });
+      const tpl = join(TEMPLATES, `velin-run-${name}.md`);
+      writeFileSync(tpl, `---\ndescription: Velín ${role} (${name})\ncommand: ${launch}\n---\nYou are the ${role} of Velín. Task from the orchestrator:\n`);
+      try { r = hc([...common, `velin-run-${name}`, message], false); } finally { try { unlinkSync(tpl); } catch {} }
+    } else {
+      r = hc([...common, "sh", "-c", launch], false);
+    }
+    if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
+    const address = terminal(name).address;
+    // a session of its own (a tab in the starter's project), or a pane beside the starter when asked
+    spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8" });
+    return { ok: true, name, address, role, cwd, place: pane || "tab", sent: Boolean(message) };
+  }
+  if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }
+  if (cmd === "wait") {
+    const until = opt(args, "--until", "idle");
+    const end = Date.now() + Number(opt(args, "--timeout", "1800000"));
+    sleep(1500); // a message sent just now may not have started the turn yet
+    for (;;) {
+      const t = terminal(name);
+      const s = stateOf(t);
+      if (t.state !== "live") {
+        if (until === "ended") return { ok: true, state: "ended" };
+        throw new Fail(`${name} has ended`, "ended");
+      }
+      if (until === "approval" && s === "blocked") return { ok: true, state: s };
+      if (until === "idle") {
+        if (s === "blocked") throw new Fail(`${name} waits for the user's approval`, "approval");
+        if (s === "idle" || s === "done") return { ok: true, state: s };
+      }
+      if (Date.now() > end) throw new Fail(`${name}: timeout`, "timeout");
+      sleep(2000);
+    }
+  }
+  if (cmd === "read") {
+    const last = Number(opt(args, "--last", "1"));
+    const t = terminal(name);
+    const path = (readJson(join(CACHE, "status", `${t.address}.json`)) || {}).transcript_path;
+    if (!path) throw new Fail(`${name}: no transcript yet`, "no_transcript");
+    return { ok: true, texts: assistantTexts(path, last) };
+  }
+  if (cmd === "stop") { hc(["interrupt", name]); return { ok: true }; }
+  if (cmd === "end") {
+    hc(["kill", name]);
+    for (let i = 0; i < 60; i++) {
+      if (terminal(name).state !== "live") return { ok: true, state: "exited" };
+      sleep(500);
+    }
+    return { ok: true, state: "ending" };
+  }
+  throw new Fail(`unknown agent command ${cmd}`, "bad_args");
+}
+
+// -- roles (the editor writes the user layer only, as Velín's RoleLayers) --------------------------
+
+const saveUser = (u) => writeAtomic(USER_FILE, `${JSON.stringify(u, null, 2)}\n`);
+
+function roles(args) {
+  const cmd = args.shift();
+  if (!cmd) throw new Fail("roles show|set|add|duplicate|delete|default", "bad_args");
+  const { merged, ids, L } = catalog();
+  const all = merged.roles || {};
+  const lower = merge(L.bundled, L.repo).roles || {};
+  if (cmd === "show") {
+    return { ok: true, user_file: USER_FILE, velin_repo: velinRepo(), roles: ids.map((id) => {
+      const role = all[id];
+      const source = sourceOf(id, L);
+      const mine = (L.user.roles || {})[id] || {};
+      const repoMine = (L.repo.roles || {})[id] || {};
+      return { id, role, source, overridden: source !== "custom" && Object.keys(mine).length > 0,
+        fields: Object.fromEntries(Object.keys(role).map((f) => [f, f in mine ? "user" : f in repoMine ? "repo" : "bundled"])),
+        prompt: promptApplying(id, role, L.repoDir).where, orchestrator: Boolean(role.orchestrator || id === "orchestrator") };
+    }) };
+  }
+  const id = args.shift();
+  if (!id) throw new Fail(`roles ${cmd} needs a role id`, "bad_args");
+  const u = L.user;
+  const mine = (u.roles ??= {});
+  if (cmd === "set") {
+    if (args.length !== 2) throw new Fail("roles set <role> <field> <json>", "bad_args");
+    const [field, raw] = args;
+    if (!FIELDS.has(field)) throw new Fail(`field ${field} cannot be edited here`, "refused");
+    if (!all[id]) throw new Fail(`unknown role ${id}`, "no_role");
+    if (field === "disabled" && all[id].orchestrator) throw new Fail("the orchestrator cannot be switched off", "refused");
+    const value = JSON.parse(raw);
+    const cur = (mine[id] ??= {});
+    if (value === null || value === "" || (Array.isArray(value) && !value.length)) {
+      delete cur[field];
+      if (field === "disabled" && lower[id]?.disabled) cur.disabled = false;
+    } else cur[field] = value;
+    if (!Object.keys(cur).length && id in lower) delete mine[id];
+    saveUser(u);
+    return { ok: true };
+  }
+  if (cmd === "add") {
+    if (!ID.test(id) || all[id]) throw new Fail("the id is [a-z][a-z0-9-]{1,31} and no role may have it", "refused");
+    const { color, icon, label, robot, orchestrator, ...base } = all.coder || {};
+    mine[id] = { ...base, label: id, custom: true };
+    saveUser(u);
+    return { ok: true, id };
+  }
+  if (cmd === "duplicate") {
+    if (!all[id]) throw new Fail(`unknown role ${id}`, "no_role");
+    let n = 2;
+    while (all[`${id}-${n}`]) n++;
+    const { orchestrator, ...src } = all[id];
+    mine[`${id}-${n}`] = { ...src, label: `${src.label || id} ${n}`, custom: true };
+    saveUser(u);
+    return { ok: true, id: `${id}-${n}` };
+  }
+  if (cmd === "delete") {
+    if (all[id]?.orchestrator || sourceOf(id, L) !== "custom") throw new Fail("only a custom role can be deleted", "refused");
+    delete mine[id];
+    try { unlinkSync(join(USER_PROMPTS, `${id}.md`)); } catch {}
+    saveUser(u);
+    return { ok: true };
+  }
+  if (cmd === "default") {
+    if (sourceOf(id, L) === "custom") throw new Fail("a custom role has no default", "refused");
+    delete mine[id];
+    saveUser(u);
+    return { ok: true };
+  }
+  throw new Fail(`unknown roles command ${cmd}`, "bad_args");
+}
+
+function prompt(args) {
+  const [cmd, id, file] = args;
+  if (!cmd || !id) throw new Fail("prompt show|save|reset|diff <role> [file]", "bad_args");
+  const { merged, L } = catalog();
+  const role = (merged.roles || {})[id];
+  if (!role) throw new Fail(`unknown role ${id}`, "no_role");
+  const original = promptOriginal(role, L.repoDir);
+  const copy = join(USER_PROMPTS, `${id}.md`);
+  if (cmd === "show") {
+    const a = promptApplying(id, role, L.repoDir);
+    return { ok: true, text: a.text, source: a.where, original: original.text, original_source: original.where };
+  }
+  if (cmd === "save") {
+    const text = lf(readText(file) ?? "");
+    if (text === lf(original.text)) { try { unlinkSync(copy); } catch {} return { ok: true, copy: false }; }
+    writeAtomic(copy, text);
+    return { ok: true, copy: true };
+  }
+  if (cmd === "reset") { try { unlinkSync(copy); } catch {} return { ok: true }; }
+  if (cmd === "diff") return { ok: true, diff: diff(lf(original.text), lf(readText(file) ?? ""), `${id} (${original.where})`, `${id} (upraveno)`) };
+  throw new Fail(`unknown prompt command ${cmd}`, "bad_args");
+}
+
+/** a unified diff with 3 lines of context (LCS over lines; prompts are small) */
+function diff(a, b, nameA, nameB) {
+  const x = a.split("\n"), y = b.split("\n");
+  const n = x.length, m = y.length;
+  const L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && x[i] === y[j]) { ops.push([" ", x[i], i, j]); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(["+", y[j], i, j]); j++; }
+    else { ops.push(["-", x[i], i, j]); i++; }
+  }
+  const changed = ops.map((o, k) => (o[0] !== " " ? k : -1)).filter((k) => k >= 0);
+  if (!changed.length) return "";
+  let text = `--- ${nameA}\n+++ ${nameB}\n`;
+  let k = 0;
+  while (k < changed.length) {
+    let start = Math.max(0, changed[k] - 3), end = Math.min(ops.length, changed[k] + 4);
+    while (k + 1 < changed.length && changed[k + 1] - 3 <= end) { k++; end = Math.min(ops.length, changed[k] + 4); }
+    const hunk = ops.slice(start, end);
+    const a0 = hunk[0][2], b0 = hunk[0][3];
+    text += `@@ -${a0 + 1},${hunk.filter((o) => o[0] !== "+").length} +${b0 + 1},${hunk.filter((o) => o[0] !== "-").length} @@\n`;
+    text += hunk.map((o) => o[0] + o[1]).join("\n") + "\n";
+    k++;
+  }
+  return text;
+}
+
+function templates() {
+  const { merged, ids } = catalog();
+  mkdirSync(TEMPLATES, { recursive: true });
+  const made = [];
+  for (const id of ids) {
+    const role = merged.roles[id];
+    const f = join(TEMPLATES, `velin-${id}.md`);
+    if (role.disabled) { try { unlinkSync(f); } catch {} continue; }
+    writeFileSync(f, `---\ndescription: Velín ${role.label || id} (${role.model || "default model"})\ncommand: node "${ME}" launch ${id}\n---\nYou are the ${id} of Velín. Your task:\n`);
+    made.push(`velin-${id}`);
+  }
+  return { ok: true, templates: made };
+}
+
+function main(argv) {
+  const args = [...argv];
+  const cmd = args.shift();
+  try {
+    if (!cmd) out({ ok: false, error: "launch|argv|agent|roles|prompt|templates", code: "bad_args" }, 1);
+    if (cmd === "launch" || cmd === "argv") {
+      const id = args.shift();
+      if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
+      const p = plan(id, process.cwd(), opt(args, "--model"));
+      if (cmd === "argv") out({ ok: true, ...p });
+      // Node cannot exec: run claude with the terminal and pass its exit code on. Ctrl+C and Ctrl+\ are
+      // claude's (the whole process group gets them): with a handler Node does not end and orphan it.
+      for (const sig of ["SIGINT", "SIGQUIT", "SIGTSTP"]) process.on(sig, () => {});
+      const r = spawnSync(p.argv[0], p.argv.slice(1), { stdio: "inherit", cwd: p.cwd, env: { ...process.env, ...p.env } });
+      process.exit(r.status ?? 1);
+    }
+    const fn = { agent, roles, prompt, templates }[cmd];
+    if (!fn) throw new Fail(`unknown command ${cmd}`, "bad_args");
+    out(fn(args));
+  } catch (e) {
+    out({ ok: false, error: e.message, code: e.code || "error" }, 1);
+  }
+}
+
+main(process.argv.slice(2));
