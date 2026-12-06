@@ -1,0 +1,110 @@
+// Slice sidepanel (Velín's features/sidepanel): the column beside the conversation without the robot.
+// Context ("◔ Kontext 23 %", a bar green < 60 %, amber < 80 %, red; "46k / 200k tokenů"), plan usage
+// (5h / 7d, green < 70 %, amber < 90 %, red, "↻ 2h13m"), info (model, effort, session, cost, lines),
+// MCP servers and skills (foldable), the folder and branch.
+// Data: the statusline JSON (context, limits, info) and session.js (MCP, skills, from the transcript).
+// The slice imports no other slice.
+
+import { div } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
+import { until, kilo } from "../../shared/format.js";
+
+const EFFORT = { low: "nízké", medium: "střední", high: "vysoké", xhigh: "velmi vysoké", max: "maximální" };
+const MCP_MARK = { ok: ["✓", "done"], auth: ["○", "dim"], pending: ["…", "muted"], failed: ["✕", "blocked"] };
+const MCP_HINT = { ok: "Připojen", auth: "Čeká na přihlášení", pending: "Připojuje se", failed: "Nepřipojil se" };
+
+function bar(t, percent, color) {
+  const p = Math.max(0, Math.min(100, percent ?? 0));
+  return div().w_full().h(7).rounded(4).bg(t.raised).child(div().h_full().rounded(4).bg(color).w(`${p}%`));
+}
+
+/** context use: hidden before the first message */
+export function context(t, ctx) {
+  if (!ctx) return null;
+  const pct = ctx.used_percentage ?? 0;
+  const color = pct >= 80 ? t.blocked : pct >= 60 ? t.ansi3 : t.done;
+  return v_flex().gap(4)
+    .child(div().font_semibold().text_size(13).text_color(color).child(`◔ Kontext ${Math.round(pct)} %`))
+    .child(bar(t, pct, color))
+    .child(div().text_color(t.muted).child(`${kilo(ctx.total_input_tokens)} / ${kilo(ctx.context_window_size)} tokenů`));
+}
+
+function limit(t, label, l) {
+  if (!l) return null;
+  const pct = Math.round(l.used_percentage ?? 0);
+  const color = pct >= 90 ? t.blocked : pct >= 70 ? t.ansi3 : t.done;
+  return v_flex().gap(4)
+    .child(h_flex().gap(8).text_color(t.muted)
+      .child(`${label} ${pct} %`)
+      .when(Boolean(l.resets_at), (el) => el.child(div().text_color(t.dim).child(`↻ ${until(l.resets_at)}`))))
+    .child(bar(t, pct, color));
+}
+
+/** plan usage, per known window */
+export function limits(t, rl) {
+  return rl ? [limit(t, "5h", rl.five_hour), limit(t, "7d", rl.seven_day)].filter(Boolean) : [];
+}
+
+/** model, effort, session, cost, lines */
+export function info(t, s) {
+  if (!s) return null;
+  return v_flex().gap(1).text_color(t.muted)
+    .child(div().text_color(t.foreground).child(s.model?.display_name ?? ""))
+    .when(Boolean(s.effort?.level), (e) => e.child(div().child(`effort ${EFFORT[s.effort.level] ?? s.effort.level}`)))
+    .child(div().child(`relace ${(s.session_id ?? "").slice(0, 8)}`))
+    .when(s.cost?.total_cost_usd != null, (e) => e.child(div().child(`cena ~$${s.cost.total_cost_usd.toFixed(3)}`)))
+    .when(Boolean(s.cost?.total_lines_added || s.cost?.total_lines_removed), (e) => e.child(h_flex().gap(6)
+      .child(div().text_color(t.done).child(`+${s.cost.total_lines_added ?? 0}`))
+      .child(div().text_color(t.blocked).child(`−${s.cost.total_lines_removed ?? 0}`))
+      .child(div().child("řádků"))));
+}
+
+/** MCP servers: "MCP 6 ✓ 9 přihlásit", the list when open; fold(id) gives the click handler */
+export function mcp(t, list, open, fold) {
+  if (!list?.length) return null;
+  const count = (state) => list.filter((m) => m.state === state).length;
+  const ok = count("ok"), auth = count("auth"), failed = count("failed");
+  return v_flex().gap(2)
+    .child(h_flex().id("mcp-head").gap(8).items_center().cursor_pointer().on_click(fold("mcp"))
+      .child(div().text_color(t.dim).child(open ? "▾" : "▸"))
+      .child(div().font_semibold().text_color(t.foreground).child("MCP"))
+      .child(div().text_color(t.done).child(`${ok} ✓`))
+      .when(failed > 0, (el) => el.child(div().text_color(t.blocked).child(`${failed} ✕`)))
+      .when(auth > 0, (el) => el.child(div().text_color(t.dim).child(`${auth} přihlásit`))))
+    .when(open, (el) => el.children(list.map((m) => {
+      const [mark, color] = MCP_MARK[m.state] ?? ["?", "muted"];
+      return h_flex().gap(6).min_w(0).text_color(m.state === "ok" ? t.foreground : t.muted).tooltip(MCP_HINT[m.state] ?? m.state)
+        .child(div().flex_none().text_color(t[color]).child(mark))
+        .child(div().truncate().child(m.name));
+    })));
+}
+
+/** skills: "Skilly 49 2 použity", used ones first when open */
+export function skills(t, sk, open, fold) {
+  if (!sk?.count) return null;
+  const usedMap = sk.used ?? {};
+  const used = Object.entries(usedMap).sort((a, b) => b[1] - a[1]);
+  const n = used.length;
+  return v_flex().gap(2)
+    .child(h_flex().id("skills-head").gap(8).items_center().cursor_pointer().on_click(fold("skills"))
+      .child(div().text_color(t.dim).child(open ? "▾" : "▸"))
+      .child(div().font_semibold().text_color(t.foreground).child("Skilly"))
+      .child(div().text_color(t.muted).child(String(sk.count)))
+      .when(n > 0, (el) => el.child(div().text_color(t.accent).child(`${n} ${n === 1 ? "použit" : n < 5 ? "použity" : "použito"}`))))
+    .when(open, (el) => el
+      .children(used.map(([name, k]) => h_flex().gap(6).min_w(0)
+        .child(div().flex_none().text_color(t.accent).child("●"))
+        .child(div().truncate().text_color(t.foreground).child(name))
+        .child(div().flex_none().text_color(t.dim).child(`${k}×`))))
+      .children((sk.names ?? []).filter((x) => !(x in usedMap)).map((name) => h_flex().gap(6).min_w(0)
+        .child(div().flex_none().text_color(t.dim).child("·"))
+        .child(div().truncate().text_color(t.muted).child(name)))));
+}
+
+/** the session's folder and git branch */
+export function place(t, pane, home) {
+  if (!pane?.cwd && !pane?.branch) return null;
+  return v_flex().gap(1).pt(6).border_t(1).border_color(t.border).text_size(11).text_color(t.dim)
+    .when(Boolean(pane.branch), (e) => e.child(div().truncate().child(`⎇ ${pane.branch}`)))
+    .when(Boolean(pane.cwd), (e) => e.child(div().truncate().tooltip(pane.cwd).child(pane.cwd.replace(home, "~"))));
+}

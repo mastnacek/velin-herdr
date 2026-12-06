@@ -98,6 +98,36 @@
           }
         }
       }
+    },
+    "robot": {
+      "kind": "switch",
+      "label": "Plynulý robot",
+      "description": "Robot jako ve Velínu, 10 snímků za sekundu (překresluje okno, jen když je vidět). Vypnuto šetří baterii: robot jen střídá dva snímky.",
+      "default": true
+    },
+    "robot_sleep": {
+      "kind": "choice",
+      "label": "Robot usne po",
+      "description": "Jak dlouho robot čeká, než usne (Velín: robot.sleepMin).",
+      "default": "5",
+      "choices": [
+        {
+          "value": "0",
+          "label": "nikdy"
+        },
+        {
+          "value": "5",
+          "label": "5 min"
+        },
+        {
+          "value": "15",
+          "label": "15 min"
+        },
+        {
+          "value": "30",
+          "label": "30 min"
+        }
+      ]
     }
   },
   "children": [

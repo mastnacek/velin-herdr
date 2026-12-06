@@ -15,7 +15,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Sezení (vlevo) | `velin-sessions` | taby aktivního projektu se stavem a časem, pod nimi pomocníci spuštění přes `hc run`; `+` nové sezení Claude Code |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, větev; Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
-| Boční panel (vpravo) | `velin-side` | robot podle toho, co agent dělá (čte, píše, přemýšlí, čeká, hotovo, chyba, spí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité) |
+| Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité) |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu; layout bere day (světlý) a night (tmavý); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
 
 ### Údaje v bočním panelu (Claude Code)
@@ -65,8 +65,29 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
 - `herdr-app check ~/.config/herdr-app/mods/<mod>` musí projít, `herdr-app status` nesmí hlásit chyby.
 - `herdr-app shot obrazek.png` uloží snímek okna.
 - Motivy: `python3 tools/themes.py` (palety jsou opsané z `cz.velin.shared.core.Palette`).
-- Robot: `tools/robot.sh [robot_sheet.png]` vyřízne dva snímky na stav ze sprite sheetu Velínu
-  (potřebuje ImageMagick). Herdr neumí přehrávat GIF ani krokovat obrázky nativně, proto panel
-  střídá dva snímky přes `loop("opacity")` a časovač nepoužívá (ten by překresloval celé okno).
+- Robot: `tools/robot.sh [složka icons Velínu]` zkopíruje sprite sheety Velínu (výchozí i podle rolí)
+  zvětšené 2× bez vyhlazování a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
+  Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
+  usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
+  (Nastavení > Vzhled), viditelném okně a zobrazeném panelu; vypnuto = dva snímky střídané nativně.
+  Robot podle role: název tabu nebo panelu obsahuje coder, tester, reviewer, advisor nebo kolega.
+
+### Struktura (VSA jako Velín)
+
+Každý mod je obrazovka; mod s více částmi má `features/<slice>/` (slice nesahá do jiného slicu,
+čistá pravidla v `model/`), sdílené čisté pomocníky v `shared/` a `main.js` jen skládá (wiring).
+
+```
+mods/velin-side/
+  main.js                      wiring: zobrazený agent, data, složení slicu
+  features/avatar/             robot (Velín features/avatar)
+    model/sequence.js          RobotSequence: stav → sekvence, usínání, projížďka
+    robot.js                   RobotAvatar: přehrávač, brýle, klik; Avatar: časovač snímků
+    sheets/                    sprite sheety + sheets.js (tools/robot.sh)
+  features/sidepanel/          kontext, limity, info, MCP, skilly (Velín features/sidepanel)
+    sidepanel.js, session.js, session.py
+  shared/agent.js              agent jako Conversation Velínu (stav, čtení, konec tahu)
+  shared/format.js             časy a velikosti
+```
 
 API Herdru je popsané v `~/.config/herdr-app/AGENTS.md`, `herdr.d.ts` a `gpui-kit.d.ts`.
