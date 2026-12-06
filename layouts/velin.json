@@ -3,16 +3,114 @@
   "type": "column",
   "title": "Velín",
   "preview": "layouts/velin.svg",
-  "theme": { "light": "velin-day", "dark": "velin-night" },
+  "theme": {
+    "light": "velin-day",
+    "dark": "velin-night"
+  },
   "background": "canvas",
-  "terminal_padding": [12, 10],
+  "terminal_padding": [
+    12,
+    10
+  ],
+  "options": {
+    "gap": {
+      "kind": "choice",
+      "label": "Mezera mezi panely",
+      "description": "Jako ve Velínu: vypnuto = ploché panely bez mezer.",
+      "default": "8",
+      "choices": [
+        {
+          "value": "0",
+          "label": "Vypnuto"
+        },
+        {
+          "value": "4",
+          "label": "4 px"
+        },
+        {
+          "value": "8",
+          "label": "8 px"
+        },
+        {
+          "value": "12",
+          "label": "12 px"
+        }
+      ],
+      "set": {
+        "0": {
+          "body": {
+            "padding": 0,
+            "gap": 0
+          },
+          "sessions": {
+            "radius": 0
+          },
+          "side": {
+            "radius": 0
+          },
+          "chat": {
+            "content": {
+              "pane": {
+                "gap": 0,
+                "radius": 0
+              }
+            }
+          }
+        },
+        "4": {
+          "body": {
+            "padding": 4,
+            "gap": 4
+          },
+          "sessions": {
+            "radius": 8
+          },
+          "side": {
+            "radius": 8
+          },
+          "chat": {
+            "content": {
+              "pane": {
+                "gap": 4,
+                "radius": 8
+              }
+            }
+          }
+        },
+        "12": {
+          "body": {
+            "padding": 12,
+            "gap": 12
+          },
+          "sessions": {
+            "radius": 8
+          },
+          "side": {
+            "radius": 8
+          },
+          "chat": {
+            "content": {
+              "pane": {
+                "gap": 12,
+                "radius": 8
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "children": [
     {
       "id": "projects",
       "type": "block",
-      "size": { "px": 40 },
+      "size": {
+        "px": 40
+      },
       "window_drag": true,
-      "content": { "mod": "velin-projects" }
+      "content": {
+        "mod": "velin-projects"
+      }
     },
     {
       "id": "body",
@@ -23,12 +121,19 @@
         {
           "id": "sessions",
           "type": "block",
-          "size": { "px": 260 },
+          "size": {
+            "px": 260
+          },
           "min": 200,
           "max": 420,
           "radius": 8,
-          "border": { "width": 1, "color": "border" },
-          "content": { "mod": "velin-sessions" }
+          "border": {
+            "width": 1,
+            "color": "border"
+          },
+          "content": {
+            "mod": "velin-sessions"
+          }
         },
         {
           "id": "center",
@@ -44,10 +149,18 @@
                   "gap": 8,
                   "radius": 8,
                   "background": "background",
-                  "border": { "width": 1, "color": "border" },
-                  "focus": { "width": 1, "color": "accent" },
+                  "border": {
+                    "width": 1,
+                    "color": "border"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
                   "header": {
-                    "content": { "mod": "pane" },
+                    "content": {
+                      "mod": "velin-pane"
+                    },
                     "height": 30,
                     "position": "top",
                     "reveal": "always"
@@ -61,12 +174,19 @@
         {
           "id": "side",
           "type": "block",
-          "size": { "px": 280 },
+          "size": {
+            "px": 280
+          },
           "min": 220,
           "max": 480,
           "radius": 8,
-          "border": { "width": 1, "color": "border" },
-          "content": { "mod": "velin-side" }
+          "border": {
+            "width": 1,
+            "color": "border"
+          },
+          "content": {
+            "mod": "velin-side"
+          }
         }
       ]
     }

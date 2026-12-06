@@ -1,0 +1,97 @@
+// Velín's session header over each pane: the program, the session name, a state pill
+// (Pracuje / Čeká na vás / Hotovo / Připraven), the folder and git branch, and on the right
+// Zastavit (interrupts the agent's turn) and Ukončit relaci (asks, then closes the pane and its
+// terminal). Split and zoom show on hover. One copy per pane: props().pane, props().terminal.
+
+import { View, div, svg, image } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { panes, props, run, theme, home, hc, openOverlay } from "herdr";
+
+const STATE = {
+  working: ["Pracuje", "working"],
+  blocked: ["Čeká na vás", "blocked"],
+  done: ["Hotovo", "done"],
+  idle: ["Připraven", "idle"],
+};
+
+function icon(p, size, color) {
+  if (!p?.icon) return null;
+  return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
+}
+
+function folder(cwd) {
+  if (!cwd) return "";
+  const h = home();
+  return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
+}
+
+export default class VelinPane extends View {
+  init() { this.hovered = false; }
+
+  me() {
+    return panes().find((p) => p.pane === props()?.pane);
+  }
+
+  iconButton(t, id, iconPath, hint, onClick) {
+    return div().id(id).flex_none().p(3).rounded(4).text_color(t.dim)
+      .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .tooltip(hint)
+      .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); })
+      .child(svg(iconPath).size(14));
+  }
+
+  textButton(t, id, label, hint, enabled, onClick) {
+    return div().id(id).flex_none().h(20).px(8).flex().items_center().rounded(5).text_size(11.5)
+      .border(1).border_color(t.border)
+      .text_color(enabled ? t.foreground : t.dim)
+      .tooltip(hint)
+      .when(enabled, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover))
+        .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }))
+      .child(label);
+  }
+
+  render(cx) {
+    const t = theme();
+    const p = this.me();
+    if (!p) return div();
+    const pane = p.pane;
+    const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
+    const [word, color] = STATE[p.status] ?? [];
+    const pic = icon(p.program, 14, t.muted);
+    const isAgent = Boolean(p.status);
+
+    return h_flex().id(`vp-${pane}`).size_full().px(10).gap(8).items_center()
+      .bg(t.background).border_b(1).border_color(t.border).text_size(12)
+      .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
+      .on_click(() => run("pane.focus", { pane }))
+      .when(Boolean(pic), (el) => el.child(pic))
+      .child(div().flex_none().truncate().max_w(240).font_semibold().text_color(t.foreground).child(name))
+      .when(Boolean(word), (el) => el.child(h_flex().flex_none().h(18).px(7).gap(5).items_center().rounded(9)
+        .bg(t[color] + "26").text_size(10.5).font_semibold().text_color(t[color])
+        .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t[color]).spin(900)))
+        .child(word)))
+      .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(folder(p.cwd)))
+      .when(Boolean(p.branch), (el) => el.child(h_flex().flex_none().gap(4).items_center().text_size(11).text_color(t.muted)
+        .child(svg("mods/workspace-chrome/git-branch.svg").size(11))
+        .child(div().max_w(140).truncate().child(p.branch))))
+      .when(this.hovered, (el) => el
+        .child(this.iconButton(t, `vp-r-${pane}`, "mods/pane/split-right.svg", "Rozdělit vpravo", () => run("pane.split", { direction: "right", pane })))
+        .child(this.iconButton(t, `vp-d-${pane}`, "mods/pane/split-down.svg", "Rozdělit dolů", () => run("pane.split", { direction: "down", pane })))
+        .child(this.iconButton(t, `vp-z-${pane}`, p.zoomed ? "mods/pane/unzoom.svg" : "mods/pane/zoom.svg", p.zoomed ? "Zmenšit" : "Zvětšit", () => run("pane.zoom", { pane }))))
+      .when(isAgent, (el) => el.child(this.textButton(t, `vp-stop-${pane}`, "Zastavit", "Přerušit tah agenta",
+        p.status === "working", (cx) => cx.spawn(async () => { await hc(["interrupt", p.terminal]); }))))
+      .child(this.textButton(t, `vp-end-${pane}`, "Ukončit relaci", "Zavřít panel a ukončit jeho program", true, () =>
+        openOverlay({
+          mod: "velin-confirm",
+          kind: "dialog",
+          width: 420,
+          height: 170,
+          props: {
+            yes: "Ukončit",
+            title: `Ukončit „${name}“?`,
+            detail: "Program v tomto panelu skončí a panel se zavře.",
+            command: { name: "pane.close", args: { pane } },
+          },
+        })));
+  }
+}

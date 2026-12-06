@@ -12,7 +12,7 @@ command -v magick >/dev/null || { echo "robot.sh: needs ImageMagick (magick)" >&
 mkdir -p "$OUT"
 read -r CW CH COLS < <(python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print(*m["cell"], m["cols"])' "$META")
 # Velín state -> sequence in the sheet
-for pair in idle:idle working:think read:read blocked:blocked done:done error:error sleep:sleep; do
+for pair in idle:idle working:think read:read event:event blocked:blocked done:done error:error sleep:sleep; do
   state="${pair%%:*}" seq="${pair#*:}"
   read -r start len < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1]))["seq"][sys.argv[2]]; print(s[0], s[1])' "$META" "$seq")
   for half in a b; do

@@ -11,11 +11,25 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 
 | Část | Mod | Co dělá |
 |---|---|---|
-| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; odznak `!` čeká na vás, tečka hotovo, spinner pracuje; `+` otevře složku jako projekt; přepínače levého a pravého panelu |
+| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; odznak `!` čeká na vás, tečka hotovo, spinner pracuje; `+` otevře složku jako projekt; přepínače levého a pravého panelu; motiv (klik = další, ▾ = seznam), A− / A+ |
 | Sezení (vlevo) | `velin-sessions` | taby aktivního projektu se stavem a časem, pod nimi pomocníci spuštění přes `hc run`; `+` nové sezení Claude Code |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
-| Boční panel (vpravo) | `velin-side` | robot podle stavu agenta (pracuje, čte, čeká, hotovo, chyba, spí), co právě dělá, složka, větev, Zastavit |
-| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu; layout bere day (světlý) a night (tmavý) |
+| Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, větev; Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
+| Boční panel (vpravo) | `velin-side` | robot podle toho, co agent dělá (čte, píše, přemýšlí, čeká, hotovo, chyba, spí), kontext, limity 5h/7d, model, relace, cena |
+| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu; layout bere day (světlý) a night (tmavý); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
+
+### Údaje v bočním panelu (Claude Code)
+
+Boční panel nečte obrazovku. Bere data, která Claude Code sám předává:
+
+- `claude/statusline.sh` → `~/.claude/statusline.sh` (v `~/.claude/settings.json` jako `statusLine`):
+  kromě řádku `Opus 5.5 · ctx 27%` ukládá JSON statusline do `~/.cache/velin-herdr/status/<terminál>.json`
+  (kontext, limity 5h/7d, model, relace, cena, effort).
+- `claude/velin-herdr-tool.sh` → `~/.claude/hooks/` (hooky `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`
+  s `matcher: "*"`): zapisuje poslední nástroj do `~/.cache/velin-herdr/tool/<terminál>.json`, takže robot čte
+  (Read, Grep, …), píše (Edit, Write) nebo přemýšlí.
+
+Oba skripty mimo Herdr nedělají nic (chybí `HC_TERMINAL_ID`). MCP servery a skilly statusline nedává; zatím chybí.
 
 Další na řadě: **SPAI Kanban** a **⇄ Komunikace** (tlačítka už jsou v seznamu sezení, zatím vypnutá).
 Plán celého přenosu: `docs/herdr-port.md` v repu Velínu.
