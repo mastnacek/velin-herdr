@@ -17,7 +17,6 @@ import * as side from "./features/sidepanel/sidepanel.js";
 import { SessionReader } from "./features/sidepanel/session.js";
 import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { ago } from "./shared/format.js";
-import { GitReader, chip } from "./shared/git.js";
 
 const MONO = "JetBrains Mono";
 const FALLBACK_PERIOD = 15000;
@@ -44,7 +43,6 @@ export default class Side extends View {
     this.open = { mcp: true, skills: false, ...this.open };
     if (checking()) return;
     this.dir = `${home()}/.cache/velin-herdr`;
-    this.git = new GitReader();
     this.sessions = new SessionReader(`${appHome()}/mods/velin-side/features/sidepanel/session.py`, `${this.dir}/session`);
     // Hooks and the statusline write there: re-read when something changes, poll gently as a fallback.
     cx.spawn(async (cx) => {
@@ -81,8 +79,6 @@ export default class Side extends View {
       }
       if (changed) cx.notify();
       if (await this.sessions.read(this.data.status[address])) cx.notify();
-      const cwd = panes().find((p) => p.pane === this.shownAgent()?.pane)?.cwd;
-      if (await this.git.read(cwd, changed)) cx.notify();
     });
   }
 
@@ -147,6 +143,6 @@ export default class Side extends View {
       ].filter(Boolean))
       .when(Boolean(agent && !s), (el) => el.child(div().text_size(11).text_color(t.dim)
         .child("Kontext a limity přijdou se statusline Claude Code (~/.claude/statusline.sh).")))
-      .children([side.place(t, pane, home(), this.git?.get(pane?.cwd) ? chip(div, t, this.git.get(pane.cwd), 12) : null)].filter(Boolean));
+      .children([side.place(t, pane, home())].filter(Boolean));
   }
 }
