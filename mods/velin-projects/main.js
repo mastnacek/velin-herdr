@@ -1,5 +1,7 @@
 // Velín's project tabs: one Herdr space per project, across the top of the window.
-// A badge says what needs you: "!" an agent waits for you, a dot a turn finished unseen,
+// A badge on a project that is not shown (Velín): "!" on the warning colour while a request waits
+// for approval there, a dot in the accent when a turn finished unseen; a spinner while someone works.
+// "×" closes a project (after asking), only while more than one is open,
 // a spinner someone works. Click a tab to show the project, "+" opens a folder as a new one.
 
 import { View, div, svg } from "gpui-kit";
@@ -11,9 +13,10 @@ const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "�
 
 function badge(t, status) {
   if (status === "blocked") {
-    return div().flex_none().px(5).rounded(7).bg(t.blocked).text_color(t.accent_foreground).text_size(10).font_semibold().child("!");
+    return div().flex_none().size(16).rounded(8).flex().items_center().justify_center().bg(t.velin_warn ?? t.blocked)
+      .text_color(t.accent_foreground).text_size(10).font_semibold().tooltip("Čeká na vaše schválení").child("!");
   }
-  if (status === "done") return div().flex_none().size(7).rounded(4).bg(t.done);
+  if (status === "done") return div().flex_none().size(8).rounded(4).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli");
   if (status === "working") return div().flex_none().w(10).text_size(11).text_color(t.working).frames(SPIN, 90).child(SPIN[0]);
   return null;
 }
@@ -111,7 +114,20 @@ export default class Projects extends View {
           .on_click(() => run("space.select", { id: s.id }))
           .tooltip(s.folder || s.name)
           .child(div().truncate().when(active, (el) => el.font_semibold()).child(s.machine ? `${s.machine}: ${s.name}` : s.name))
-          .when(Boolean(badge(t, s.status)), (el) => el.child(badge(t, s.status)));
+          .when(!active && Boolean(badge(t, s.status)), (el) => el.child(badge(t, s.status)))
+          .when(list.length > 1, (el) => el.child(div().id(`close-${s.id}`).flex_none().size(16).rounded(4).flex().items_center()
+            .justify_center().text_color(t.dim).hover((st) => st.bg(t.hover).text_color(t.foreground))
+            .tooltip("Zavřít projekt")
+            .on_click((_e, cx) => {
+              cx.stop_propagation?.();
+              openOverlay({ mod: "velin-confirm", kind: "dialog", width: 420, height: 170, props: {
+                title: `Zavřít projekt ${s.name}?`,
+                detail: "Ukončí všechna jeho sezení a terminály.",
+                yes: "Zavřít",
+                command: { name: "space.close", args: { id: s.id, confirmed: true } },
+              } });
+            })
+            .child(svg("mods/workspace-chrome/x.svg").size(11))));
       }))
       .child(div().id("new-project").flex_none().size(26).rounded(6).flex().items_center().justify_center().cursor_pointer()
         .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))

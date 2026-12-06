@@ -65,6 +65,37 @@ EXTRA = {
 }
 
 
+# Velín's RoleLook: role -> (light theme, dark theme) base colour.
+ROLES = {
+    "orchestrator": ("#6d3fc0", "#b79bff"), "coder": ("#1d5fc4", "#6ea8ff"), "tester": ("#9a5a00", "#f0b429"),
+    "kolega": ("#0b7a70", "#3fd0c0"), "reviewer": ("#b3261e", "#ff8f82"), "fable": ("#b0238a", "#f26bd0"),
+    "advisor": ("#b0238a", "#f26bd0"), "maintainer": ("#2e7d32", "#6fcf7a"), "other": ("#5a6068", "#a0a6b0"),
+}
+
+
+def lin(v):
+    s = v / 255
+    return s / 12.92 if s <= 0.03928 else ((s + 0.055) / 1.055) ** 2.4
+
+
+def wcag(a, b):
+    """WCAG contrast ratio (Palette.contrast)"""
+    la, lb = (0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) for c in (rgb(a), rgb(b)))
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def role_colour(p, dark, base):
+    """RoleLook.color: moved towards white / black until it reads 4.5:1 on bar, bg, panel, its own row tint and onFill"""
+    def worst(c):
+        return min(wcag(c, bg) for bg in (p["bar"], p["bg"], p["panel"], mix(p["bar"], c, 0.18), p["onFill"]))
+    c = base
+    for _ in range(40):
+        if worst(c) >= 4.5:
+            break
+        c = mix(c, "#ffffff" if dark else "#000000", 0.08)
+    return c
+
+
 def theme(name, dark, colours):
     """Herdr's theme from a Velín palette. Velín's roles (Palette) stay whole:
     - ANSI (the terminal, so Claude Code too): red = err, green = ok, yellow = warn, blue = read,
@@ -93,6 +124,11 @@ def theme(name, dark, colours):
     roles = {f"velin_{k}": p[k] for k in ["accent", "edit", "read", "search", "run", "other", "ok", "err", "warn"]}
     roles.update({f"velin_{k}_bg": mix(p["bg"], p[k], tint) for k in ["edit", "read", "search", "run", "other"]})
     roles["velin_approval_bg"] = p["approvalBg"]
+    for role, (light, dark_base) in ROLES.items():  # RoleLook: the stripe, the badge, the role word
+        c = role_colour(p, dark, dark_base if dark else light)
+        roles[f"velin_role_{role}"] = c
+        roles[f"velin_role_{role}_tint"] = mix(p["bar"], c, 0.18)  # the selected row
+        roles[f"velin_role_{role}_badge"] = mix(p["bar"], c, 0.22)  # the disc under the icon
     return {
         "background": p["bg"],
         "foreground": p["fg"],

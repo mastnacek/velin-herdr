@@ -11,8 +11,8 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 
 | Část | Mod | Co dělá |
 |---|---|---|
-| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; odznak `!` čeká na vás, tečka hotovo, spinner pracuje; `+` otevře složku jako projekt; přepínače levého a pravého panelu; motiv jako ve Velínu (klik = další v cyklu Den → Svítání → Soumrak → Noc → Klasický, ▾ = seznam včetně „Automaticky podle slunce“), A− / A+ |
-| Sezení (vlevo) | `velin-sessions` | taby aktivního projektu se stavem a časem, pod nimi pomocníci spuštění přes `hc run`; `+` nové sezení Claude Code |
+| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; na nezobrazeném projektu `!` na barvě varování (čeká na schválení), tečka v akcentu (tah skončil neviděn), spinner pracuje; `×` zavře projekt po potvrzení (jen když je otevřených víc); `+` otevře složku jako projekt; přepínače levého a pravého panelu; motiv jako ve Velínu (klik = další v cyklu Den → Svítání → Soumrak → Noc → Klasický, ▾ = seznam včetně „Automaticky podle slunce“), A− / A+ |
+| Sezení (vlevo) | `velin-sessions` | jako `SessionList` Velínu: proužek a kulatý odznak v barvě a s ikonou role (Lucide), jméno, role · model · effort, stav `● PRACUJE 2:18` (m:ss), tečka nepřečteného, `!` čeká na schválení, vybraný řádek tónovaný barvou role; pod sezením pomocníci z `hc run`; `+` nové sezení Claude Code. Roli bere z názvu tabu nebo panelu (coder, tester, reviewer…), první sezení projektu je orchestrátor |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité) |
@@ -101,6 +101,7 @@ mods/velin-side/
   shared/agent.js              agent jako Conversation Velínu (stav, čtení, konec tahu)
   shared/format.js             časy a velikosti
 shared/git.js                  stav gitu (Velín GitStatus, GitChip) pro všechny mody
+shared/roles.js, shared/icons/  role, jejich barvy a Lucide ikony (Velín RoleLook)
 ```
 
 Kód sdílený více mody je v `shared/` v kořeni repa; `install.sh` ho kopíruje do `shared/` každého modu

@@ -1,40 +1,68 @@
-// Velín's session list: the shown project's sessions (Herdr tabs), each with its state and how long
-// it has been in it, and under each the helpers its agent started with `hc run` (sub-agents).
-// Click a session to show it, a helper to peek at it. "+" starts a new Claude Code session.
+// Velín's session list (features/sessions, SessionList / SessionRow): the shown project's sessions
+// (Herdr tabs). A row: a stripe and a round badge in the colour and icon of the role, the name, the
+// role with model and effort, the state with the time it lasts (m:ss, from an hour h:mm:ss), a dot
+// when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
+// selected row is tinted in its role's colour. Under a session the helpers its agent started with
+// `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts Claude Code.
 // At the bottom: SPAI Kanban and ⇄ Komunikace (coming next).
+// Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window } from "herdr";
+import { roleOf, roleColours, badge } from "./shared/roles.js";
 
-const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-// Velín's words for the states.
-const WORDS = { working: "pracuje", blocked: "čeká na vás", done: "hotovo", idle: "připraven" };
+const MOD = "velin-sessions";
+// Velín's SessionRow.stateText; colour: approval warn, working accent, ready ok, else fg2
+const STATE = {
+  starting: ["◌ SPOUŠTÍ SE", "muted"],
+  working: ["● PRACUJE", "accent"],
+  blocked: ["⚠ ČEKÁ NA SCHVÁLENÍ", "warn"],
+  done: ["✓ PŘIPRAVEN", "ok"],
+  idle: ["✓ PŘIPRAVEN", "ok"],
+};
+const EFFORT = { low: "nízké", medium: "střední", high: "vysoké", xhigh: "velmi vysoké", max: "maximální" };
 
-function ago(ms) {
-  if (!ms) return "";
-  const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 60) return "<1 min";
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  return h < 24 ? `${h} h` : `${Math.floor(h / 24)} d`;
+/** Velín's SessionRow.elapsed: m:ss, from an hour h:mm:ss */
+function elapsed(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const two = (n) => String(n).padStart(2, "0");
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 }
 
-function icon(p, size, color) {
+function programIcon(p, size, color) {
   if (!p?.icon) return null;
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
 }
 
-function dot(t, status) {
-  if (status === "working") return div().w(10).flex_none().text_size(11).text_color(t.working).frames(SPIN, 90).child(SPIN[0]);
-  return div().w(10).flex_none().flex().justify_center()
-    .child(div().size(7).rounded(4).bg(status ? t[status] ?? t.idle : t.border));
-}
-
 export default class Sessions extends View {
   init(_props, cx) {
-    cx.timer.every(30000, (cx) => cx.notify()); // the "since" times
+    this.status = {}; // terminal -> statusline JSON
+    this.raw = {};
+    if (checking()) return;
+    this.dir = `${home()}/.cache/velin-herdr/status`;
+    cx.spawn(async (cx) => {
+      for (;;) {
+        try { await watchFolder(this.dir); } catch { return; }
+        this.readAll(cx);
+      }
+    });
+    // the elapsed time ticks every second, as in Velín; not while the window is not presented
+    cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); });
+    this.readAll(cx);
+  }
+
+  readAll(cx) {
+    cx.spawn(async (cx) => {
+      let changed = false;
+      for (const a of agents()) {
+        let text = null;
+        try { text = await readTextFile(`${this.dir}/${a.address}.json`); } catch {}
+        if (!text || text === this.raw[a.address]) continue;
+        try { this.status[a.address] = JSON.parse(text); this.raw[a.address] = text; changed = true; } catch {}
+      }
+      if (changed) cx.notify();
+    });
   }
 
   button(t, id, label, hint, action) {
@@ -47,37 +75,51 @@ export default class Sessions extends View {
       .child(label);
   }
 
-  row(t, tab, agent, pane) {
-    const status = agent?.status ?? tab.status;
+  row(t, tab, agent, pane, first) {
+    const s = agent ? this.status[agent.address] : null;
+    const herdr = agent?.status ?? tab.status;
+    const status = agent && !s && herdr === "idle" ? "starting" : herdr;
     const program = agent?.program ?? pane?.program;
     const since = status === "working" ? tab.working_since ?? agent?.since : agent?.since ?? tab.changed_at;
     const title = tab.named ? tab.name : agent?.title || pane?.title || tab.name;
-    const unread = status === "done";
-    return h_flex().id(`s-${tab.id}`).w_full().min_w(0).h(44).px(8).gap(8).items_center().rounded(6)
+    const role = agent ? roleOf([tab.name, agent.pane_name], first) : null;
+    const { color, tint } = role ? roleColours(t, role) : { color: t.border, tint: t.selected };
+    const sel = tab.active;
+    const [word, tone] = STATE[status] ?? [null, "muted"];
+    const toneColor = { accent: t.accent, warn: t.velin_warn ?? t.blocked, ok: t.velin_ok ?? t.done, muted: t.muted }[tone];
+    const details = [s?.model?.display_name, s?.effort?.level ? EFFORT[s.effort.level] ?? s.effort.level : null].filter(Boolean);
+    return h_flex().id(`s-${tab.id}`).w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
       .cursor_pointer()
-      .bg(tab.active ? t.selected : t.surface)
-      .hover((s) => s.bg(tab.active ? t.selected : t.hover))
+      .bg(sel ? tint : t.chrome)
+      .hover((st) => st.bg(sel ? tint : t.hover))
       .on_click(() => run("tab.select", { id: tab.id }))
-      .child(dot(t, status))
-      .child(v_flex().flex_1().min_w(0)
-        .child(h_flex().gap(6).items_center().min_w(0)
-          .when(Boolean(program?.icon), (el) => el.child(icon(program, 13, t.muted)))
-          .child(div().truncate().text_size(13).text_color(t.foreground).when(unread, (el) => el.font_semibold()).child(title)))
-        .child(h_flex().gap(6).text_size(11).text_color(status === "blocked" ? t.blocked : t.muted)
-          .child(div().truncate().child(status ? WORDS[status] : program?.name ?? "terminál"))
-          .when(Boolean(since), (el) => el.child(div().flex_none().text_color(t.dim).child(ago(since))))))
-      .when(status === "blocked", (el) => el.child(div().flex_none().px(5).rounded(7).bg(t.blocked)
-        .text_color(t.accent_foreground).text_size(10).font_semibold().child("!")));
+      .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
+      .child(role ? badge(MOD, t, role, 26)
+        : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
+          .children([programIcon(program, 14, t.muted)].filter(Boolean)))
+      .child(v_flex().flex_1().min_w(0).gap(1)
+        .child(div().truncate().text_size(13).font_semibold().text_color(t.foreground).child(title))
+        .when(Boolean(role), (el) => el.child(h_flex().min_w(0).text_size(11)
+          .child(div().flex_none().text_color(color).child(role))
+          .child(div().truncate().text_color(t.muted).child(details.length ? ` · ${details.join(" · ")}` : ""))))
+        .child(h_flex().gap(8).text_size(11)
+          .child(div().flex_none().font_semibold().text_color(toneColor).child(word ?? (program?.name ?? "terminál")))
+          .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))))
+      .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
+      .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
+        .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
+        .tooltip("Čeká na vaše schválení").child("!")));
   }
 
   helper(t, k, depth) {
     const status = k.status?.state;
     const label = k.name || k.status?.msg || k.foreground?.name || k.address;
-    return h_flex().id(`h-${k.address}`).h(24).pl(18 + depth * 12).pr(8).gap(6).items_center().rounded(6)
+    const color = { working: t.accent, blocked: t.velin_warn ?? t.blocked, done: t.velin_ok ?? t.done }[status] ?? t.dim;
+    return h_flex().id(`h-${k.address}`).h(24).pl(22 + depth * 14).pr(8).gap(6).items_center().rounded(6)
       .cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click(() => run("terminal.peek", { terminal: k.address }))
       .child(div().text_color(t.dim).text_size(11).child("↳"))
-      .child(dot(t, WORDS[status] ? status : null))
+      .child(div().flex_none().size(7).rounded(4).bg(color))
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(label));
   }
 
@@ -91,16 +133,22 @@ export default class Sessions extends View {
     // Agents in this space's tab order; that is also agent.next/prev's order.
     const ordered = tabs.flatMap((tab) => all.filter((a) => a.tab === tab.id));
     setAgentOrder(ordered.map((a) => a.address));
+    if (!checking() && ordered.some((a) => !(a.address in this.raw)) && !this.reading) {
+      this.reading = true; // a new session: read its statusline file once
+      this.readAll(cx);
+      cx.spawn(async () => { this.reading = false; });
+    }
+    const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
       .filter((k) => k.parent === address && !allPanes.some((p) => p.terminal === k.address))
       .flatMap((k) => [this.helper(t, k, depth), ...helpersOf(k.address, depth + 1)]);
 
-    return v_flex().id("root").size_full().bg(t.surface).p(8).gap(6)
+    return v_flex().id("root").size_full().bg(t.chrome).p(8).gap(6)
       .child(h_flex().h(26).px(4).items_center()
         .child(div().flex_1().text_size(11.5).font_semibold().text_color(t.muted).child(`SEZENÍ${tabs.length ? ` · ${tabs.length}` : ""}`))
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
-          .text_color(t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground))
+          .text_color(t.accent).hover((s) => s.bg(t.hover))
           .tooltip("Nové sezení Claude Code")
           .on_click(() => run("tab.new", { space: space?.id, argv: ["claude"] }))
           .child(svg("mods/workspace-chrome/plus.svg").size(14))))
@@ -109,7 +157,7 @@ export default class Sessions extends View {
         .children(tabs.flatMap((tab) => {
           const agent = all.find((a) => a.tab === tab.id);
           const pane = allPanes.find((p) => p.tab === tab.id);
-          return [this.row(t, tab, agent, pane), ...(agent ? helpersOf(agent.address) : [])];
+          return [this.row(t, tab, agent, pane, tab.id === firstAgentTab), ...(agent ? helpersOf(agent.address) : [])];
         })))
       .child(v_flex().gap(6).pt(6).border_t(1).border_color(t.border)
         .child(this.button(t, "kanban", "▦  SPAI Kanban", "Brzy: tabule úkolů SPAI", null))
