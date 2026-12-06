@@ -96,6 +96,15 @@ def role_colour(p, dark, base):
     return c
 
 
+def readable(c, dark, grounds, need=4.5):
+    """Palette.shiftUntil: towards white (dark theme) or black (light) until c reads `need` on every ground"""
+    for _ in range(40):
+        if min(wcag(c, g) for g in grounds) >= need:
+            break
+        c = mix(c, "#ffffff" if dark else "#000000", 0.08)
+    return c
+
+
 def theme(name, dark, colours):
     """Herdr's theme from a Velín palette. Velín's roles (Palette) stay whole:
     - ANSI (the terminal, so Claude Code too): red = err, green = ok, yellow = warn, blue = read,
@@ -106,10 +115,20 @@ def theme(name, dark, colours):
       velin_<role>_bg, the tinted line background (Palette: bg mixed 16 % dark, 12 % light)."""
     p = dict(zip(KEYS, colours))
     x = EXTRA.get(name, {})
+    # Velín tunes its colours on the window (bg); the mods also draw them on the panel, the bar and the
+    # selected row, so each state, tool kind and the accent is moved (as Velín moves role colours) until
+    # it reads 4.5:1 on all of them, its own tool-line tint and, for fills, under the text on fill.
+    grounds = [p["bg"], p["panel"], p["bar"], p["userBg"]]
+    tint = 0.16 if dark else 0.12
+    for k in ["accent", "ok", "err", "warn", "edit", "read", "search", "run", "other"]:
+        c = p[k]
+        for _ in range(3):  # the line tint follows the colour
+            c = readable(c, dark, grounds + [mix(p["bg"], c, tint), p["onFill"]])
+        p[k] = c
     darkest = min([p["bg"], p["panel"], p["bar"]], key=lum)
     chrome = mix(darkest, "#000000", 0.4 if dark else 0.14)  # Velín: the window behind the cards
     border = mix(p["bg"], p["fg"], 0.25 if dark else 0.32)
-    dim = mix(p["fg2"], p["bg"], 0.35)
+    dim = readable(mix(p["fg2"], p["bg"], 0.35), dark, [p["bg"], p["panel"], p["bar"], p["userBg"]], 3)
     cyan = p["accent"] if 150 <= hue(p["accent"]) < 200 else p["search"]
     normal = [mix(p["bg"], p["fg"], 0.15) if dark else p["fg"], p["err"], p["ok"], p["warn"],
               p["read"], p["run"], cyan, p["fg2"]]
@@ -120,12 +139,11 @@ def theme(name, dark, colours):
     for i, key in enumerate(["", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan"]):
         if key in x:
             bright[i] = x[key]
-    tint = 0.16 if dark else 0.12
     roles = {f"velin_{k}": p[k] for k in ["accent", "edit", "read", "search", "run", "other", "ok", "err", "warn"]}
     roles.update({f"velin_{k}_bg": mix(p["bg"], p[k], tint) for k in ["edit", "read", "search", "run", "other"]})
     roles["velin_approval_bg"] = p["approvalBg"]
     for role, (light, dark_base) in ROLES.items():  # RoleLook: the stripe, the badge, the role word
-        c = role_colour(p, dark, dark_base if dark else light)
+        c = readable(role_colour(p, dark, dark_base if dark else light), dark, grounds)
         roles[f"velin_role_{role}"] = c
     return {
         "background": p["bg"],

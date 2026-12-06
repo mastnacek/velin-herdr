@@ -20,7 +20,7 @@ const MCP_HINT = { ok: "Připojen", auth: "Čeká na přihlášení", pending: "
 
 function bar(t, percent, color) {
   const p = Math.max(0, Math.min(100, percent ?? 0));
-  return div().w_full().h(7).rounded(4).bg(t.raised).child(div().h_full().rounded(4).bg(color).w(`${p}%`));
+  return div().w_full().h(7).rounded(4).bg(t.border).child(div().h_full().rounded(4).bg(color).w(`${p}%`));
 }
 
 /** context use: hidden before the first message */

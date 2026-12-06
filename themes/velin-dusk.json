@@ -32,7 +32,7 @@
     "border": "#4e5269",
     "input": "#6f748e",
     "muted": "#a5adcb",
-    "dim": "#787e98",
+    "dim": "#8388a0",
     "accent": "#8aadf4",
     "accent_foreground": "#1e2030",
     "solid": "#8aadf4",
@@ -40,7 +40,7 @@
     "working": "#8aadf4",
     "blocked": "#eed49f",
     "done": "#a6da95",
-    "idle": "#787e98",
+    "idle": "#8388a0",
     "unknown": "#f5bde6",
     "velin_accent": "#8aadf4",
     "velin_edit": "#f5a97f",
@@ -62,8 +62,8 @@
     "velin_role_tester": "#f0b429",
     "velin_role_kolega": "#3fd0c0",
     "velin_role_reviewer": "#ff8f82",
-    "velin_role_fable": "#f377d4",
-    "velin_role_advisor": "#f377d4",
+    "velin_role_fable": "#f482d7",
+    "velin_role_advisor": "#f482d7",
     "velin_role_maintainer": "#6fcf7a",
     "velin_role_other": "#a0a6b0"
   }

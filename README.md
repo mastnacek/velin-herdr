@@ -47,6 +47,9 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
   azurová = akcent (nebo hledání). Noc (Osaka Jade) má světlé varianty z obrázku motivu
   (`backgrounds/osaka-jade-bg-2.jpg`, rozbor `tools/palette.py`): malinové azalky a zlatá lampa.
 - Herdr: pracuje = akcent, čeká na vás = varování (jako Velín), hotovo = ok, neznámý = other.
+- Čitelnost: barvy stavů, druhů nástrojů, akcent a role se posunou k černé nebo bílé (jako Velín
+  `shiftUntil`), dokud nemají 4,5:1 na oknu, panelu, liště, vybraném řádku i svém podkladu; tlumený text 3:1.
+  `python3 tools/contrast.py` zkontroluje všechny dvojice, které mody kreslí přes sebe.
 - Pro mody `velin_edit`, `velin_read`, `velin_search`, `velin_run`, `velin_other`, `velin_ok`, `velin_err`,
   `velin_warn`, `velin_accent` a podklady `velin_<druh>_bg`: štítek nástroje pod robotem (ÚPRAVA, ČTENÍ,
   HLEDÁNÍ, PŘÍKAZ, NÁSTROJ) je barevný jako řádek nástroje ve Velínu.
