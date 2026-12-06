@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Writes themes/velin-<name>.json for Herdr from Velín's palettes.
+
+The palettes are copied from Velín's cz.velin.shared.core.Palette (same order of colours).
+Run: python3 tools/themes.py
+"""
+import json
+import pathlib
+
+# bg, panel, userBg, bar, fg, fg2, accent, edit, read, search, run, other, ok, err, warn, approvalBg, onFill
+PALETTES = {
+    "classic": (False, ["#ffffff", "#f4f6fa", "#e8f0fc", "#ffffff", "#1e1e1e", "#4a5260", "#195fcd", "#b4460a", "#195fcd",
+                        "#00736b", "#6a3fb0", "#a8236a", "#197d37", "#be1e1e", "#b35c00", "#fff1de", "#ffffff"]),
+    "day": (False, ["#fdf6e3", "#eee8d5", "#e6dfc8", "#f5eedb", "#073642", "#4f5f66", "#1e70ad", "#a8400f", "#1e6fae",
+                    "#1d7a72", "#5a5fb0", "#b0286c", "#5f7000", "#c0281f", "#8f6c00", "#f6e7c1", "#fdf6e3"]),
+    "dawn": (True, ["#32302f", "#3a3837", "#45403d", "#2b2928", "#ddc7a1", "#c3ad8c", "#d8a657", "#e78a4e", "#7daea3",
+                    "#89b482", "#d3869b", "#e0b05f", "#a9b665", "#f2857e", "#d8a657", "#4a3a2a", "#282828"]),
+    "dusk": (True, ["#24273a", "#1e2030", "#363a4f", "#1e2030", "#cad3f5", "#a5adcb", "#8aadf4", "#f5a97f", "#8aadf4",
+                    "#8bd5ca", "#c6a0f6", "#f5bde6", "#a6da95", "#ed8796", "#eed49f", "#3a3348", "#1e2030"]),
+    "night": (True, ["#1a221e", "#1f2a24", "#27372f", "#16201b", "#d4c8a0", "#acd4cf", "#2dd5b7", "#e5c736", "#8cd3cb",
+                     "#63b07a", "#d2689c", "#d7c995", "#9eebb3", "#ff5345", "#e5c736", "#2b2a1a", "#1a221e"]),
+}
+KEYS = ["bg", "panel", "userBg", "bar", "fg", "fg2", "accent", "edit", "read", "search", "run", "other",
+        "ok", "err", "warn", "approvalBg", "onFill"]
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def hexc(c):
+    return "#%02x%02x%02x" % tuple(max(0, min(255, round(v))) for v in c)
+
+
+def mix(a, b, t):
+    """a toward b by t, as Palette.mix"""
+    a, b = rgb(a), rgb(b)
+    return hexc(tuple(x + (y - x) * t for x, y in zip(a, b)))
+
+
+def lum(h):
+    r, g, b = (v / 255 for v in rgb(h))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def theme(dark, colours):
+    p = dict(zip(KEYS, colours))
+    darkest = min([p["bg"], p["panel"], p["bar"]], key=lum)
+    chrome = mix(darkest, "#000000", 0.4 if dark else 0.14)  # Velín: the window behind the cards
+    border = mix(p["bg"], p["fg"], 0.25 if dark else 0.32)
+    dim = mix(p["fg2"], p["bg"], 0.35)
+    ansi_base = [mix(p["bg"], p["fg"], 0.15) if dark else p["fg"], p["err"], p["ok"], p["warn"],
+                 p["accent"], p["run"], p["search"], p["fg2"]]
+    bright = [mix(c, "#ffffff" if dark else "#000000", 0.2) for c in ansi_base]
+    bright[0] = mix(p["bg"], p["fg"], 0.4)
+    bright[7] = p["fg"]
+    return {
+        "background": p["bg"],
+        "foreground": p["fg"],
+        "selection": p["userBg"],
+        "cursor": p["accent"],
+        "ansi": ansi_base + bright,
+        "colors": {
+            "canvas": chrome,
+            "chrome": p["bar"],
+            "surface": p["panel"],
+            "popover": p["panel"],
+            "raised": p["userBg"],
+            "hover": mix(p["bg"], p["fg"], 0.08),
+            "selected": p["userBg"],
+            "border": border,
+            "input": mix(p["bg"], p["fg"], 0.45),
+            "muted": p["fg2"],
+            "dim": dim,
+            "accent": p["accent"],
+            "accent_foreground": p["onFill"],
+            "solid": p["accent"],
+            "solid_foreground": p["onFill"],
+            "working": p["accent"],
+            "blocked": p["err"],
+            "done": p["ok"],
+            "idle": dim,
+        },
+    }
+
+
+def main():
+    out = pathlib.Path(__file__).resolve().parent.parent / "themes"
+    out.mkdir(exist_ok=True)
+    for name, (dark, colours) in PALETTES.items():
+        path = out / f"velin-{name}.json"
+        path.write_text(json.dumps(theme(dark, colours), indent=2) + "\n")
+        print(path.relative_to(out.parent))
+
+
+if __name__ == "__main__":
+    main()

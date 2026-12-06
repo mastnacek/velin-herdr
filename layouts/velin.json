@@ -1,0 +1,74 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Velín",
+  "preview": "layouts/velin.svg",
+  "theme": { "light": "velin-day", "dark": "velin-night" },
+  "background": "canvas",
+  "terminal_padding": [12, 10],
+  "children": [
+    {
+      "id": "projects",
+      "type": "block",
+      "size": { "px": 40 },
+      "window_drag": true,
+      "content": { "mod": "velin-projects" }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "padding": 8,
+      "gap": 8,
+      "children": [
+        {
+          "id": "sessions",
+          "type": "block",
+          "size": { "px": 260 },
+          "min": 200,
+          "max": 420,
+          "radius": 8,
+          "border": { "width": 1, "color": "border" },
+          "content": { "mod": "velin-sessions" }
+        },
+        {
+          "id": "center",
+          "type": "stack",
+          "active": "chat",
+          "children": [
+            {
+              "id": "chat",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 8,
+                  "radius": 8,
+                  "background": "background",
+                  "border": { "width": 1, "color": "border" },
+                  "focus": { "width": 1, "color": "accent" },
+                  "header": {
+                    "content": { "mod": "pane" },
+                    "height": 30,
+                    "position": "top",
+                    "reveal": "always"
+                  },
+                  "lone": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "side",
+          "type": "block",
+          "size": { "px": 280 },
+          "min": 220,
+          "max": 480,
+          "radius": 8,
+          "border": { "width": 1, "color": "border" },
+          "content": { "mod": "velin-side" }
+        }
+      ]
+    }
+  ]
+}
