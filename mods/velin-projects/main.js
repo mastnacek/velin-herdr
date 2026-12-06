@@ -4,7 +4,8 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, theme, run, pickFolder, keys, window, layout, settings, props, openOverlay, closeOverlay } from "herdr";
+import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking } from "herdr";
+import { AUTO, CYCLE, LABEL, DETAIL, choice, resolved, next, choose, apply, slotNow } from "./theme.js";
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -26,22 +27,6 @@ function paletteKey() {
   return b.keys.split("-").map((p) => names[p.toLowerCase()] ?? p.toUpperCase()).join("");
 }
 
-// Velín's themes (themes/velin-*.json), light ones first, in Velín's words.
-const THEMES = [
-  { name: "velin-day", label: "Den", dark: false },
-  { name: "velin-classic", label: "Klasický", dark: false },
-  { name: "velin-dawn", label: "Svítání", dark: true },
-  { name: "velin-dusk", label: "Soumrak", dark: true },
-  { name: "velin-night", label: "Noc", dark: true },
-];
-
-// The theme shown now: the layout's root theme for the current appearance.
-function currentTheme() {
-  const th = layout()?.theme;
-  const dark = Boolean(settings()?.dark);
-  return typeof th === "string" ? th : th?.[dark ? "dark" : "light"] ?? null;
-}
-
 // A layout node's hidden flag as shown now (the layout plus the person's clicks).
 function hidden(node, id) {
   if (!node || typeof node !== "object") return false;
@@ -60,45 +45,52 @@ export default class Projects extends View {
       .child(svg(`mods/workspace-chrome/${iconName}.svg`).size(14));
   }
 
-  // Velín's theme button: a click takes the next theme of this appearance, ▾ lists them all.
+  init(_props, cx) {
+    if (props()?.menu || checking()) return;
+    // Show the chosen theme now, and let "auto" follow the sun.
+    cx.spawn(async () => apply());
+    cx.timer.every(60000, () => { if (choice() === AUTO) apply(); });
+  }
+
+  // Velín's theme button: a click takes the next theme of Velín's cycle, ▾ lists them with "auto".
   themeButton(t) {
-    const now = currentTheme();
-    const dark = Boolean(settings()?.dark);
-    const same = THEMES.filter((x) => x.dark === dark);
-    const label = THEMES.find((x) => x.name === now)?.label ?? now ?? "Motiv";
-    const next = same[(same.findIndex((x) => x.name === now) + 1) % same.length];
-    return h_flex().flex_none().h(26).items_center().rounded(6).border(1).border_color(t.border).text_size(11.5)
-      .child(div().id("theme-next").h_full().px(8).flex().items_center().rounded_l(6).cursor_pointer()
-        .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))
-        .tooltip(`Motiv: další (${next.label})`)
-        .on_click(() => run("app.theme", { name: next.name }))
+    const c = choice();
+    const now = resolved(c);
+    const label = c === AUTO ? `◐ Auto · ${LABEL[now]}` : `◐ ${LABEL[now]}`;
+    const nxt = next(c);
+    const pill = (el) => el.h_full().flex().items_center().cursor_pointer().bg(t.accent).text_color(t.accent_foreground)
+      .hover((st) => st.opacity(0.85));
+    return h_flex().flex_none().h(26).gap(3).items_center().text_size(11.5).font_semibold()
+      .child(pill(div().id("theme-next").px(10).rounded(6))
+        .tooltip(`Motiv: další (${LABEL[nxt]})`)
+        .on_click(() => choose(nxt))
         .child(label))
-      .child(div().id("theme-menu").h_full().px(5).flex().items_center().rounded_r(6).border_l(1).border_color(t.border).cursor_pointer()
-        .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))
+      .child(pill(div().id("theme-menu").px(6).rounded(6))
         .tooltip("Všechny motivy")
-        .on_click(() => openOverlay({ mod: "velin-projects", props: { menu: "theme" }, kind: "popup", width: 190, height: 214 }))
+        .on_click(() => openOverlay({ mod: "velin-projects", props: { menu: "theme" }, kind: "popup", width: 280, height: 236 }))
         .child(svg("mods/workspace-chrome/chevron-down.svg").size(12)));
   }
 
   smallButton(t, id, label, hint, command) {
-    return div().id(id).flex_none().h(26).px(6).flex().items_center().rounded(6).cursor_pointer().text_size(11.5)
-      .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))
+    return div().id(id).flex_none().h(26).px(9).flex().items_center().rounded(6).cursor_pointer().text_size(11.5)
+      .bg(t.raised).text_color(t.foreground).hover((st) => st.bg(t.hover))
       .tooltip(hint).on_click(() => run(command, {})).child(label);
   }
 
-  // The ▾ popup: every Velín theme; picking one sets that half (light or dark) of the layout.
+  // The ▾ popup: "auto" by the sun, then Velín's themes.
   themeMenu(t) {
-    const now = currentTheme();
+    const c = choice();
     const p = props();
-    const row = (x) => h_flex().id(`tm-${x.name}`).h(28).px(10).gap(8).items_center().rounded(5).cursor_pointer()
+    const row = (value, label, detail) => h_flex().id(`tm-${value}`).h(28).px(10).gap(8).items_center().rounded(5).cursor_pointer()
       .text_size(12.5).text_color(t.foreground).hover((st) => st.bg(t.hover))
-      .on_click(() => { closeOverlay(p.overlay); run("app.theme", { name: x.name }); })
-      .child(div().w(12).text_color(t.accent).child(x.name === now ? "✓" : ""))
-      .child(div().flex_1().child(x.label))
-      .child(div().text_size(10.5).text_color(t.dim).child(x.dark ? "tmavý" : "světlý"));
+      .on_click(() => { closeOverlay(p.overlay); choose(value); })
+      .child(div().w(12).text_color(t.accent).child(value === c ? "✓" : ""))
+      .child(div().flex_1().truncate().child(label))
+      .child(div().flex_none().text_size(10.5).text_color(t.dim).child(detail));
     return v_flex().id("theme-menu-root").size_full().p(6).gap(1).bg(t.popover)
       .child(div().px(10).py(4).text_size(10.5).font_semibold().text_color(t.dim).child("MOTIV"))
-      .children(THEMES.map(row));
+      .child(row(AUTO, "Automaticky podle slunce", `teď: ${LABEL[slotNow()]}`))
+      .children(CYCLE.map((n) => row(n, LABEL[n], DETAIL[n])));
   }
 
   render(cx) {

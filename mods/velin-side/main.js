@@ -5,12 +5,14 @@
 //   (~/.claude/statusline.sh keeps it);
 // - ~/.cache/velin-herdr/tool/<terminal>.json: the last hook event and tool
 //   (~/.claude/hooks/velin-herdr-tool.sh on UserPromptSubmit, Pre/PostToolUse and Stop).
+// - MCP servers and skills: mods/velin-side/session.py reads them from the session's transcript
+//   (Claude Code's own skill_listing / deferred_tools_delta attachments), incrementally.
 // The robot swaps two frames of Velín's sprite sheet with native opacity loops: Herdr neither
 // plays GIFs nor steps images natively, and a timer would redraw the whole window.
 
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, focused, theme, home, readTextFile, watchFolder, checking } from "herdr";
+import { agents, terminals, panes, spaces, focused, theme, home, appHome, exec, readTextFile, watchFolder, checking } from "herdr";
 
 const ROBOT_W = 120, ROBOT_H = 108; // the sheet's 80x72 cells, x1.5
 // Over-range opacities clamp, so each frame is fully on or off for half the period: a crisp swap.
@@ -26,6 +28,9 @@ const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 const TOOL_STALE = 10 * 60 * 1000;
 const MONO = "JetBrains Mono";
 const FALLBACK_PERIOD = 15000;
+// MCP and skills are re-read at most this often (a transcript scan, incremental).
+const SESSION_PERIOD = 5000;
+const MCP_MARK = { ok: ["✓", "done"], auth: ["○", "dim"], pending: ["…", "muted"], failed: ["✕", "blocked"] };
 const EFFORT = { low: "nízké", medium: "střední", high: "vysoké", xhigh: "velmi vysoké", max: "maximální" };
 
 function ago(ms) {
@@ -80,6 +85,10 @@ export default class Side extends View {
   init(_props, cx) {
     this.data = { status: {}, tool: {} }; // kind -> terminal -> parsed JSON
     this.raw = { status: {}, tool: {} };
+    this.session = {}; // session id -> { mcp, skills }
+    this.sessionAt = {}; // session id -> when last read
+    try { this.open = JSON.parse(localStorage.getItem("open") ?? "{}"); } catch { this.open = {}; }
+    this.open = { mcp: true, skills: false, ...this.open };
     if (checking()) return;
     this.dir = `${home()}/.cache/velin-herdr`;
     // Hooks and the statusline write there: re-read when something changes, poll gently as a fallback.
@@ -106,7 +115,76 @@ export default class Side extends View {
         try { this.data[kind][address] = JSON.parse(text); this.raw[kind][address] = text; changed = true; } catch {}
       }
       if (changed) cx.notify();
+      await this.readSession(cx, this.data.status[address]);
     });
+  }
+
+  // MCP servers and skills from the transcript, through session.py; at most every SESSION_PERIOD.
+  async readSession(cx, status) {
+    const id = status?.session_id, transcript = status?.transcript_path;
+    if (!id || !transcript || this.sessionBusy) return;
+    if (this.session[id] && Date.now() - (this.sessionAt[id] ?? 0) < SESSION_PERIOD) return;
+    this.sessionBusy = true;
+    try {
+      const r = await exec("python3", [`${appHome()}/mods/velin-side/session.py`, transcript,
+        `${this.dir}/session/${id}.json`], { timeout: 60000 });
+      this.sessionAt[id] = Date.now();
+      if (r.code === 0) {
+        const next = JSON.parse(r.stdout);
+        if (!next.error && JSON.stringify(next) !== JSON.stringify(this.session[id])) { this.session[id] = next; cx.notify(); }
+      } else console.warn(`velin-side: session.py ${r.code}: ${r.stderr.trim()}`);
+    } catch (e) {
+      console.warn(`velin-side: session.py failed: ${e}`);
+    } finally {
+      this.sessionBusy = false;
+    }
+  }
+
+  fold(id) {
+    return (_e, cx) => {
+      this.open[id] = !this.open[id];
+      localStorage.setItem("open", JSON.stringify(this.open));
+      cx.notify();
+    };
+  }
+
+  mcpList(t, mcp) {
+    const ok = mcp.filter((m) => m.state === "ok").length;
+    const auth = mcp.filter((m) => m.state === "auth").length;
+    const failed = mcp.filter((m) => m.state === "failed").length;
+    return v_flex().gap(2)
+      .child(h_flex().id("mcp-head").gap(8).items_center().cursor_pointer().on_click(this.fold("mcp"))
+        .child(div().text_color(t.dim).child(this.open.mcp ? "▾" : "▸"))
+        .child(div().font_semibold().text_color(t.foreground).child("MCP"))
+        .child(div().text_color(t.done).child(`${ok} ✓`))
+        .when(failed > 0, (el) => el.child(div().text_color(t.blocked).child(`${failed} ✕`)))
+        .when(auth > 0, (el) => el.child(div().text_color(t.dim).child(`${auth} přihlásit`))))
+      .when(this.open.mcp, (el) => el.children(mcp.map((m) => {
+        const [mark, color] = MCP_MARK[m.state] ?? ["?", "muted"];
+        return h_flex().gap(6).min_w(0).text_color(m.state === "ok" ? t.foreground : t.muted)
+          .tooltip(m.state === "auth" ? "Čeká na přihlášení" : m.state === "failed" ? "Nepřipojil se" : m.state === "pending" ? "Připojuje se" : "Připojen")
+          .child(div().flex_none().text_color(t[color]).child(mark))
+          .child(div().truncate().child(m.name));
+      })));
+  }
+
+  skillList(t, skills) {
+    const used = Object.entries(skills.used ?? {}).sort((a, b) => b[1] - a[1]);
+    const uses = used.length;
+    return v_flex().gap(2)
+      .child(h_flex().id("skills-head").gap(8).items_center().cursor_pointer().on_click(this.fold("skills"))
+        .child(div().text_color(t.dim).child(this.open.skills ? "▾" : "▸"))
+        .child(div().font_semibold().text_color(t.foreground).child("Skilly"))
+        .child(div().text_color(t.muted).child(String(skills.count ?? 0)))
+        .when(uses > 0, (el) => el.child(div().text_color(t.accent).child(`${uses} ${uses === 1 ? "použit" : uses < 5 ? "použity" : "použito"}`))))
+      .when(this.open.skills, (el) => el
+        .children(used.map(([name, n]) => h_flex().gap(6).min_w(0)
+          .child(div().flex_none().text_color(t.accent).child("●"))
+          .child(div().truncate().text_color(t.foreground).child(name))
+          .child(div().flex_none().text_color(t.dim).child(`${n}×`))))
+        .children((skills.names ?? []).filter((n) => !(n in (skills.used ?? {}))).map((name) => h_flex().gap(6).min_w(0)
+          .child(div().flex_none().text_color(t.dim).child("·"))
+          .child(div().truncate().text_color(t.muted).child(name)))));
   }
 
   // The agent the window shows: the focused pane's, else the shown tab's first.
@@ -135,6 +213,7 @@ export default class Side extends View {
     const agent = this.shownAgent();
     if (agent && this.shown !== agent.address && !checking()) { this.shown = agent.address; this.readAll(cx); }
     const s = agent ? this.data.status[agent.address] : null;
+    const sess = s?.session_id ? this.session[s.session_id] : null;
     const tool = agent ? this.data.tool[agent.address] : null;
     const term = agent ? terminals().find((k) => k.address === agent.address) : null;
     const pane = agent ? panes().find((p) => p.pane === agent.pane) : null;
@@ -174,6 +253,8 @@ export default class Side extends View {
           .child(div().text_color(t.done).child(`+${s.cost.total_lines_added ?? 0}`))
           .child(div().text_color(t.blocked).child(`−${s.cost.total_lines_removed ?? 0}`))
           .child(div().child("řádků"))))))
+      .when(Boolean(sess?.mcp?.length), (el) => el.child(this.mcpList(t, sess.mcp)))
+      .when(Boolean(sess?.skills?.count), (el) => el.child(this.skillList(t, sess.skills)))
       .when(Boolean(agent && !s), (el) => el.child(div().text_size(11).text_color(t.dim)
         .child("Kontext a limity přijdou se statusline Claude Code (~/.claude/statusline.sh).")))
       .when(Boolean(pane?.cwd || pane?.branch), (el) => el.child(v_flex().gap(1).pt(6).border_t(1).border_color(t.border)
