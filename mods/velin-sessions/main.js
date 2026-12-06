@@ -2,7 +2,7 @@
 // (Herdr tabs). A row: a stripe and a round badge in the colour and icon of the role, the name, the
 // role with model and effort, the state with the time it lasts (m:ss, from an hour h:mm:ss), a dot
 // when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
-// selected row is tinted in its role's colour. Under a session the helpers its agent started with
+// selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
 // `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts Claude Code.
 // At the bottom: SPAI Kanban and ⇄ Komunikace (coming next).
 // Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
@@ -10,7 +10,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window } from "herdr";
-import { roleOf, roleColours, badge } from "./shared/roles.js";
+import { roleOf, roleColour, badge } from "./shared/roles.js";
 
 const MOD = "velin-sessions";
 // Velín's SessionRow.stateText; colour: approval warn, working accent, ready ok, else fg2
@@ -83,18 +83,19 @@ export default class Sessions extends View {
     const since = status === "working" ? tab.working_since ?? agent?.since : agent?.since ?? tab.changed_at;
     const title = tab.named ? tab.name : agent?.title || pane?.title || tab.name;
     const role = agent ? roleOf([tab.name, agent.pane_name], first) : null;
-    const { color, tint } = role ? roleColours(t, role) : { color: t.border, tint: t.selected };
+    const color = role ? roleColour(t, role) : t.border;
     const sel = tab.active;
+    const rowBg = sel ? t.selected : t.chrome; // the theme's own selection, so the row fits the theme
     const [word, tone] = STATE[status] ?? [null, "muted"];
     const toneColor = { accent: t.accent, warn: t.velin_warn ?? t.blocked, ok: t.velin_ok ?? t.done, muted: t.muted }[tone];
     const details = [s?.model?.display_name, s?.effort?.level ? EFFORT[s.effort.level] ?? s.effort.level : null].filter(Boolean);
     return h_flex().id(`s-${tab.id}`).w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
       .cursor_pointer()
-      .bg(sel ? tint : t.chrome)
-      .hover((st) => st.bg(sel ? tint : t.hover))
+      .bg(rowBg)
+      .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => run("tab.select", { id: tab.id }))
       .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
-      .child(role ? badge(MOD, t, role, 26)
+      .child(role ? badge(MOD, t, role, rowBg, 26)
         : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
           .children([programIcon(program, 14, t.muted)].filter(Boolean)))
       .child(v_flex().flex_1().min_w(0).gap(1)

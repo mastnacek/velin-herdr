@@ -127,8 +127,6 @@ def theme(name, dark, colours):
     for role, (light, dark_base) in ROLES.items():  # RoleLook: the stripe, the badge, the role word
         c = role_colour(p, dark, dark_base if dark else light)
         roles[f"velin_role_{role}"] = c
-        roles[f"velin_role_{role}_tint"] = mix(p["bar"], c, 0.18)  # the selected row
-        roles[f"velin_role_{role}_badge"] = mix(p["bar"], c, 0.22)  # the disc under the icon
     return {
         "background": p["bg"],
         "foreground": p["fg"],
