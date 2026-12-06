@@ -33,7 +33,6 @@ function frame(pose, half) {
 function robot(pose) {
   const period = PERIOD[pose] ?? 1500;
   return div().relative().w(ROBOT_W).h(ROBOT_H).flex_none()
-    .loop("top", { from: 0, to: pose === "sleep" ? 2 : -3, period: period * 2 })
     .child(image(frame(pose, "a")).w(ROBOT_W).h(ROBOT_H)
       .loop("opacity", { from: SWAP_HIGH, to: SWAP_LOW, period, easing: "linear" }))
     .child(image(frame(pose, "b")).absolute().top(0).left(0).w(ROBOT_W).h(ROBOT_H)
