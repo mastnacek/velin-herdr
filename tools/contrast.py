@@ -46,6 +46,10 @@ def pairs(c):
         ("accent dot on chrome", c["accent"], c["chrome"], 3),
         ("bar track (border) on panel", c["border"], c["surface"], 1.3),
     ]
+    yield ("spark on chrome", c["velin_spark"], c["chrome"], 4.5)
+    yield ("spark on panel", c["velin_spark"], c["surface"], 4.5)
+    yield ("spark on selected row", c["velin_spark"], c["selected"], 4.5)
+    yield ("Zastavit text (on spark)", c["accent_foreground"], c["velin_spark"], 4.5)
     for k in KINDS:
         yield (f"tool label {k}", c[f"velin_{k}"], c[f"velin_{k}_bg"], 4.5)
     for r in ROLES:

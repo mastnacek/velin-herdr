@@ -59,6 +59,10 @@ def lifted(h, lightness, saturation=None):
 # Colours of the theme's own picture, where Velín's palette has none (picked by tools/palette.py):
 # night = Osaka Jade (omarchy-osaka-jade-theme, backgrounds/osaka-jade-bg-2.jpg): jade leaves, the
 # raspberry azaleas (hue ~350°, dim in the picture, lifted here) and the gold of the lamp.
+# The second accent ("spark": spinners and action buttons): night = the raspberry of the azaleas,
+# the others the pink / magenta of their own palette.
+SPARK = {"night": lifted("#712734", 0.62, 0.72), "dawn": "#d3869b", "dusk": "#f5bde6", "day": "#b0286c", "classic": "#a8236a"}
+
 EXTRA = {
     "night": {"bright_red": lifted("#712734", 0.66, 0.72), "bright_magenta": lifted("#712734", 0.74, 0.62),
               "bright_yellow": "#e8e770"},
@@ -150,6 +154,11 @@ def theme(name, dark, colours):
     roles = {f"velin_{k}": p[k] for k in ["accent", "edit", "read", "search", "run", "other", "ok", "err", "warn"]}
     roles.update({f"velin_{k}_bg": mix(p["bg"], p[k], tint) for k in ["edit", "read", "search", "run", "other"]})
     roles["velin_approval_bg"] = p["approvalBg"]
+    spark = SPARK[name]
+    for _ in range(3):  # readable as text on every surface and under the text on fill
+        spark = readable(spark, dark, grounds + [mix(p["bg"], spark, tint), p["onFill"]])
+    roles["velin_spark"] = spark
+    roles["velin_spark_bg"] = mix(p["bg"], spark, tint)
     for role, (light, dark_base) in ROLES.items():  # RoleLook: the stripe, the badge, the role word
         c = readable(role_colour(p, dark, dark_base if dark else light), dark, grounds)
         roles[f"velin_role_{role}"] = c

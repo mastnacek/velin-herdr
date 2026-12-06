@@ -53,12 +53,15 @@ export default class VelinPane extends View {
       .child(svg(iconPath).size(14));
   }
 
-  textButton(t, id, label, hint, enabled, onClick) {
+  // fill: a filled action button (the second accent) while enabled
+  textButton(t, id, label, hint, enabled, onClick, fill) {
+    const filled = enabled && Boolean(fill);
     return div().id(id).flex_none().h(20).px(8).flex().items_center().rounded(5).text_size(11.5)
-      .border(1).border_color(t.border)
-      .text_color(enabled ? t.foreground : t.dim)
+      .border(1).border_color(filled ? fill : t.border)
+      .when(filled, (el) => el.bg(fill).font_semibold())
+      .text_color(filled ? t.accent_foreground : enabled ? t.foreground : t.dim)
       .tooltip(hint)
-      .when(enabled, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover))
+      .when(enabled, (el) => el.cursor_pointer().hover((s) => filled ? s.opacity(0.85) : s.bg(t.hover))
         .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }))
       .child(label);
   }
@@ -86,7 +89,7 @@ export default class VelinPane extends View {
       .child(div().flex_none().truncate().max_w(240).font_semibold().text_color(t.foreground).child(name))
       .when(Boolean(word), (el) => el.child(h_flex().flex_none().h(18).px(7).gap(5).items_center().rounded(9)
         .bg(t[color] + "26").text_size(10.5).font_semibold().text_color(t[color])
-        .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t[color]).spin(900)))
+        .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t.velin_spark ?? t[color]).spin(900)))
         .child(word)))
       .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(folder(p.cwd)))
       .when(Boolean(g), (el) => el.child(chip(div, t, g)))
@@ -98,7 +101,7 @@ export default class VelinPane extends View {
         .child(this.iconButton(t, `vp-d-${pane}`, "mods/pane/split-down.svg", "Rozdělit dolů", () => run("pane.split", { direction: "down", pane })))
         .child(this.iconButton(t, `vp-z-${pane}`, p.zoomed ? "mods/pane/unzoom.svg" : "mods/pane/zoom.svg", p.zoomed ? "Zmenšit" : "Zvětšit", () => run("pane.zoom", { pane }))))
       .when(isAgent, (el) => el.child(this.textButton(t, `vp-stop-${pane}`, "Zastavit", "Přerušit tah agenta",
-        p.status === "working", (cx) => cx.spawn(async () => { await hc(["interrupt", p.terminal]); }))))
+        p.status === "working", (cx) => cx.spawn(async () => { await hc(["interrupt", p.terminal]); }), t.velin_spark)))
       .child(this.textButton(t, `vp-end-${pane}`, "Ukončit relaci", "Zavřít panel a ukončit jeho program", true, () =>
         openOverlay({
           mod: "velin-confirm",

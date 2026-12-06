@@ -57,6 +57,8 @@
     "velin_run_bg": "#e9e3db",
     "velin_other_bg": "#f4ddd5",
     "velin_approval_bg": "#f6e7c1",
+    "velin_spark": "#b0286c",
+    "velin_spark_bg": "#f4ddd5",
     "velin_role_orchestrator": "#643ab1",
     "velin_role_coder": "#1b57b4",
     "velin_role_tester": "#834c00",

@@ -13,6 +13,7 @@ import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, read
 import { roleOf, roleColour, badge } from "./shared/roles.js";
 
 const MOD = "velin-sessions";
+const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 // With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
 const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
@@ -107,7 +108,11 @@ export default class Sessions extends View {
           .child(div().flex_none().text_color(color).child(role))
           .child(div().truncate().text_color(t.muted).child(details.length ? ` · ${details.join(" · ")}` : ""))))
         .child(h_flex().gap(8).text_size(11)
-          .child(div().flex_none().font_semibold().text_color(toneColor).child(word ?? (program?.name ?? "terminál")))
+          // working: a spinner in the second accent instead of Velín's "●"
+          .when(status === "working", (el) => el.child(div().flex_none().w(9).font_semibold().text_color(t.velin_spark ?? t.accent)
+            .frames(SPIN, 90).child(SPIN[0])))
+          .child(div().flex_none().font_semibold().text_color(toneColor)
+            .child(status === "working" ? word.replace(/^● /, "") : word ?? (program?.name ?? "terminál")))
           .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))))
       .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
       .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
@@ -152,7 +157,7 @@ export default class Sessions extends View {
       .child(h_flex().h(26).px(4).items_center()
         .child(div().flex_1().text_size(11.5).font_semibold().text_color(t.muted).child(`SEZENÍ${tabs.length ? ` · ${tabs.length}` : ""}`))
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
-          .text_color(t.accent).hover((s) => s.bg(t.hover))
+          .text_color(t.velin_spark ?? t.accent).hover((s) => s.bg(t.velin_spark_bg ?? t.hover))
           .tooltip("Nové sezení Claude Code")
           .on_click(() => run("tab.new", { space: space?.id, argv: ["claude"] }))
           .child(svg("mods/workspace-chrome/plus.svg").size(14))))

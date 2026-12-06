@@ -50,6 +50,8 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
 - Čitelnost: barvy stavů, druhů nástrojů, akcent a role se posunou k černé nebo bílé (jako Velín
   `shiftUntil`), dokud nemají 4,5:1 na oknu, panelu, liště, vybraném řádku i svém podkladu; tlumený text 3:1.
   `python3 tools/contrast.py` zkontroluje všechny dvojice, které mody kreslí přes sebe.
+- Druhý akcent `velin_spark` (Noc: malinová z azalek, ostatní růžová nebo purpurová ze své palety): spinnery
+  pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
   od pozadí vidět (aspoň 1,6:1).
 - Tapeta (Nastavení > Vzhled > Tapeta Osaka Jade): obrázek motivu Noc pod oknem, lišty a panely ho

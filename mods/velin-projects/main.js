@@ -20,7 +20,7 @@ function badge(t, status) {
       .text_color(t.accent_foreground).text_size(10).font_semibold().tooltip("Čeká na vaše schválení").child("!");
   }
   if (status === "done") return div().flex_none().size(8).rounded(4).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli");
-  if (status === "working") return div().flex_none().w(10).text_size(11).text_color(t.working).frames(SPIN, 90).child(SPIN[0]);
+  if (status === "working") return div().flex_none().w(10).text_size(11).text_color(t.velin_spark ?? t.working).frames(SPIN, 90).child(SPIN[0]);
   return null;
 }
 
@@ -133,7 +133,7 @@ export default class Projects extends View {
             .child(svg("mods/workspace-chrome/x.svg").size(11))));
       }))
       .child(div().id("new-project").flex_none().size(26).rounded(6).flex().items_center().justify_center().cursor_pointer()
-        .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))
+        .text_color(t.velin_spark ?? t.muted).hover((st) => st.bg(t.velin_spark_bg ?? t.hover))
         .tooltip("Otevřít projekt (složku)")
         .on_click((_e, cx) => cx.spawn(async () => {
           const folder = await pickFolder({ prompt: "Složka projektu" });
