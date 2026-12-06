@@ -21,6 +21,8 @@ mkdir -p "$HOME_DIR/mods" "$HOME_DIR/layouts" "$HOME_DIR/themes"
 for m in $MODS; do
   rm -rf "$HOME_DIR/mods/$m"
   cp -R "$REPO/mods/$m" "$HOME_DIR/mods/$m"
+  # code shared by all mods (a mod may not import outside its folder)
+  mkdir -p "$HOME_DIR/mods/$m/shared" && cp "$REPO"/shared/*.js "$HOME_DIR/mods/$m/shared/"
 done
 cp "$REPO/layouts/velin.json" "$REPO/layouts/velin.svg" "$HOME_DIR/layouts/"
 cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"

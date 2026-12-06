@@ -14,7 +14,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; odznak `!` čeká na vás, tečka hotovo, spinner pracuje; `+` otevře složku jako projekt; přepínače levého a pravého panelu; motiv jako ve Velínu (klik = další v cyklu Den → Svítání → Soumrak → Noc → Klasický, ▾ = seznam včetně „Automaticky podle slunce“), A− / A+ |
 | Sezení (vlevo) | `velin-sessions` | taby aktivního projektu se stavem a časem, pod nimi pomocníci spuštění přes `hc run`; `+` nové sezení Claude Code |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
-| Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, větev; Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
+| Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité) |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
 
@@ -100,6 +100,10 @@ mods/velin-side/
     sidepanel.js, session.js, session.py
   shared/agent.js              agent jako Conversation Velínu (stav, čtení, konec tahu)
   shared/format.js             časy a velikosti
+shared/git.js                  stav gitu (Velín GitStatus, GitChip) pro všechny mody
 ```
+
+Kód sdílený více mody je v `shared/` v kořeni repa; `install.sh` ho kopíruje do `shared/` každého modu
+(Herdr nedovolí modu importovat mimo jeho složku). Upravujte ho tam, ne v modu.
 
 API Herdru je popsané v `~/.config/herdr-app/AGENTS.md`, `herdr.d.ts` a `gpui-kit.d.ts`.

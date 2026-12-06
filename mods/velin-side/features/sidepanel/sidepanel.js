@@ -106,10 +106,11 @@ export function skills(t, sk, open, fold) {
         .child(div().truncate().text_color(t.muted).child(name)))));
 }
 
-/** the session's folder and git branch */
-export function place(t, pane, home) {
+/** the session's folder and its git chip (gitChip: an element or null) */
+export function place(t, pane, home, gitChip) {
   if (!pane?.cwd && !pane?.branch) return null;
-  return v_flex().gap(1).pt(6).border_t(1).border_color(t.border).text_size(11).text_color(t.dim)
-    .when(Boolean(pane.branch), (e) => e.child(div().truncate().child(`⎇ ${pane.branch}`)))
-    .when(Boolean(pane.cwd), (e) => e.child(div().truncate().tooltip(pane.cwd).child(pane.cwd.replace(home, "~"))));
+  return v_flex().gap(5).pt(8).border_t(1).border_color(t.border)
+    .when(Boolean(gitChip), (e) => e.child(h_flex().child(gitChip)))
+    .when(!gitChip && Boolean(pane.branch), (e) => e.child(div().truncate().text_color(t.muted).child(`⎇ ${pane.branch}`)))
+    .when(Boolean(pane.cwd), (e) => e.child(div().truncate().text_color(t.muted).tooltip(pane.cwd).child(pane.cwd.replace(home, "~"))));
 }

@@ -5,7 +5,8 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, hc, openOverlay } from "herdr";
+import { panes, props, run, theme, home, hc, openOverlay, checking } from "herdr";
+import { GitReader, chip } from "./shared/git.js";
 
 const STATE = {
   working: ["Pracuje", "working"],
@@ -26,7 +27,19 @@ function folder(cwd) {
 }
 
 export default class VelinPane extends View {
-  init() { this.hovered = false; }
+  init(_props, cx) {
+    this.hovered = false;
+    this.git = new GitReader();
+    if (checking()) return;
+    // Velín's GitChip: at most every 5 s, at once when a turn ends
+    cx.timer.every(5000, (cx) => this.readGit(cx, false));
+    this.readGit(cx, true);
+  }
+
+  readGit(cx, force) {
+    const cwd = this.me()?.cwd;
+    if (cwd) cx.spawn(async (cx) => { if (await this.git.read(cwd, force)) cx.notify(); });
+  }
 
   me() {
     return panes().find((p) => p.pane === props()?.pane);
@@ -59,6 +72,11 @@ export default class VelinPane extends View {
     const [word, color] = STATE[p.status] ?? [];
     const pic = icon(p.program, 14, t.muted);
     const isAgent = Boolean(p.status);
+    if (p.status !== this.lastStatus) { // a turn ended or the pane changed: the tree may have changed
+      if (this.lastStatus !== undefined && !checking()) this.readGit(cx, true);
+      this.lastStatus = p.status;
+    }
+    const g = this.git.get(p.cwd);
 
     return h_flex().id(`vp-${pane}`).size_full().px(10).gap(8).items_center()
       .bg(t.background).border_b(1).border_color(t.border).text_size(12)
@@ -71,7 +89,8 @@ export default class VelinPane extends View {
         .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t[color]).spin(900)))
         .child(word)))
       .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(folder(p.cwd)))
-      .when(Boolean(p.branch), (el) => el.child(h_flex().flex_none().gap(4).items_center().text_size(11).text_color(t.muted)
+      .when(Boolean(g), (el) => el.child(chip(div, t, g)))
+      .when(!g && Boolean(p.branch), (el) => el.child(h_flex().flex_none().gap(4).items_center().text_size(11).text_color(t.muted)
         .child(svg("mods/workspace-chrome/git-branch.svg").size(11))
         .child(div().max_w(140).truncate().child(p.branch))))
       .when(this.hovered, (el) => el
