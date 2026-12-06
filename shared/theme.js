@@ -3,10 +3,12 @@
 // Velín theme with layout.set, so it shows whatever the system's appearance is ("app.theme" only
 // sets the half matching the theme's lightness, and the other half stays shown).
 // "auto" follows the sun, as Velín does (Palette.slot): above -0.833° day, below -12° night,
-// in between dawn (sun rising) or dusk (sun setting); the place is Prague unless
-// shared "velin.location" = { lat, lon } says otherwise.
+// in between dawn (sun rising) or dusk (sun setting); the place is set in Velín's settings (Prague
+// by default). With the wallpaper on, the layout also gets the theme's picture and a translucent
+// terminal (Velín's settings: wallpaper, terminalOpacity).
 
-import { layout, layoutOptions, run, shared, setShared } from "herdr";
+import { layout, run, shared, setShared } from "herdr";
+import { settings, location } from "./settings.js";
 
 export const CHOICE_KEY = "velin.theme";
 export const AUTO = "auto";
@@ -20,7 +22,6 @@ export const DETAIL = {
   night: "Osaka Jade, tmavý",
   classic: "bílý",
 };
-const PRAGUE = { lat: 50.08, lon: 14.42 };
 
 /** "day", "dawn", "dusk" or "night" at the moment `date` at lat / lon (Velín's Palette.slot). */
 export function slot(lat, lon, date = new Date()) {
@@ -44,9 +45,8 @@ export function slot(lat, lon, date = new Date()) {
 }
 
 export function slotNow() {
-  const loc = shared("velin.location");
-  const ok = loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon);
-  return slot(ok ? loc.lat : PRAGUE.lat, ok ? loc.lon : PRAGUE.lon);
+  const { lat, lon } = location();
+  return slot(lat, lon);
 }
 
 /** The person's choice: "auto" (default) or a theme from CYCLE. */
@@ -71,25 +71,61 @@ export function next(c = choice()) {
 // night (Osaka Jade). Classic has none.
 const WALLPAPER = new Set(["day", "dawn", "dusk", "night"]);
 
-/** the root background for a theme: its wallpaper when the "wallpaper" option is on, else the canvas */
-export function background(slot) {
-  return layoutOptions().wallpaper === true && WALLPAPER.has(slot)
-    ? { image: `backgrounds/velin/${slot}.jpg`, fit: "cover" }
-    : "canvas";
+/** the root background for a theme: its wallpaper when the setting is on, else the canvas */
+export function background(slot, s = settings()) {
+  return s.wallpaper === true && WALLPAPER.has(slot) ? { image: `backgrounds/velin/${slot}.jpg`, fit: "cover" } : "canvas";
 }
 
-/** Puts the resolved theme and its wallpaper on the layout when they aren't there yet. Call from a
+/** what apply puts on the layout for the settings now: the look of the root and of the terminal's frame */
+export function look(c = choice(), s = settings()) {
+  const slot = resolved(c);
+  const bg = background(slot, s);
+  const glassy = bg !== "canvas";
+  return {
+    theme: `velin-${slot}`,
+    background: bg,
+    terminalOpacity: glassy ? s.terminalOpacity : 1,
+    paneBackground: glassy ? null : "background", // the frame lets the wallpaper through the terminal
+  };
+}
+
+// the chat node (the terminal's tab block) with its pane frame changed
+function withPane(node, fill) {
+  if (!node || typeof node !== "object") return node;
+  if (node.id === "chat" && node.content?.pane) {
+    return { ...node, content: { ...node.content, pane: { ...node.content.pane, background: fill } } };
+  }
+  return node.children ? { ...node, children: node.children.map((c) => withPane(c, fill)) } : node;
+}
+
+function paneOf(node) {
+  if (!node || typeof node !== "object") return undefined;
+  if (node.id === "chat") return node.content?.pane?.background ?? null;
+  for (const c of node.children ?? []) {
+    const r = paneOf(c);
+    if (r !== undefined) return r;
+  }
+  return undefined;
+}
+
+/** Puts the resolved theme and its look on the layout when they aren't there yet. Call from a
  *  handler, a timer or a spawned task, never from render itself: layout.set redraws every mod. */
 export function apply(c = choice()) {
-  const slot = resolved(c);
-  const want = `velin-${slot}`;
-  const bg = background(slot);
+  const want = look(c);
   const current = layout();
   if (!current || typeof current !== "object") return;
   const th = current.theme;
-  const sameTheme = th && typeof th === "object" && th.light === want && th.dark === want;
-  if (sameTheme && JSON.stringify(current.background ?? "canvas") === JSON.stringify(bg)) return;
-  run("layout.set", { layout: { ...current, theme: { light: want, dark: want }, background: bg } });
+  const same = th && typeof th === "object" && th.light === want.theme && th.dark === want.theme
+    && JSON.stringify(current.background ?? "canvas") === JSON.stringify(want.background)
+    && (current.terminal_opacity ?? 1) === want.terminalOpacity
+    && paneOf(current) === want.paneBackground;
+  if (same) return;
+  run("layout.set", { layout: {
+    ...withPane(current, want.paneBackground),
+    theme: { light: want.theme, dark: want.theme },
+    background: want.background,
+    terminal_opacity: want.terminalOpacity,
+  } });
 }
 
 /** Saves a choice and shows it. */

@@ -17,7 +17,8 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
 | SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho `▦ SPAI Kanban` v seznamu sezení (aktivní: accent proužek, tučně), Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
-| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
+| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení Herdru > Vzhled volba Mezera mezi panely |
+| Nastavení Velínu | `mods/velin-settings` | dialog (⚙): vzhled, robot, programy; `shared/settings.js` |
 
 ### Údaje v bočním panelu (Claude Code)
 
@@ -55,7 +56,11 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
   pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
   od pozadí vidět (aspoň 1,6:1).
-- Tapeta (Nastavení > Vzhled > Tapeta podle motivu): pod oknem obrázek motivu, stejná ulice v různou
+- **Nastavení Velínu** (⚙ v horní liště, nebo paleta příkazů): motiv, tapeta, krytí terminálu, místo pro
+  slunce, plynulý robot a kdy usne, programy, které Velín potřebuje (jako Nastavení ve Velínu), s výběrem
+  souboru `spai`. Ukládá se do `~/.config/herdr-app/velin/settings.json`. Mezera, písmo a klávesy zůstávají
+  v Nastavení Herdru (tlačítko v dialogu).
+- Tapeta (Nastavení Velínu > Tapeta podle motivu): pod oknem obrázek motivu, stejná ulice v různou
   denní dobu: Den, Svítání (odpoledne), Soumrak (večer), Noc (Osaka Jade); Klasický je bez tapety.
   Mění se s motivem (i v režimu Auto podle slunce). Lišty a panely ji propouštějí (barva motivu s alfou),
   terminál taky (`terminal_opacity` 0,78, rámeček bez plochy), text zůstává čitelný.
@@ -102,7 +107,7 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
   zvětšené 2× bez vyhlazování a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
   Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
   usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
-  (Nastavení > Vzhled), viditelném okně a zobrazeném panelu; vypnuto = dva snímky střídané nativně.
+  (Nastavení Velínu > Robot), viditelném okně a zobrazeném panelu; vypnuto = dva snímky střídané nativně.
   Robot podle role: název tabu nebo panelu obsahuje coder, tester, reviewer, advisor nebo kolega.
 
 ### Struktura (VSA jako Velín)

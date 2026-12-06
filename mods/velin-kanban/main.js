@@ -5,14 +5,14 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
-import { spaces, panes, theme, run, checking, layoutOptions } from "herdr";
+import { spaces, panes, theme, run, checking } from "herdr";
+import { glass } from "./shared/settings.js";
 import { columns, column } from "./model/board.js";
 import { Loader } from "./features/board/loader.js";
 import { bar, columnsView, statusColor } from "./features/board/view.js";
 import { detail, prepare } from "./features/detail/view.js";
 import { showCentre } from "./shared/layout.js";
 
-const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
 export default class Kanban extends View {
   init(_props, cx) {

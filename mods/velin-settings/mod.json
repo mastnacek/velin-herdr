@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Nastavení Velínu",
+  "size": 640,
+  "palette": [{ "title": "Nastavení Velínu", "command": "mod.open", "args": { "name": "velin-settings" }, "words": "velin settings tapeta motiv robot spai" }]
+}

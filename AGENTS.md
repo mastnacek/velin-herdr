@@ -21,15 +21,16 @@ Postup pro práci na modu: skill `.claude/skills/velin-herdr-mod/SKILL.md`.
 
 ```
 layouts/velin.json      layout: projekty nahoře, sezení vlevo, terminál uprostřed, boční panel vpravo;
-                        volby v Nastavení > Vzhled (mezera, plynulý robot, robot usne po, tapeta)
-mods/velin-projects/    horní lišta: projekty (spaces), motiv (theme.js, auto podle slunce), A− A+
+                        volba layoutu jen mezera; ostatní je v dialogu Nastavení Velínu
+mods/velin-projects/    horní lišta: projekty (spaces), motiv (shared/theme.js, auto podle slunce), A− A+, ⚙
+mods/velin-settings/    dialog Nastavení Velínu (vzhled, robot, programy); ukládá shared/settings.js
 mods/velin-sessions/    seznam sezení (Velín SessionList)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
 mods/velin-side/        boční panel: features/avatar (robot), features/sidepanel (kontext, limity,
                         MCP, skilly), shared/ (agent jako Conversation Velínu, formátování)
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
 mods/velin-confirm/     potvrzovací dialog
-shared/                 kód a ikony pro všechny mody (git.js, roles.js, icons/); install.sh je kopíruje
+shared/                 kód a ikony pro všechny mody (settings.js, theme.js, git.js, roles.js, layout.js, icons/); install.sh je kopíruje
                         do shared/ každého modu
 themes/velin-*.json     motivy, generuje tools/themes.py z palet Velínu (needitovat ručně)
 tools/                  themes.py, contrast.py, robot.sh, palette.py, herdr-docs.sh
@@ -79,6 +80,11 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 - Volba layoutu (`set`) patchuje uzly podle id: kořen (`terminal_opacity`) i rámeček terminálu
   (`"chat": {"content": {"pane": {"background": null}}}`). Tapeta podle motivu se dává `layout.set`
   v `theme.js` (pozadí kořene), protože `set` volby nezná motiv.
+- Vlastní nastavení: `shared/settings.js` (`settings()`, `save(patch)`); soubor
+  `~/.config/herdr-app/velin/settings.json` (`writeTextFile` z modu), živě přes `setShared("velin.settings")`.
+  Volby layoutu jen na to, co mění uzly a nemá vlastní UI (mezera).
+- Mod jako dialog: `openOverlay({mod, kind: "dialog", width, height})`, z CLI `herdr-app do mod.open --name <mod>`.
+  `InputState.new()` jen v `init`, pole kreslí `Input.new(state)` (`gpui-base`).
 - Sprite sheet: `image()` uvnitř `div().overflow_hidden()` posunutý na buňku (robot v `features/avatar`).
 
 ## Ověření změny

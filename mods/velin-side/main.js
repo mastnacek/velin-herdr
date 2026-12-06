@@ -11,7 +11,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, focused, theme, home, appHome, readTextFile, watchFolder, checking, layout, layoutOptions, window } from "herdr";
+import { agents, terminals, panes, spaces, focused, theme, home, appHome, readTextFile, watchFolder, checking, layout, window } from "herdr";
+import { settings, glass } from "./shared/settings.js";
 import { Avatar, ROLES } from "./features/avatar/robot.js";
 import * as side from "./features/sidepanel/sidepanel.js";
 import { SessionReader } from "./features/sidepanel/session.js";
@@ -19,8 +20,6 @@ import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { ago } from "./shared/format.js";
 
 const MONO = "JetBrains Mono";
-// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
-const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
 const FALLBACK_PERIOD = 15000;
 
@@ -61,11 +60,11 @@ export default class Side extends View {
   }
 
   smooth() {
-    return layoutOptions().robot !== false;
+    return settings().robot !== false;
   }
 
   sleepMs() {
-    const m = Number(layoutOptions().robot_sleep ?? 5);
+    const m = Number(settings().robotSleep ?? 5);
     return Number.isFinite(m) ? m * 60000 : 5 * 60000;
   }
 

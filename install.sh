@@ -29,7 +29,10 @@ done
 cp "$REPO/layouts/velin.json" "$REPO/layouts/velin.svg" "$HOME_DIR/layouts/"
 cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 
-# Wallpapers of the layout option "Tapeta podle motivu": backgrounds/<theme>.jpg of this folder (kept
+# Velín's own settings (the Nastavení dialog) live in velin/settings.json; the folder must exist.
+mkdir -p "$HOME_DIR/velin"
+
+# Wallpapers of the setting "Tapeta podle motivu": backgrounds/<theme>.jpg of this folder (kept
 # locally, not in git: the artwork's origin is not stated). Without night.jpg the night picture is
 # downloaded from Justin Lowry's omarchy-osaka-jade-theme and darkened towards the night canvas.
 WALLS="$HOME_DIR/backgrounds/velin"

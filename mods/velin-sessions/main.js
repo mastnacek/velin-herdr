@@ -10,14 +10,13 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layoutOptions, layout } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layout } from "herdr";
 import { roleOf, roleColour, badge } from "./shared/roles.js";
 import { activeChild, showCentre } from "./shared/layout.js";
+import { glass } from "./shared/settings.js";
 
 const MOD = "velin-sessions";
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
-const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
 // Velín's SessionRow.stateText; colour: approval warn, working accent, ready ok, else fg2
 const STATE = {

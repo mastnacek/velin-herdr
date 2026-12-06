@@ -6,11 +6,10 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking, layoutOptions } from "herdr";
-import { AUTO, CYCLE, LABEL, DETAIL, choice, resolved, next, choose, apply, slotNow } from "./theme.js";
+import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking } from "herdr";
+import { AUTO, CYCLE, LABEL, DETAIL, choice, resolved, next, choose, apply, slotNow, look } from "./shared/theme.js";
+import { glass, load } from "./shared/settings.js";
 
-// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
-const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -54,7 +53,7 @@ export default class Projects extends View {
   init(_props, cx) {
     if (props()?.menu || checking()) return;
     // Show the chosen theme now, and let "auto" follow the sun.
-    cx.spawn(async () => apply());
+    cx.spawn(async () => { await load(); apply(); });
     cx.timer.every(60000, () => { if (choice() === AUTO) apply(); });
   }
 
@@ -101,10 +100,10 @@ export default class Projects extends View {
 
   render(cx) {
     const t = theme();
-    // the wallpaper option was switched: show (or drop) the theme's wallpaper at once
-    const wall = layoutOptions().wallpaper === true;
-    if (!props()?.menu && !checking() && this.wall !== undefined && this.wall !== wall) cx.spawn(async () => apply());
-    this.wall = wall;
+    // a setting changed the look (wallpaper, terminal opacity, place of the sun): show it at once
+    const want = JSON.stringify(look());
+    if (!props()?.menu && !checking() && this.look !== undefined && this.look !== want) cx.spawn(async () => apply());
+    this.look = want;
     if (props()?.menu === "theme") return this.themeMenu(t);
     const list = spaces();
     const key = paletteKey();
@@ -157,8 +156,8 @@ export default class Projects extends View {
         .child(key ? `${key}  příkazy` : "příkazy"))
       .child(div().id("settings").flex_none().size(26).rounded(6).flex().items_center().justify_center().cursor_pointer()
         .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground))
-        .tooltip("Nastavení")
-        .on_click(() => run("app.settings", {}))
+        .tooltip("Nastavení Velínu")
+        .on_click(() => openOverlay({ mod: "velin-settings", kind: "dialog", width: 640, height: 600 }))
         .child(svg("mods/workspace-chrome/settings.svg").size(14)));
   }
 }
