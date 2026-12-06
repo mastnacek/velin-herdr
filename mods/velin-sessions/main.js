@@ -9,10 +9,13 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layoutOptions } from "herdr";
 import { roleOf, roleColour, badge } from "./shared/roles.js";
 
 const MOD = "velin-sessions";
+// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
+const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
+
 // Velín's SessionRow.stateText; colour: approval warn, working accent, ready ok, else fg2
 const STATE = {
   starting: ["◌ SPOUŠTÍ SE", "muted"],
@@ -91,7 +94,7 @@ export default class Sessions extends View {
     const details = [s?.model?.display_name, s?.effort?.level ? EFFORT[s.effort.level] ?? s.effort.level : null].filter(Boolean);
     return h_flex().id(`s-${tab.id}`).w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
       .cursor_pointer()
-      .bg(rowBg)
+      .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => run("tab.select", { id: tab.id }))
       .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
@@ -145,7 +148,7 @@ export default class Sessions extends View {
       .filter((k) => k.parent === address && !allPanes.some((p) => p.terminal === k.address))
       .flatMap((k) => [this.helper(t, k, depth), ...helpersOf(k.address, depth + 1)]);
 
-    return v_flex().id("root").size_full().bg(t.chrome).p(8).gap(6)
+    return v_flex().id("root").size_full().bg(glass(t.chrome)).p(8).gap(6)
       .child(h_flex().h(26).px(4).items_center()
         .child(div().flex_1().text_size(11.5).font_semibold().text_color(t.muted).child(`SEZENÍ${tabs.length ? ` · ${tabs.length}` : ""}`))
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()

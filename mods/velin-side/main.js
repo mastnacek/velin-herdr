@@ -19,6 +19,9 @@ import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { ago } from "./shared/format.js";
 
 const MONO = "JetBrains Mono";
+// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
+const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
+
 const FALLBACK_PERIOD = 15000;
 
 // A layout node's hidden flag (the side column can be hidden from the top bar).
@@ -121,7 +124,7 @@ export default class Side extends View {
       : { event: t.working, think: t.working, blocked: t.velin_warn ?? t.blocked, done: t.velin_ok ?? t.done, error: t.velin_err ?? t.ansi1 }[shown.name] ?? t.muted;
     const kind = conv.tool ? toolKind(conv.tool) : null;
 
-    return v_flex().id("root").size_full().bg(t.surface).px(12).py(10).gap(10).overflow_y_scrollbar()
+    return v_flex().id("root").size_full().bg(glass(t.surface)).px(12).py(10).gap(10).overflow_y_scrollbar()
       .font_family(MONO).text_size(12)
       .child(v_flex().items_center().gap(2)
         .child(shown.el)

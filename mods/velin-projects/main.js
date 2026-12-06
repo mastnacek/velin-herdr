@@ -6,8 +6,11 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking } from "herdr";
+import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking, layoutOptions } from "herdr";
 import { AUTO, CYCLE, LABEL, DETAIL, choice, resolved, next, choose, apply, slotNow } from "./theme.js";
+
+// With the "Tapeta Osaka Jade" option the wallpaper lies under the window: the bars let it through.
+const glass = (c) => (layoutOptions().wallpaper === true && /^#[0-9a-f]{6}$/i.test(c) ? `${c}c8` : c);
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -101,7 +104,7 @@ export default class Projects extends View {
     if (props()?.menu === "theme") return this.themeMenu(t);
     const list = spaces();
     const key = paletteKey();
-    return h_flex().id("root").size_full().px(8).gap(4).items_center().bg(t.chrome).border_b(1).border_color(t.border)
+    return h_flex().id("root").size_full().px(8).gap(4).items_center().bg(glass(t.chrome)).border_b(1).border_color(t.border)
       .text_size(12.5)
       .children(list.map((s) => {
         const active = s.active;

@@ -23,6 +23,8 @@ def pairs(c):
     """(what, foreground, background, minimum)"""
     yield from [
         ("text on panel", c["foreground"], c["surface"], 4.5),
+        ("terminal text on selection", c["foreground"], c["selection"], 4.5),
+        ("selection against terminal", c["selection"], c["background"], 1.6),
         ("muted on panel", c["muted"], c["surface"], 4.5),
         ("muted on chrome", c["muted"], c["chrome"], 4.5),
         ("dim on panel", c["dim"], c["surface"], 3),
@@ -55,7 +57,7 @@ def main():
     bad = 0
     for f in sorted(pathlib.Path(__file__).resolve().parent.parent.glob("themes/velin-*.json")):
         t = json.loads(f.read_text())
-        c = {**t["colors"], "foreground": t["foreground"], "background": t["background"]}
+        c = {**t["colors"], "foreground": t["foreground"], "background": t["background"], "selection": t["selection"]}
         for what, fg, bg, need in pairs(c):
             r = ratio(fg, bg)
             if r < need or verbose:

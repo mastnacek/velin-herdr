@@ -139,6 +139,14 @@ def theme(name, dark, colours):
     for i, key in enumerate(["", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan"]):
         if key in x:
             bright[i] = x[key]
+    # The terminal's selection: the accent mixed into the background, as strong as it can be while the
+    # text on it still reads 4.5:1, and at least 1.6:1 against the background so a selection is seen.
+    selection = p["userBg"]
+    for t_ in [x / 100 for x in range(50, 9, -2)]:
+        cand = mix(p["bg"], p["accent"], t_)
+        if wcag(p["fg"], cand) >= 4.5 and wcag(cand, p["bg"]) >= 1.6:
+            selection = cand
+            break
     roles = {f"velin_{k}": p[k] for k in ["accent", "edit", "read", "search", "run", "other", "ok", "err", "warn"]}
     roles.update({f"velin_{k}_bg": mix(p["bg"], p[k], tint) for k in ["edit", "read", "search", "run", "other"]})
     roles["velin_approval_bg"] = p["approvalBg"]
@@ -148,7 +156,7 @@ def theme(name, dark, colours):
     return {
         "background": p["bg"],
         "foreground": p["fg"],
-        "selection": p["userBg"],
+        "selection": selection,
         "cursor": p["accent"],
         "ansi": normal + bright,
         "colors": {

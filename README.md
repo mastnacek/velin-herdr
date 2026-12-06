@@ -50,6 +50,13 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
 - Čitelnost: barvy stavů, druhů nástrojů, akcent a role se posunou k černé nebo bílé (jako Velín
   `shiftUntil`), dokud nemají 4,5:1 na oknu, panelu, liště, vybraném řádku i svém podkladu; tlumený text 3:1.
   `python3 tools/contrast.py` zkontroluje všechny dvojice, které mody kreslí přes sebe.
+- Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
+  od pozadí vidět (aspoň 1,6:1).
+- Tapeta (Nastavení > Vzhled > Tapeta Osaka Jade): obrázek motivu Noc pod oknem, lišty a panely ho
+  jemně propouštějí (barva motivu s alfou), terminál zůstává neprůhledný. Obrázek není v repu (jeho
+  původ v repu motivu uvedený není): `install.sh` ho stáhne z
+  [omarchy-osaka-jade-theme](https://github.com/Justikun/omarchy-osaka-jade-theme) a ztlumí do
+  `~/.config/herdr-app/backgrounds/velin/` (potřebuje `curl` a ImageMagick).
 - Pro mody `velin_edit`, `velin_read`, `velin_search`, `velin_run`, `velin_other`, `velin_ok`, `velin_err`,
   `velin_warn`, `velin_accent` a podklady `velin_<druh>_bg`: štítek nástroje pod robotem (ÚPRAVA, ČTENÍ,
   HLEDÁNÍ, PŘÍKAZ, NÁSTROJ) je barevný jako řádek nástroje ve Velínu.
