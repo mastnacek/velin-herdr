@@ -4,13 +4,15 @@
 // when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
 // selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
 // `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts Claude Code.
-// At the bottom: SPAI Kanban and ⇄ Komunikace (coming next).
+// At the bottom: SPAI Kanban (shows the board in the centre stack, again: back to the chat; the active
+// item has an accent stripe and bold text, as in Velín) and ⇄ Komunikace (coming next).
 // Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layoutOptions } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layoutOptions, layout } from "herdr";
 import { roleOf, roleColour, badge } from "./shared/roles.js";
+import { activeChild, showCentre } from "./shared/layout.js";
 
 const MOD = "velin-sessions";
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -69,14 +71,15 @@ export default class Sessions extends View {
     });
   }
 
-  button(t, id, label, hint, action) {
+  button(t, id, label, hint, action, active = false) {
     const enabled = Boolean(action);
-    return h_flex().id(id).h(28).px(10).gap(8).items_center().rounded(6)
-      .text_size(12.5).text_color(enabled ? t.foreground : t.dim)
-      .bg(t.background).border(1).border_color(t.border)
-      .when(enabled, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover)).on_click(action))
+    return h_flex().id(id).h(28).pr(10).gap(8).items_center().rounded(6).overflow_hidden()
+      .text_size(12.5).text_color(enabled ? t.foreground : t.dim).when(active, (el) => el.font_semibold())
+      .bg(active ? t.selected : t.background).border(1).border_color(t.border)
+      .when(enabled, (el) => el.cursor_pointer().hover((s) => s.bg(active ? t.selected : t.hover)).on_click(action))
       .tooltip(hint)
-      .child(label);
+      .child(div().flex_none().w(3).h_full().bg(active ? t.accent : t.background))
+      .child(div().pl(7).child(label));
   }
 
   row(t, tab, agent, pane, first) {
@@ -97,7 +100,7 @@ export default class Sessions extends View {
       .cursor_pointer()
       .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
-      .on_click(() => run("tab.select", { id: tab.id }))
+      .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
       .child(role ? badge(MOD, t, role, rowBg, 26)
         : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
@@ -147,6 +150,7 @@ export default class Sessions extends View {
       this.readAll(cx);
       cx.spawn(async () => { this.reading = false; });
     }
+    const kanban = activeChild(layout(), "center") === "kanban";
     const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
@@ -169,7 +173,8 @@ export default class Sessions extends View {
           return [this.row(t, tab, agent, pane, tab.id === firstAgentTab), ...(agent ? helpersOf(agent.address) : [])];
         })))
       .child(v_flex().gap(6).pt(6).border_t(1).border_color(t.border)
-        .child(this.button(t, "kanban", "▦  SPAI Kanban", "Brzy: tabule úkolů SPAI", null))
+        .child(this.button(t, "kanban", "▦  SPAI Kanban", kanban ? "Zpět na chat (Esc)" : "Tabule úkolů SPAI (jen ke čtení)",
+          () => showCentre(run, kanban ? "chat" : "kanban"), kanban))
         .child(this.button(t, "flow", "⇄  Komunikace", "Brzy: zprávy mezi sezeními", null)));
   }
 }

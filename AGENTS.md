@@ -27,6 +27,7 @@ mods/velin-sessions/    seznam sezení (Velín SessionList)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
 mods/velin-side/        boční panel: features/avatar (robot), features/sidepanel (kontext, limity,
                         MCP, skilly), shared/ (agent jako Conversation Velínu, formátování)
+mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
 mods/velin-confirm/     potvrzovací dialog
 shared/                 kód a ikony pro všechny mody (git.js, roles.js, icons/); install.sh je kopíruje
                         do shared/ každého modu
@@ -57,6 +58,12 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 
 ## Záludnosti Herdru (ověřené)
 
+- `cx.spawn` založený v `render` se nespustí (čtení souboru visí): zakládej v `init`, v události nebo v `cx.timer.every`
+  z `init` (kanban sleduje projekt časovačem 1 s). `readTextFile(path, undefined)` také nevrátí: druhý argument jen když je.
+- `space.folder` je jen místo, kde začínají nové terminály (často `~`), projekt je `cwd` panelů (`panes()`).
+- Stack přepíná `run("layout.select", {stack, child})`, zobrazené dítě je `activeChild(layout(), id)` (shared/layout.js);
+  reinstalace layoutu vrátí stack na `active` ze souboru.
+- `TextView`, `Input`, `InputState` jsou z `"gpui-base"`.
 - `child(null)` spadne: `.children([...].filter(Boolean))` nebo `.when(cond, el => ...)`.
 - `h_flex` a `v_flex` jsou z `"gpui-base"`, ne z `"gpui-kit"`.
 - Import mimo složku modu se odmítne (`resolves outside the application directory`).

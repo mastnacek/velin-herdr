@@ -55,6 +55,9 @@
                 "radius": 0
               }
             }
+          },
+          "kanban": {
+            "radius": 0
           }
         },
         "4": {
@@ -75,6 +78,9 @@
                 "radius": 8
               }
             }
+          },
+          "kanban": {
+            "radius": 8
           }
         },
         "12": {
@@ -95,6 +101,9 @@
                 "radius": 8
               }
             }
+          },
+          "kanban": {
+            "radius": 8
           }
         }
       }
@@ -218,6 +227,18 @@
                   },
                   "lone": true
                 }
+              }
+            },
+            {
+              "id": "kanban",
+              "type": "block",
+              "radius": 8,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "content": {
+                "mod": "velin-kanban"
               }
             }
           ]

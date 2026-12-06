@@ -16,6 +16,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
+| SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho `▦ SPAI Kanban` v seznamu sezení (aktivní: accent proužek, tučně), Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
 
 ### Údaje v bočním panelu (Claude Code)
@@ -65,7 +66,12 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
 - Claude Code kreslí vlastními barvami; aby terminál bral barvy motivu, zvolte v něm `/theme` →
   „Dark mode (ANSI colors only)“ (světlý motiv: „Light mode (ANSI colors only)“).
 
-Další na řadě: **SPAI Kanban** a **⇄ Komunikace** (tlačítka už jsou v seznamu sezení, zatím vypnutá).
+### SPAI Kanban
+
+Projekt kanbanu je složka, ve které je `docs/spai/.index.json`: hledá se od `cwd` terminálů zobrazeného tabu
+nahoru, pak od složky space (ta bývá jen místo, kde začínají nové terminály, třeba `~`). Chybí-li, kanban to řekne.
+Nepoužívá `spai`, jen čte soubory a hlídá složku `docs/spai` (`watchFolder`). Další na řadě: stavy karty,
+„poslat sezení“ (až bude `spai`) a **⇄ Komunikace** (tlačítko je v seznamu sezení, zatím vypnuté).
 Plán celého přenosu: `docs/herdr-port.md` v repu Velínu.
 
 ## Instalace
