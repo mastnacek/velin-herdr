@@ -9,8 +9,13 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { until, kilo } from "../../shared/format.js";
 
+// Velín's roles (themes/velin-*.json), else Herdr's nearest names.
+const err = (t) => t.velin_err ?? t.ansi1;
+const warn = (t) => t.velin_warn ?? t.ansi3;
+const ok = (t) => t.velin_ok ?? t.done;
+
 const EFFORT = { low: "nízké", medium: "střední", high: "vysoké", xhigh: "velmi vysoké", max: "maximální" };
-const MCP_MARK = { ok: ["✓", "done"], auth: ["○", "dim"], pending: ["…", "muted"], failed: ["✕", "blocked"] };
+const MCP_MARK = { ok: ["✓", "velin_ok"], auth: ["○", "dim"], pending: ["…", "muted"], failed: ["✕", "velin_err"] };
 const MCP_HINT = { ok: "Připojen", auth: "Čeká na přihlášení", pending: "Připojuje se", failed: "Nepřipojil se" };
 
 function bar(t, percent, color) {
@@ -22,7 +27,7 @@ function bar(t, percent, color) {
 export function context(t, ctx) {
   if (!ctx) return null;
   const pct = ctx.used_percentage ?? 0;
-  const color = pct >= 80 ? t.blocked : pct >= 60 ? t.ansi3 : t.done;
+  const color = pct >= 80 ? err(t) : pct >= 60 ? warn(t) : ok(t);
   return v_flex().gap(4)
     .child(div().font_semibold().text_size(13).text_color(color).child(`◔ Kontext ${Math.round(pct)} %`))
     .child(bar(t, pct, color))
@@ -32,7 +37,7 @@ export function context(t, ctx) {
 function limit(t, label, l) {
   if (!l) return null;
   const pct = Math.round(l.used_percentage ?? 0);
-  const color = pct >= 90 ? t.blocked : pct >= 70 ? t.ansi3 : t.done;
+  const color = pct >= 90 ? err(t) : pct >= 70 ? warn(t) : ok(t);
   return v_flex().gap(4)
     .child(h_flex().gap(8).text_color(t.muted)
       .child(`${label} ${pct} %`)
@@ -54,8 +59,8 @@ export function info(t, s) {
     .child(div().child(`relace ${(s.session_id ?? "").slice(0, 8)}`))
     .when(s.cost?.total_cost_usd != null, (e) => e.child(div().child(`cena ~$${s.cost.total_cost_usd.toFixed(3)}`)))
     .when(Boolean(s.cost?.total_lines_added || s.cost?.total_lines_removed), (e) => e.child(h_flex().gap(6)
-      .child(div().text_color(t.done).child(`+${s.cost.total_lines_added ?? 0}`))
-      .child(div().text_color(t.blocked).child(`−${s.cost.total_lines_removed ?? 0}`))
+      .child(div().text_color(ok(t)).child(`+${s.cost.total_lines_added ?? 0}`))
+      .child(div().text_color(err(t)).child(`−${s.cost.total_lines_removed ?? 0}`))
       .child(div().child("řádků"))));
 }
 
@@ -63,18 +68,18 @@ export function info(t, s) {
 export function mcp(t, list, open, fold) {
   if (!list?.length) return null;
   const count = (state) => list.filter((m) => m.state === state).length;
-  const ok = count("ok"), auth = count("auth"), failed = count("failed");
+  const okN = count("ok"), auth = count("auth"), failed = count("failed");
   return v_flex().gap(2)
     .child(h_flex().id("mcp-head").gap(8).items_center().cursor_pointer().on_click(fold("mcp"))
       .child(div().text_color(t.dim).child(open ? "▾" : "▸"))
       .child(div().font_semibold().text_color(t.foreground).child("MCP"))
-      .child(div().text_color(t.done).child(`${ok} ✓`))
-      .when(failed > 0, (el) => el.child(div().text_color(t.blocked).child(`${failed} ✕`)))
+      .child(div().text_color(ok(t)).child(`${okN} ✓`))
+      .when(failed > 0, (el) => el.child(div().text_color(err(t)).child(`${failed} ✕`)))
       .when(auth > 0, (el) => el.child(div().text_color(t.dim).child(`${auth} přihlásit`))))
     .when(open, (el) => el.children(list.map((m) => {
       const [mark, color] = MCP_MARK[m.state] ?? ["?", "muted"];
       return h_flex().gap(6).min_w(0).text_color(m.state === "ok" ? t.foreground : t.muted).tooltip(MCP_HINT[m.state] ?? m.state)
-        .child(div().flex_none().text_color(t[color]).child(mark))
+        .child(div().flex_none().text_color(t[color] ?? t.muted).child(mark))
         .child(div().truncate().child(m.name));
     })));
 }

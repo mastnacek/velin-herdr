@@ -4,6 +4,7 @@
 The palettes are copied from Velín's cz.velin.shared.core.Palette (same order of colours).
 Run: python3 tools/themes.py
 """
+import colorsys
 import json
 import pathlib
 
@@ -43,23 +44,61 @@ def lum(h):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def theme(dark, colours):
+def hue(h):
+    r, g, b = (v / 255 for v in rgb(h))
+    return colorsys.rgb_to_hls(r, g, b)[0] * 360
+
+
+def lifted(h, lightness, saturation=None):
+    """the same hue at another lightness (and saturation): a dim colour of a picture made readable"""
+    r, g, b = (v / 255 for v in rgb(h))
+    hh, _, ss = colorsys.rgb_to_hls(r, g, b)
+    return hexc(tuple(v * 255 for v in colorsys.hls_to_rgb(hh, lightness, ss if saturation is None else saturation)))
+
+
+# Colours of the theme's own picture, where Velín's palette has none (picked by tools/palette.py):
+# night = Osaka Jade (omarchy-osaka-jade-theme, backgrounds/osaka-jade-bg-2.jpg): jade leaves, the
+# raspberry azaleas (hue ~350°, dim in the picture, lifted here) and the gold of the lamp.
+EXTRA = {
+    "night": {"bright_red": lifted("#712734", 0.66, 0.72), "bright_magenta": lifted("#712734", 0.74, 0.62),
+              "bright_yellow": "#e8e770"},
+}
+
+
+def theme(name, dark, colours):
+    """Herdr's theme from a Velín palette. Velín's roles (Palette) stay whole:
+    - ANSI (the terminal, so Claude Code too): red = err, green = ok, yellow = warn, blue = read,
+      magenta = run (commands), cyan = the accent when it is cyan, else search; white = fg2;
+    - Herdr's names: working = accent, blocked (waits for you) = warn, done = ok, unknown = other
+      (Velín: SessionList / HeaderModel);
+    - velin_<role> for the mods: edit, read, search, run, other, ok, err, warn, accent, and
+      velin_<role>_bg, the tinted line background (Palette: bg mixed 16 % dark, 12 % light)."""
     p = dict(zip(KEYS, colours))
+    x = EXTRA.get(name, {})
     darkest = min([p["bg"], p["panel"], p["bar"]], key=lum)
     chrome = mix(darkest, "#000000", 0.4 if dark else 0.14)  # Velín: the window behind the cards
     border = mix(p["bg"], p["fg"], 0.25 if dark else 0.32)
     dim = mix(p["fg2"], p["bg"], 0.35)
-    ansi_base = [mix(p["bg"], p["fg"], 0.15) if dark else p["fg"], p["err"], p["ok"], p["warn"],
-                 p["accent"], p["run"], p["search"], p["fg2"]]
-    bright = [mix(c, "#ffffff" if dark else "#000000", 0.2) for c in ansi_base]
+    cyan = p["accent"] if 150 <= hue(p["accent"]) < 200 else p["search"]
+    normal = [mix(p["bg"], p["fg"], 0.15) if dark else p["fg"], p["err"], p["ok"], p["warn"],
+              p["read"], p["run"], cyan, p["fg2"]]
+    toward = "#ffffff" if dark else "#000000"
+    bright = [mix(c, toward, 0.22 if dark else 0.15) for c in normal]
     bright[0] = mix(p["bg"], p["fg"], 0.4)
     bright[7] = p["fg"]
+    for i, key in enumerate(["", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan"]):
+        if key in x:
+            bright[i] = x[key]
+    tint = 0.16 if dark else 0.12
+    roles = {f"velin_{k}": p[k] for k in ["accent", "edit", "read", "search", "run", "other", "ok", "err", "warn"]}
+    roles.update({f"velin_{k}_bg": mix(p["bg"], p[k], tint) for k in ["edit", "read", "search", "run", "other"]})
+    roles["velin_approval_bg"] = p["approvalBg"]
     return {
         "background": p["bg"],
         "foreground": p["fg"],
         "selection": p["userBg"],
         "cursor": p["accent"],
-        "ansi": ansi_base + bright,
+        "ansi": normal + bright,
         "colors": {
             "canvas": chrome,
             "chrome": p["bar"],
@@ -77,9 +116,11 @@ def theme(dark, colours):
             "solid": p["accent"],
             "solid_foreground": p["onFill"],
             "working": p["accent"],
-            "blocked": p["err"],
+            "blocked": p["warn"],
             "done": p["ok"],
             "idle": dim,
+            "unknown": p["other"],
+            **roles,
         },
     }
 
@@ -89,7 +130,7 @@ def main():
     out.mkdir(exist_ok=True)
     for name, (dark, colours) in PALETTES.items():
         path = out / f"velin-{name}.json"
-        path.write_text(json.dumps(theme(dark, colours), indent=2) + "\n")
+        path.write_text(json.dumps(theme(name, dark, colours), indent=2) + "\n")
         print(path.relative_to(out.parent))
 
 

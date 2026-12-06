@@ -15,7 +15,7 @@ import { agents, terminals, panes, spaces, focused, theme, home, appHome, readTe
 import { Avatar, ROLES } from "./features/avatar/robot.js";
 import * as side from "./features/sidepanel/sidepanel.js";
 import { SessionReader } from "./features/sidepanel/session.js";
-import { conversation } from "./shared/agent.js";
+import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { ago } from "./shared/format.js";
 
 const MONO = "JetBrains Mono";
@@ -116,8 +116,11 @@ export default class Side extends View {
     robot.follow(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
     const smooth = this.smooth() && !checking();
     const shown = this.avatar.element(t, robot, smooth);
-    const busy = ["event", "read", "read_g", "glasses_on", "think"].includes(shown.name);
-    const color = busy ? t.working : { blocked: t.blocked, done: t.done, error: t.blocked }[shown.name] ?? t.muted;
+    // Velín's colours: reading = read, waiting for you = warn, done = ok, error = err, working = accent
+    const reading = ["read", "read_g", "glasses_on"].includes(shown.name);
+    const color = reading ? t.velin_read ?? t.working
+      : { event: t.working, think: t.working, blocked: t.velin_warn ?? t.blocked, done: t.velin_ok ?? t.done, error: t.velin_err ?? t.ansi1 }[shown.name] ?? t.muted;
+    const kind = conv.tool ? toolKind(conv.tool) : null;
 
     return v_flex().id("root").size_full().bg(t.surface).px(12).py(10).gap(10).overflow_y_scrollbar()
       .font_family(MONO).text_size(12)
@@ -126,7 +129,9 @@ export default class Side extends View {
         .child(div().w(robot.width + 16).h(0).border_b(1).border_dashed().border_color(t.border)))
       .child(h_flex().gap(8).items_center().justify_center()
         .child(div().font_semibold().text_color(color).child(shown.word))
-        .when(Boolean(conv.tool), (el) => el.child(div().text_color(t.muted).child(conv.tool)))
+        .when(Boolean(kind), (el) => el.child(h_flex().gap(4).items_center().px(5).rounded(4)
+          .bg(t[`velin_${kind}_bg`] ?? t.raised).text_color(t[`velin_${kind}`] ?? t.muted)
+          .tooltip(KIND_LABEL[kind]).child(div().text_size(10).font_semibold().child(KIND_LABEL[kind])).child(conv.tool)))
         .when(Boolean(agent?.since), (el) => el.child(div().text_color(t.dim).child(ago(agent.since)))))
       .when(!agent, (el) => el.child(div().text_color(t.dim).child("Žádné sezení s agentem.")))
       .children([

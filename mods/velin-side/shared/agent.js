@@ -32,3 +32,17 @@ export function conversation(agent, term, hook, status, now = Date.now()) {
       return { state: "starting", workingMs: 0, lastToolReads, last: null, tool: null };
   }
 }
+
+/** Velín's ToolRules.toolKind: "edit", "read", "search", "run" or "other" */
+export function toolKind(name) {
+  switch (name) {
+    case "Edit": case "Write": case "MultiEdit": case "NotebookEdit": return "edit";
+    case "Read": case "NotebookRead": case "LS": return "read";
+    case "Grep": case "Glob": case "ToolSearch": case "WebSearch": case "WebFetch": return "search";
+    case "Bash": case "PowerShell": case "BashOutput": case "KillShell": return "run";
+    default: return "other";
+  }
+}
+
+/** Velín's ToolRules.kindLabel */
+export const KIND_LABEL = { edit: "ÚPRAVA", read: "ČTENÍ", search: "HLEDÁNÍ", run: "PŘÍKAZ", other: "NÁSTROJ" };

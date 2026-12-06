@@ -16,7 +16,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, větev; Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité) |
-| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu; layout bere day (světlý) a night (tmavý); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
+| Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
 
 ### Údaje v bočním panelu (Claude Code)
 
@@ -40,6 +40,18 @@ Volba (auto nebo jeden motiv) je ve sdíleném stavu `velin.theme`. Mod ji uká�
 layoutu (`{light, dark}`) nastaví přes `layout.set` na stejný motiv, takže platí bez ohledu na vzhled systému
 (`app.theme` mění jen polovinu podle světlosti motivu). Auto počítá výšku slunce jako Velín (Praha, jinak
 sdílené `velin.location` = `{ lat, lon }`) a kontroluje ji jednou za minutu.
+
+Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
+
+- ANSI terminálu: červená = chyba, zelená = ok, žlutá = varování, modrá = čtení, purpurová = příkaz,
+  azurová = akcent (nebo hledání). Noc (Osaka Jade) má světlé varianty z obrázku motivu
+  (`backgrounds/osaka-jade-bg-2.jpg`, rozbor `tools/palette.py`): malinové azalky a zlatá lampa.
+- Herdr: pracuje = akcent, čeká na vás = varování (jako Velín), hotovo = ok, neznámý = other.
+- Pro mody `velin_edit`, `velin_read`, `velin_search`, `velin_run`, `velin_other`, `velin_ok`, `velin_err`,
+  `velin_warn`, `velin_accent` a podklady `velin_<druh>_bg`: štítek nástroje pod robotem (ÚPRAVA, ČTENÍ,
+  HLEDÁNÍ, PŘÍKAZ, NÁSTROJ) je barevný jako řádek nástroje ve Velínu.
+- Claude Code kreslí vlastními barvami; aby terminál bral barvy motivu, zvolte v něm `/theme` →
+  „Dark mode (ANSI colors only)“ (světlý motiv: „Light mode (ANSI colors only)“).
 
 Další na řadě: **SPAI Kanban** a **⇄ Komunikace** (tlačítka už jsou v seznamu sezení, zatím vypnutá).
 Plán celého přenosu: `docs/herdr-port.md` v repu Velínu.

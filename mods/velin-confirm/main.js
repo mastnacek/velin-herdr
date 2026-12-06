@@ -37,6 +37,6 @@ export default class Confirm extends View {
       .child(div().flex_1().min_h(0).overflow_y_scrollbar().text_color(t.muted).child(p.detail ?? ""))
       .child(h_flex().justify_end().gap(8).text_size(12.5)
         .child(button("no", "Zrušit", t.raised, t.foreground, t.input, () => closeOverlay(props().overlay)))
-        .child(button("yes", p.yes ?? "Potvrdit", t.blocked, t.accent_foreground, t.blocked, () => this.yes())));
+        .child(button("yes", p.yes ?? "Potvrdit", t.velin_err ?? t.ansi1, t.accent_foreground, t.velin_err ?? t.ansi1, () => this.yes())));
   }
 }
