@@ -1,3 +1,6 @@
 *.png.tmp
 .DS_Store
 __pycache__/
+
+# wallpapers: local only (their artwork's origin is not stated); install.sh copies them
+backgrounds/*.jpg

@@ -55,11 +55,14 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
   pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
   od pozadí vidět (aspoň 1,6:1).
-- Tapeta (Nastavení > Vzhled > Tapeta Osaka Jade): obrázek motivu Noc pod oknem, lišty a panely ho
-  jemně propouštějí (barva motivu s alfou), terminál zůstává neprůhledný. Obrázek není v repu (jeho
-  původ v repu motivu uvedený není): `install.sh` ho stáhne z
-  [omarchy-osaka-jade-theme](https://github.com/Justikun/omarchy-osaka-jade-theme) a ztlumí do
-  `~/.config/herdr-app/backgrounds/velin/` (potřebuje `curl` a ImageMagick).
+- Tapeta (Nastavení > Vzhled > Tapeta podle motivu): pod oknem obrázek motivu, stejná ulice v různou
+  denní dobu: Den, Svítání (odpoledne), Soumrak (večer), Noc (Osaka Jade); Klasický je bez tapety.
+  Mění se s motivem (i v režimu Auto podle slunce). Lišty a panely ji propouštějí (barva motivu s alfou),
+  terminál taky (`terminal_opacity` 0,78, rámeček bez plochy), text zůstává čitelný.
+  Obrázky nejsou v gitu (jejich původ není uvedený): leží v `backgrounds/<motiv>.jpg` (zmenšené a ztlumené
+  k barvě motivu) a `install.sh` je kopíruje do `~/.config/herdr-app/backgrounds/velin/`. Chybí-li
+  `night.jpg`, stáhne noční z [omarchy-osaka-jade-theme](https://github.com/Justikun/omarchy-osaka-jade-theme)
+  (potřebuje `curl` a ImageMagick).
 - Pro mody `velin_edit`, `velin_read`, `velin_search`, `velin_run`, `velin_other`, `velin_ok`, `velin_err`,
   `velin_warn`, `velin_accent` a podklady `velin_<druh>_bg`: štítek nástroje pod robotem (ÚPRAVA, ČTENÍ,
   HLEDÁNÍ, PŘÍKAZ, NÁSTROJ) je barevný jako řádek nástroje ve Velínu.

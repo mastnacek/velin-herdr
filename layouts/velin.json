@@ -140,21 +140,33 @@
     },
     "wallpaper": {
       "kind": "switch",
-      "label": "Tapeta Osaka Jade",
-      "description": "Obrázek motivu Osaka Jade (Noc) pod oknem; lišty a panely ho jemně propouštějí, terminál zůstává neprůhledný. install.sh ho stáhne z omarchy-osaka-jade-theme.",
+      "label": "Tapeta podle motivu",
+      "description": "Pod oknem obrázek motivu: Den, Svítání (odpoledne), Soumrak (večer), Noc; Klasický je bez tapety. Lišty, panely i terminál ho jemně propouštějí (terminál z 22 %, text zůstává čitelný).",
       "default": false,
       "set": {
         "on": {
           "root": {
-            "background": {
-              "image": "backgrounds/velin/osaka-jade.jpg",
-              "fit": "cover"
+            "terminal_opacity": 0.78
+          },
+          "chat": {
+            "content": {
+              "pane": {
+                "background": null
+              }
             }
           }
         },
         "off": {
           "root": {
-            "background": "canvas"
+            "background": "canvas",
+            "terminal_opacity": 1
+          },
+          "chat": {
+            "content": {
+              "pane": {
+                "background": "background"
+              }
+            }
           }
         }
       }

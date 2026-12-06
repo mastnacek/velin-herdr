@@ -76,6 +76,9 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 - `window()?.visible` je na Waylandu vždy `true`.
 - Obrázky se načítají líně: první `herdr-app shot` může být bez nich, vyfoť dvakrát. Velikost snímku se
   mění s oknem, výřezy počítej od okrajů (`-gravity northeast`).
+- Volba layoutu (`set`) patchuje uzly podle id: kořen (`terminal_opacity`) i rámeček terminálu
+  (`"chat": {"content": {"pane": {"background": null}}}`). Tapeta podle motivu se dává `layout.set`
+  v `theme.js` (pozadí kořene), protože `set` volby nezná motiv.
 - Sprite sheet: `image()` uvnitř `div().overflow_hidden()` posunutý na buňku (robot v `features/avatar`).
 
 ## Ověření změny

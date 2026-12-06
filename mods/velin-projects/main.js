@@ -101,6 +101,10 @@ export default class Projects extends View {
 
   render(cx) {
     const t = theme();
+    // the wallpaper option was switched: show (or drop) the theme's wallpaper at once
+    const wall = layoutOptions().wallpaper === true;
+    if (!props()?.menu && !checking() && this.wall !== undefined && this.wall !== wall) cx.spawn(async () => apply());
+    this.wall = wall;
     if (props()?.menu === "theme") return this.themeMenu(t);
     const list = spaces();
     const key = paletteKey();

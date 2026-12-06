@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the Velín layout into a Herdr desktop home (default ~/.config/herdr-app) and switches to it.
 # It writes only velin-* files: layouts/velin.{json,svg}, mods/velin-*, themes/velin-*.json,
-# backgrounds/velin/ (the Osaka Jade wallpaper, downloaded from its theme's repository, not kept here).
+# backgrounds/velin/ (the wallpapers of the themes).
 # ./install.sh            copy and switch
 # ./install.sh --no-switch
 # ./install.sh uninstall  remove those files (switch to another layout first)
@@ -29,18 +29,21 @@ done
 cp "$REPO/layouts/velin.json" "$REPO/layouts/velin.svg" "$HOME_DIR/layouts/"
 cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 
-# The wallpaper of the layout option "Tapeta Osaka Jade": the night theme's picture (Justin Lowry's
-# omarchy-osaka-jade-theme), downloaded once and darkened towards the night canvas so text stays readable.
-WALL="$HOME_DIR/backgrounds/velin/osaka-jade.jpg"
+# Wallpapers of the layout option "Tapeta podle motivu": backgrounds/<theme>.jpg of this folder (kept
+# locally, not in git: the artwork's origin is not stated). Without night.jpg the night picture is
+# downloaded from Justin Lowry's omarchy-osaka-jade-theme and darkened towards the night canvas.
+WALLS="$HOME_DIR/backgrounds/velin"
+mkdir -p "$WALLS"
+cp "$REPO"/backgrounds/*.jpg "$WALLS/" 2>/dev/null || true
+rm -f "$WALLS/osaka-jade.jpg" # the old name
 WALL_URL="https://raw.githubusercontent.com/Justikun/omarchy-osaka-jade-theme/main/backgrounds/osaka-jade-bg-2.jpg"
-if [ ! -f "$WALL" ] && command -v curl >/dev/null && command -v magick >/dev/null; then
-  mkdir -p "$(dirname "$WALL")"
+if [ ! -f "$WALLS/night.jpg" ] && command -v curl >/dev/null && command -v magick >/dev/null; then
   tmp="$(mktemp -d)"
   if curl -fsSL -o "$tmp/bg.jpg" "$WALL_URL" \
-    && magick "$tmp/bg.jpg" -resize '2560x2560>' -fill '#0d1310' -colorize 35% -quality 85 "$WALL"; then
-    echo "Wallpaper: $WALL"
+    && magick "$tmp/bg.jpg" -resize '2560x2560>' -fill '#0d1310' -colorize 35% -quality 85 "$WALLS/night.jpg"; then
+    echo "Wallpaper: $WALLS/night.jpg"
   else
-    echo "install.sh: the wallpaper could not be downloaded; the option shows the plain canvas" >&2
+    echo "install.sh: the night wallpaper could not be downloaded" >&2
   fi
   rm -rf "$tmp"
 fi

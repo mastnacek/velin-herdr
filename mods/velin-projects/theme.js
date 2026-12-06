@@ -6,7 +6,7 @@
 // in between dawn (sun rising) or dusk (sun setting); the place is Prague unless
 // shared "velin.location" = { lat, lon } says otherwise.
 
-import { layout, run, shared, setShared } from "herdr";
+import { layout, layoutOptions, run, shared, setShared } from "herdr";
 
 export const CHOICE_KEY = "velin.theme";
 export const AUTO = "auto";
@@ -66,15 +66,30 @@ export function next(c = choice()) {
   return CYCLE[(CYCLE.indexOf(from) + 1) % CYCLE.length];
 }
 
-/** Puts the resolved theme on the layout when it isn't there yet. Call from a handler or a timer,
- *  never from render: layout.set redraws every mod. */
+// The wallpaper of each theme (backgrounds/velin/<theme>.jpg, installed by install.sh): the same street
+// at day, in the afternoon (dawn = Gruvbox's amber), in the evening (dusk = Catppuccin's violet) and at
+// night (Osaka Jade). Classic has none.
+const WALLPAPER = new Set(["day", "dawn", "dusk", "night"]);
+
+/** the root background for a theme: its wallpaper when the "wallpaper" option is on, else the canvas */
+export function background(slot) {
+  return layoutOptions().wallpaper === true && WALLPAPER.has(slot)
+    ? { image: `backgrounds/velin/${slot}.jpg`, fit: "cover" }
+    : "canvas";
+}
+
+/** Puts the resolved theme and its wallpaper on the layout when they aren't there yet. Call from a
+ *  handler, a timer or a spawned task, never from render itself: layout.set redraws every mod. */
 export function apply(c = choice()) {
-  const want = `velin-${resolved(c)}`;
+  const slot = resolved(c);
+  const want = `velin-${slot}`;
+  const bg = background(slot);
   const current = layout();
   if (!current || typeof current !== "object") return;
   const th = current.theme;
-  if (th && typeof th === "object" && th.light === want && th.dark === want) return;
-  run("layout.set", { layout: { ...current, theme: { light: want, dark: want } } });
+  const sameTheme = th && typeof th === "object" && th.light === want && th.dark === want;
+  if (sameTheme && JSON.stringify(current.background ?? "canvas") === JSON.stringify(bg)) return;
+  run("layout.set", { layout: { ...current, theme: { light: want, dark: want }, background: bg } });
 }
 
 /** Saves a choice and shows it. */
