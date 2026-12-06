@@ -119,4 +119,6 @@ shared/roles.js, shared/icons/  role, jejich barvy a Lucide ikony (Velín RoleLo
 Kód sdílený více mody je v `shared/` v kořeni repa; `install.sh` ho kopíruje do `shared/` každého modu
 (Herdr nedovolí modu importovat mimo jeho složku). Upravujte ho tam, ne v modu.
 
-API Herdru je popsané v `~/.config/herdr-app/AGENTS.md`, `herdr.d.ts` a `gpui-kit.d.ts`.
+API Herdru je v `docs/herdr/` (kopie z nainstalované aplikace, obnoví ji `tools/herdr-docs.sh`;
+Herdr app je pod licencí Apache-2.0). Instrukce pro agenty: `AGENTS.md`, postup práce na modu:
+skill `.claude/skills/velin-herdr-mod/`.

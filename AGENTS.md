@@ -1,0 +1,81 @@
+# Velín pro Herdr: instrukce pro agenty
+
+Layout a mody pro desktopovou aplikaci [Herdr](https://herdr.dev), které přenášejí okno Velínu do Herdru.
+Předloha je **Velín**: <https://github.com/mastnacek/velin> (Java 25 + SWT, lokálně `~/100_projects/velin`).
+Velín je zdroj pravdy pro chování, texty a barvy: než něco uděláš, podívej se, jak to dělá on
+(`docs/slices/<slice>.md`, `src/main/java/cz/velin/features/<slice>/`) a přenes to věrně.
+Co je hotové a jak se instaluje: `README.md`.
+
+## Dokumentace Herdru
+
+API Herdru je v `docs/herdr/` (kopie z nainstalované aplikace, `tools/herdr-docs.sh` ji obnoví):
+
+- `docs/herdr/AGENTS.md`: layouty, volby layoutu, motivy, mody, příkazy, nastavení;
+- `docs/herdr/herdr.d.ts`: modul `herdr` (agents, spaces, panes, run, exec, readTextFile, watchFolder, ...);
+- `docs/herdr/gpui-kit.d.ts`: UI (`div()`, `svg()`, `image()`, styly, události, animace).
+
+Platí to, co píše nainstalovaná verze v `~/.config/herdr-app/`. Liší-li se, obnov kopii skriptem.
+Postup pro práci na modu: skill `.claude/skills/velin-herdr-mod/SKILL.md`.
+
+## Struktura (VSA jako Velín)
+
+```
+layouts/velin.json      layout: projekty nahoře, sezení vlevo, terminál uprostřed, boční panel vpravo;
+                        volby v Nastavení > Vzhled (mezera, plynulý robot, robot usne po, tapeta)
+mods/velin-projects/    horní lišta: projekty (spaces), motiv (theme.js, auto podle slunce), A− A+
+mods/velin-sessions/    seznam sezení (Velín SessionList)
+mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
+mods/velin-side/        boční panel: features/avatar (robot), features/sidepanel (kontext, limity,
+                        MCP, skilly), shared/ (agent jako Conversation Velínu, formátování)
+mods/velin-confirm/     potvrzovací dialog
+shared/                 kód a ikony pro všechny mody (git.js, roles.js, icons/); install.sh je kopíruje
+                        do shared/ každého modu
+themes/velin-*.json     motivy, generuje tools/themes.py z palet Velínu (needitovat ručně)
+tools/                  themes.py, contrast.py, robot.sh, palette.py, herdr-docs.sh
+claude/                 statusline a hook pro Claude Code (zdroj dat bočního panelu)
+```
+
+- Mod s více částmi má `features/<slice>/`; slice nesahá do jiného slicu, čistá pravidla jsou v `model/`,
+  `main.js` jen skládá (wiring). Komentáře v kódu anglicky, texty v UI česky (slova Velínu).
+- Kód pro více modů patří do `shared/` v kořeni repa, ne do jednoho modu: Herdr nedovolí importovat
+  mimo složku modu.
+
+## Pravidla
+
+- **Nečti obrazovku.** Data jsou strukturovaná: statusline JSON (`~/.cache/velin-herdr/status/<terminál>.json`),
+  hook nástrojů (`~/.cache/velin-herdr/tool/<terminál>.json`), transkript sezení (`session.py`), Herdr API.
+- **Barvy jen z motivu.** Používej jména z `theme()`: Herdr (`accent`, `surface`, `chrome`, `selected`,
+  `muted`, `dim`, ...) a role Velínu (`velin_ok`, `velin_warn`, `velin_err`, `velin_<druh>` a `_bg`
+  pro edit/read/search/run/other, `velin_role_<role>`, `velin_spark` jako druhý akcent). Nikdy hex v modu.
+  Vždy s náhradou pro cizí motiv: `t.velin_warn ?? t.blocked`.
+- **Přehledné a barevné, ne pouťová atrakce.** Barva jen tam, kde něco znamená (stav, druh, role, akce);
+  plochy v barvách motivu. Po změně motivů `python3 tools/themes.py && python3 tools/contrast.py` musí
+  skončit „0 pairs below their minimum“.
+- **Animuj nativně** (`.frames`, `.spin`, `.loop`, `.transition`). Časovač, který překresluje, jen když je
+  potřeba a okno je vidět (robot: volba „Plynulý robot“, `window()?.visible`, skrytý panel).
+- **Commity** s gitmoji (`✨ feat(scope): …`), push na `main`.
+
+## Záludnosti Herdru (ověřené)
+
+- `child(null)` spadne: `.children([...].filter(Boolean))` nebo `.when(cond, el => ...)`.
+- `h_flex` a `v_flex` jsou z `"gpui-base"`, ne z `"gpui-kit"`.
+- Import mimo složku modu se odmítne (`resolves outside the application directory`).
+- `cx.timer.every` spouštěj v `init`; časovač založený v `render` se nespustil.
+- `layout.set` chce celý layout (`jq -c '.theme=…' layouts/velin.json`); neúplný odmítne bez chyby ve status.
+- Motiv layoutu má dvě poloviny `{light, dark}`; `app.theme` mění jen polovinu podle světlosti motivu.
+  Volba motivu proto nastavuje obě (viz `mods/velin-projects/theme.js`).
+- Vlastní klíče v `colors` motivu (`velin_*`) se do `theme()` modů dostanou.
+- Běžící mod nečte změny `shared.json` z disku; volby layoutu jsou v `settings.json` pod `layouts.velin`.
+- `window()?.visible` je na Waylandu vždy `true`.
+- Obrázky se načítají líně: první `herdr-app shot` může být bez nich, vyfoť dvakrát. Velikost snímku se
+  mění s oknem, výřezy počítej od okrajů (`-gravity northeast`).
+- Sprite sheet: `image()` uvnitř `div().overflow_hidden()` posunutý na buňku (robot v `features/avatar`).
+
+## Ověření změny
+
+```sh
+./install.sh --no-switch                      # zkopíruje a spustí herdr-app check na každý mod
+herdr-app status | jq -c .errors              # musí být []
+herdr-app shot /tmp/…/okno.png                # snímek okna (dvakrát, viz výše)
+python3 tools/contrast.py                     # po změně barev
+```
