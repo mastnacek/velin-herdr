@@ -1,7 +1,7 @@
 // Slice sidepanel (Velín's features/sidepanel): the column beside the conversation without the robot.
 // Context ("◔ Kontext 23 %", a bar green < 60 %, amber < 80 %, red; "46k / 200k tokenů"), plan usage
 // (5h / 7d, green < 70 %, amber < 90 %, red, "↻ 2h13m"), info (model, effort, session, cost, lines),
-// MCP servers and skills (foldable), the folder and branch.
+// MCP servers and skills (foldable). Folder and git are in the session header, as in Velín.
 // Data: the statusline JSON (context, limits, info) and session.js (MCP, skills, from the transcript).
 // The slice imports no other slice.
 
@@ -104,11 +104,4 @@ export function skills(t, sk, open, fold) {
       .children((sk.names ?? []).filter((x) => !(x in usedMap)).map((name) => h_flex().gap(6).min_w(0)
         .child(div().flex_none().text_color(t.dim).child("·"))
         .child(div().truncate().text_color(t.muted).child(name)))));
-}
-
-/** the session's folder (git lives in the session header, as in Velín) */
-export function place(t, pane, home) {
-  if (!pane?.cwd) return null;
-  return div().pt(8).border_t(1).border_color(t.border).truncate().text_color(t.muted).tooltip(pane.cwd)
-    .child(pane.cwd.replace(home, "~"));
 }

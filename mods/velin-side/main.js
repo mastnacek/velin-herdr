@@ -107,7 +107,6 @@ export default class Side extends View {
     const s = agent ? this.data.status[agent.address] : null;
     const hook = agent ? this.data.tool[agent.address] : null;
     const term = agent ? terminals().find((k) => k.address === agent.address) : null;
-    const pane = agent ? panes().find((p) => p.pane === agent.pane) : null;
     const sess = this.sessions?.get(s?.session_id);
 
     // the robot follows the agent (Velín: RobotAvatar.follow)
@@ -142,7 +141,6 @@ export default class Side extends View {
         side.skills(t, sess?.skills, this.open.skills, (id) => this.fold(id)),
       ].filter(Boolean))
       .when(Boolean(agent && !s), (el) => el.child(div().text_size(11).text_color(t.dim)
-        .child("Kontext a limity přijdou se statusline Claude Code (~/.claude/statusline.sh).")))
-      .children([side.place(t, pane, home())].filter(Boolean));
+        .child("Kontext a limity přijdou se statusline Claude Code (~/.claude/statusline.sh).")));
   }
 }

@@ -15,7 +15,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Sezení (vlevo) | `velin-sessions` | jako `SessionList` Velínu: proužek a kulatý odznak v barvě a s ikonou role (Lucide), jméno, role · model · effort, stav `● PRACUJE 2:18` (m:ss), tečka nepřečteného, `!` čeká na schválení; vybraný řádek má barvu výběru motivu; pod sezením pomocníci z `hc run`; `+` nové sezení Claude Code. Roli bere z názvu tabu nebo panelu (coder, tester, reviewer…), první sezení projektu je orchestrátor |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
-| Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal), skilly (počet, použité) a složka; git je v hlavičce sezení |
+| Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení > Vzhled volba Mezera mezi panely (vypnuto / 4 / 8 / 12) |
 
 ### Údaje v bočním panelu (Claude Code)
