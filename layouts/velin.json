@@ -189,6 +189,18 @@
               "content": {
                 "mod": "velin-kanban"
               }
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "radius": 8,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "content": {
+                "mod": "velin-agents"
+              }
             }
           ]
         },

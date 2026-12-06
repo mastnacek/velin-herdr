@@ -3,15 +3,16 @@
 // role with model and effort, the state with the time it lasts (m:ss, from an hour h:mm:ss), a dot
 // when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
 // selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
-// `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts Claude Code.
+// `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín role
+// (velin-agent launch <role>) or plain Claude Code.
 // At the bottom: SPAI Kanban (shows the board in the centre stack, again: back to the chat; the active
-// item has an accent stripe and bold text, as in Velín) and ⇄ Komunikace (coming next).
+// item has an accent stripe and bold text, as in Velín), ⇄ Komunikace (coming next) and ☰ Agenti (the roles).
 // Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layout } from "herdr";
-import { roleOf, roleColour, badge } from "./shared/roles.js";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layout, props, openOverlay, closeOverlay, exec, appHome } from "herdr";
+import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { activeChild, showCentre } from "./shared/layout.js";
 import { glass } from "./shared/settings.js";
 
@@ -44,6 +45,7 @@ export default class Sessions extends View {
   init(_props, cx) {
     this.status = {}; // terminal -> statusline JSON
     this.raw = {};
+    if (props()?.menu === "new") { this.loadRoles(cx); return; }
     if (checking()) return;
     this.dir = `${home()}/.cache/velin-herdr/status`;
     cx.spawn(async (cx) => {
@@ -55,6 +57,55 @@ export default class Sessions extends View {
     // the elapsed time ticks every second, as in Velín; not while the window is not presented
     cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); });
     this.readAll(cx);
+  }
+
+  // -- the "+" menu: a new session of a role (Velín's new-session dialog) ----------------------------
+
+  loadRoles(cx) {
+    this.roles = null;
+    if (checking()) return;
+    cx.spawn(async (cx) => {
+      try {
+        const r = await exec("node", [`${appHome()}/velin/agent/velin-agent.mjs`, "roles", "show"], { timeout: 15000 });
+        const j = JSON.parse((r.stdout || "").trim().split("\n").pop() || "{}");
+        this.roles = j.ok ? j.roles.filter((x) => !x.role.disabled) : [];
+        this.rolesError = j.ok ? "" : j.error;
+      } catch (e) { this.roles = []; this.rolesError = String(e?.message ?? e); }
+      cx.notify();
+    });
+  }
+
+  /** the folder a new session starts in: the shown tab's, else the project's */
+  folder(space) {
+    const tab = space?.tabs.find((x) => x.active)?.id;
+    return panes().find((p) => p.tab === tab && p.cwd)?.cwd ?? space?.folder;
+  }
+
+  newMenu(t) {
+    const space = spaces().find((s) => s.active);
+    const cli = `${appHome()}/velin/agent/velin-agent.mjs`;
+    const start = (name, argv) => {
+      closeOverlay(props()?.overlay);
+      run("tab.new", { space: space?.id, name, folder: this.folder(space), argv });
+      showCentre(run, "chat");
+    };
+    const item = (id, label, detail, icon, action) => h_flex().id(`new-${id}`).h(40).px(8).gap(10).items_center().rounded(6)
+      .cursor_pointer().hover((s) => s.bg(t.hover)).on_click(action)
+      .child(icon)
+      .child(v_flex().flex_1().min_w(0)
+        .child(div().truncate().text_size(12.5).text_color(t.foreground).child(label))
+        .child(div().truncate().text_size(10.5).text_color(t.muted).child(detail)));
+    return v_flex().id("new-menu").size_full().p(6).gap(1).bg(t.popover).overflow_y_scrollbar()
+      .child(div().px(8).py(4).text_size(10.5).font_semibold().text_color(t.dim).child("NOVÉ SEZENÍ"))
+      .when(this.roles === null, (el) => el.child(div().px(8).py(6).text_size(12).text_color(t.dim).child("Načítám role…")))
+      .when(Boolean(this.rolesError), (el) => el.child(div().px(8).py(6).text_size(11).text_color(t.velin_err ?? t.blocked).child(this.rolesError)))
+      .children((this.roles ?? []).map((r) => item(r.id, r.role.label || r.id,
+        [r.id, r.role.model, r.role.permissionMode].filter(Boolean).join(" · "),
+        badge(MOD, t, ROLES[r.id] ? r.id : "other", t.popover, 26),
+        () => start(r.id, ["node", cli, "launch", r.id]))))
+      .child(div().my(4).h(1).bg(t.border))
+      .child(item("plain", "Claude Code bez role", "claude", div().size(26).flex().items_center().justify_center()
+        .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => start(null, ["claude"])));
   }
 
   readAll(cx) {
@@ -136,6 +187,7 @@ export default class Sessions extends View {
 
   render(cx) {
     const t = theme();
+    if (props()?.menu === "new") return this.newMenu(t);
     const space = spaces().find((s) => s.active);
     const tabs = space?.tabs ?? [];
     const all = agents();
@@ -149,7 +201,9 @@ export default class Sessions extends View {
       this.readAll(cx);
       cx.spawn(async () => { this.reading = false; });
     }
-    const kanban = activeChild(layout(), "center") === "kanban";
+    const centre = activeChild(layout(), "center");
+    const kanban = centre === "kanban";
+    const agentsPage = centre === "agents";
     const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
@@ -161,8 +215,8 @@ export default class Sessions extends View {
         .child(div().flex_1().text_size(11.5).font_semibold().text_color(t.muted).child(`SEZENÍ${tabs.length ? ` · ${tabs.length}` : ""}`))
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
           .text_color(t.velin_spark ?? t.accent).hover((s) => s.bg(t.velin_spark_bg ?? t.hover))
-          .tooltip("Nové sezení Claude Code")
-          .on_click(() => run("tab.new", { space: space?.id, argv: ["claude"] }))
+          .tooltip("Nové sezení (role)")
+          .on_click(() => openOverlay({ mod: MOD, props: { menu: "new" }, kind: "popup", width: 300, height: 400 }))
           .child(svg("mods/workspace-chrome/plus.svg").size(14))))
       .child(v_flex().id("list").flex_1().min_h(0).overflow_y_scrollbar().gap(2)
         .when(!space, (el) => el.child(div().p(8).text_size(12).text_color(t.dim).child("Otevřete projekt tlačítkem + nahoře.")))
@@ -174,6 +228,8 @@ export default class Sessions extends View {
       .child(v_flex().gap(6).pt(6).border_t(1).border_color(t.border)
         .child(this.button(t, "kanban", "▦  SPAI Kanban", kanban ? "Zpět na chat (Esc)" : "Tabule úkolů SPAI (jen ke čtení)",
           () => showCentre(run, kanban ? "chat" : "kanban"), kanban))
-        .child(this.button(t, "flow", "⇄  Komunikace", "Brzy: zprávy mezi sezeními", null)));
+        .child(this.button(t, "flow", "⇄  Komunikace", "Brzy: zprávy mezi sezeními", null))
+        .child(this.button(t, "agents", "☰  Agenti", agentsPage ? "Zpět na chat (Esc)" : "Role agentů: identita, spuštění, prompt",
+          () => showCentre(run, agentsPage ? "chat" : "agents"), agentsPage)));
   }
 }

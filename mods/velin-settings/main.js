@@ -12,6 +12,7 @@ import { h_flex, v_flex, Input, InputState } from "gpui-base";
 import { theme, run, props, closeOverlay, exec, home, pickFiles, checking } from "herdr";
 import { settings, save, file, PLACES, OPACITY } from "./shared/settings.js";
 import { AUTO, CYCLE, LABEL, choice, choose, slotNow } from "./shared/theme.js";
+import { section, row, toggle, choices, button } from "./shared/ui.js";
 
 const SLEEP = [[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
 
@@ -66,85 +67,37 @@ export default class Settings extends View {
     });
   }
 
-  // -- small widgets ---------------------------------------------------------------------------
-
-  section(t, title, ...rows) {
-    return v_flex().gap(2)
-      .child(div().pt(10).pb(4).text_size(10.5).font_semibold().text_color(t.dim).child(title))
-      .child(v_flex().rounded(8).border(1).border_color(t.border).bg(t.surface).children(rows));
-  }
-
-  // a setting: the name and its hint, the control on the right (a switch, a mark) or under the text
-  // (a choice of several), so the dialog reads the same at any width
-  row(t, id, label, hint, control, last = false, below = false) {
-    const text = v_flex().flex_1().min_w(0).gap(1)
-      .child(div().text_size(12.5).text_color(t.foreground).child(label))
-      .when(Boolean(hint), (el) => el.child(div().text_size(11).text_color(t.muted).child(hint)));
-    return v_flex().id(id).px(12).py(8).gap(7)
-      .when(!last, (el) => el.border_b(1).border_color(t.border))
-      .child(below ? text : h_flex().gap(12).items_center().child(text).child(control))
-      .when(below, (el) => el.child(h_flex().child(control)));
-  }
-
-  // a switch: the track in the accent when on
-  toggle(t, id, on, action, enabled = true) {
-    return div().id(id).flex_none().w(34).h(18).rounded(9).p(2).flex().items_center()
-      .bg(on ? t.accent : t.border).when(on, (el) => el.justify_end())
-      .when(!enabled, (el) => el.opacity(0.4))
-      .when(enabled, (el) => el.cursor_pointer().on_click(action))
-      .child(div().size(14).rounded(7).bg(on ? t.accent_foreground : t.muted));
-  }
-
-  // segmented choice: the chosen one on the theme's selection with the accent text
-  choices(t, id, items, value, pick, enabled = true) {
-    return h_flex().flex_none().gap(2).p(2).rounded(6).bg(t.chrome).border(1).border_color(t.border)
-      .when(!enabled, (el) => el.opacity(0.4))
-      .children(items.map(([v, label]) => {
-        const on = v === value;
-        return div().id(`${id}-${v}`).px(8).h(22).flex().items_center().rounded(4).text_size(11.5)
-          .bg(on ? t.selected : t.chrome).text_color(on ? t.foreground : t.muted).when(on, (el) => el.font_semibold())
-          .when(enabled && !on, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover)).on_click(() => pick(v)))
-          .child(label);
-      }));
-  }
-
-  button(t, id, label, action) {
-    return div().id(id).flex_none().h(26).px(10).flex().items_center().rounded(6).text_size(11.5).cursor_pointer()
-      .bg(t.raised).border(1).border_color(t.border).text_color(t.foreground).hover((s) => s.bg(t.hover))
-      .on_click(action).child(label);
-  }
-
   // -- sections ----------------------------------------------------------------------------------
 
   look(t, s) {
     const c = choice();
     const themes = [[AUTO, "Auto"], ...CYCLE.map((n) => [n, LABEL[n]])];
     const places = Object.entries(PLACES).map(([k, p]) => [k, p.label]);
-    return this.section(t, "VZHLED",
-      this.row(t, "r-theme", "Motiv", c === AUTO ? `Automaticky podle slunce, teď ${LABEL[slotNow()]}` : "Pevně zvolený",
-        this.choices(t, "theme", themes, c, (v) => choose(v)), false, true),
-      this.row(t, "r-wall", "Tapeta podle motivu",
+    return section(t, "VZHLED", [
+      row(t, "r-theme", "Motiv", c === AUTO ? `Automaticky podle slunce, teď ${LABEL[slotNow()]}` : "Pevně zvolený",
+        choices(t, "theme", themes, c, (v) => choose(v)), false, true),
+      row(t, "r-wall", "Tapeta podle motivu",
         "Pod oknem obrázek motivu: Den, Svítání, Soumrak, Noc (Klasický je bez tapety).",
-        this.toggle(t, "wall", s.wallpaper, (_e, cx) => cx.spawn(async () => save({ wallpaper: !s.wallpaper })))),
-      this.row(t, "r-opacity", "Krytí terminálu", s.wallpaper ? "Kolik barvy motivu leží na tapetě za textem terminálu." : "Jen s tapetou.",
-        this.choices(t, "opacity", OPACITY.map((o) => [o, `${Math.round(o * 100)} %`]), s.terminalOpacity,
+        toggle(t, "wall", s.wallpaper, (_e, cx) => cx.spawn(async () => save({ wallpaper: !s.wallpaper })))),
+      row(t, "r-opacity", "Krytí terminálu", s.wallpaper ? "Kolik barvy motivu leží na tapetě za textem terminálu." : "Jen s tapetou.",
+        choices(t, "opacity", OPACITY.map((o) => [o, `${Math.round(o * 100)} %`]), s.terminalOpacity,
           (v) => save({ terminalOpacity: v }), s.wallpaper), false, true),
-      this.row(t, "r-place", "Místo pro slunce", "Podle něj Auto přepíná Den, Svítání, Soumrak a Noc.",
-        this.choices(t, "place", places, s.place, (v) => save({ place: v })), s.place !== "vlastni", true),
-      ...(s.place === "vlastni" ? [this.row(t, "r-own", "Vlastní místo", "Šířka a délka ve stupních (Praha 50,08 a 14,42).",
+      row(t, "r-place", "Místo pro slunce", "Podle něj Auto přepíná Den, Svítání, Soumrak a Noc.",
+        choices(t, "place", places, s.place, (v) => save({ place: v })), s.place !== "vlastni", true),
+      ...(s.place === "vlastni" ? [row(t, "r-own", "Vlastní místo", "Šířka a délka ve stupních (Praha 50,08 a 14,42).",
         h_flex().flex_none().gap(6)
           .child(div().w(90).h(26).px(6).flex().items_center().rounded(5).border(1).border_color(t.border).bg(t.chrome)
             .child(Input.new(this.lat).flex_1().text_size(12).text_color(t.foreground)))
           .child(div().w(90).h(26).px(6).flex().items_center().rounded(5).border(1).border_color(t.border).bg(t.chrome)
-            .child(Input.new(this.lon).flex_1().text_size(12).text_color(t.foreground))), true, true)] : []));
+            .child(Input.new(this.lon).flex_1().text_size(12).text_color(t.foreground))), true, true)] : [])]);
   }
 
   robot(t, s) {
-    return this.section(t, "ROBOT",
-      this.row(t, "r-smooth", "Plynulý robot", "Animace po snímcích; vypnuto = robot jen mění pózy (šetří procesor).",
-        this.toggle(t, "smooth", s.robot, (_e, cx) => cx.spawn(async () => save({ robot: !s.robot })))),
-      this.row(t, "r-sleep", "Robot usne po", "Když se v sezení nic neděje.",
-        this.choices(t, "sleep", SLEEP, s.robotSleep, (v) => save({ robotSleep: v })), true, true));
+    return section(t, "ROBOT", [
+      row(t, "r-smooth", "Plynulý robot", "Animace po snímcích; vypnuto = robot jen mění pózy (šetří procesor).",
+        toggle(t, "smooth", s.robot, (_e, cx) => cx.spawn(async () => save({ robot: !s.robot })))),
+      row(t, "r-sleep", "Robot usne po", "Když se v sezení nic neděje.",
+        choices(t, "sleep", SLEEP, s.robotSleep, (v) => save({ robotSleep: v })), true, true)]);
   }
 
   programs(t, s) {
@@ -155,20 +108,16 @@ export default class Settings extends View {
       const hint = path || path === undefined ? `${p.why} · ${state[2]}` : `${state[2]} · ${p.how}`;
       const mark = div().flex_none().w(16).text_size(13).font_semibold().text_color(state[1]).child(state[0]);
       const control = p.name !== "spai" ? mark : h_flex().flex_none().gap(6).items_center()
-        .when(Boolean(s.spai), (el) => el.child(this.button(t, "spai-clear", "Z PATH", (_e, cx) =>
+        .when(Boolean(s.spai), (el) => el.child(button(t, "spai-clear", "Z PATH", (_e, cx) =>
           cx.spawn(async (cx) => { await save({ spai: "" }); this.check(cx); }))))
-        .child(this.button(t, "spai-pick", "Vybrat soubor…", (_e, cx) => cx.spawn(async (cx) => {
+        .child(button(t, "spai-pick", "Vybrat soubor…", (_e, cx) => cx.spawn(async (cx) => {
           const files = await pickFiles({ prompt: "Program spai" });
           if (files?.[0]) { await save({ spai: files[0] }); this.check(cx); }
         })))
         .child(mark);
-      return this.row(t, `p-${p.name}`, p.name, hint, control, i === PROGRAMS.length - 1);
+      return row(t, `p-${p.name}`, p.name, hint, control, i === PROGRAMS.length - 1);
     });
-    return v_flex()
-      .child(h_flex().items_end()
-        .child(div().flex_1().pt(10).pb(4).text_size(10.5).font_semibold().text_color(t.dim).child("PROGRAMY"))
-        .child(div().pb(4).child(this.button(t, "recheck", "Znovu zkontrolovat", (_e, cx) => this.check(cx)))))
-      .child(v_flex().rounded(8).border(1).border_color(t.border).bg(t.surface).children(rows));
+    return section(t, "PROGRAMY", rows, button(t, "recheck", "Znovu zkontrolovat", (_e, cx) => this.check(cx)));
   }
 
   render() {
@@ -187,9 +136,7 @@ export default class Settings extends View {
         .child(this.programs(t, s)))
       .child(h_flex().flex_none().h(44).px(16).gap(8).items_center().border_t(1).border_color(t.border)
         .child(div().flex_1().truncate().text_size(10.5).text_color(t.dim).child(file().replace(home(), "~")))
-        .child(this.button(t, "herdr-settings", "Nastavení Herdru…", () => { close(); run("app.settings", {}); }))
-        .child(div().id("done").flex_none().h(26).px(12).flex().items_center().rounded(6).text_size(11.5).font_semibold()
-          .cursor_pointer().bg(t.accent).text_color(t.accent_foreground).hover((st) => st.opacity(0.85))
-          .on_click(close).child("Hotovo")));
+        .child(button(t, "herdr-settings", "Nastavení Herdru…", () => { close(); run("app.settings", {}); }))
+        .child(button(t, "done", "Hotovo", close, { primary: true })));
   }
 }

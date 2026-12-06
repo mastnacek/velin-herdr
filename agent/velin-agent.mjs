@@ -389,7 +389,7 @@ function roles(args) {
   const all = merged.roles || {};
   const lower = merge(L.bundled, L.repo).roles || {};
   if (cmd === "show") {
-    return { ok: true, user_file: USER_FILE, velin_repo: velinRepo(), roles: ids.map((id) => {
+    return { ok: true, user_file: USER_FILE, velin_repo: velinRepo(), hooks: Object.keys(merged.hooks || {}), roles: ids.map((id) => {
       const role = all[id];
       const source = sourceOf(id, L);
       const mine = (L.user.roles || {})[id] || {};
@@ -484,8 +484,8 @@ function diff(a, b, nameA, nameB) {
   let i = 0, j = 0;
   while (i < n || j < m) {
     if (i < n && j < m && x[i] === y[j]) { ops.push([" ", x[i], i, j]); i++; j++; }
-    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ops.push(["+", y[j], i, j]); j++; }
-    else { ops.push(["-", x[i], i, j]); i++; }
+    else if (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1])) { ops.push(["-", x[i], i, j]); i++; }
+    else { ops.push(["+", y[j], i, j]); j++; }
   }
   const changed = ops.map((o, k) => (o[0] !== " " ? k : -1)).filter((k) => k >= 0);
   if (!changed.length) return "";

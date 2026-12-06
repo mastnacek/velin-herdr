@@ -18,6 +18,7 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
 | SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho `▦ SPAI Kanban` v seznamu sezení (aktivní: accent proužek, tučně), Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení Herdru > Vzhled volba Mezera mezi panely |
+| Agenti | `mods/velin-agents`, `agent/` | stránka ☰ Agenti: role Velínu (zapnout, přidat, duplikovat, smazat, výchozí), identita, spuštění, prompt s rozdílem; `velin-agent` pro orchestrátora (agenti jako nová sezení) |
 | Nastavení Velínu | `mods/velin-settings` | dialog (⚙): vzhled, robot, programy; `shared/settings.js` |
 
 ### Údaje v bočním panelu (Claude Code)
@@ -56,6 +57,12 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
   pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
   od pozadí vidět (aspoň 1,6:1).
+- **Agenti a orchestrátor.** „+“ v seznamu sezení spustí sezení role Velínu (orchestrátor, coder, tester, …)
+  nebo Claude Code bez role. Role a jejich prompty jsou soubory Velínu (`~/.velin/roles.json`,
+  `~/.velin/roles/prompts/`), takže úprava na stránce ☰ Agenti platí i ve Velínu. Orchestrátor spouští pomocníky
+  `velin-agent agent start <jméno> --role coder --worktree <úkol> --message "…"` (stejné jako `velin agent` ve Velínu):
+  každý je nové sezení (záložka s normálním terminálem), panel vedle jen s `--pane right|down`. `wait`, `read`
+  (z transkriptu), `send`, `stop`, `end`; konec pomocníka se orchestrátorovi napíše sám (`<hc>… exited`).
 - **Nastavení Velínu** (⚙ v horní liště, nebo paleta příkazů): motiv, tapeta, krytí terminálu, místo pro
   slunce, plynulý robot a kdy usne, programy, které Velín potřebuje (jako Nastavení ve Velínu), s výběrem
   souboru `spai`. Ukládá se do `~/.config/herdr-app/velin/settings.json`. Mezera, písmo a klávesy zůstávají
