@@ -596,6 +596,12 @@ function ensureKolega(cwd) {
 // file) passes unasked.
 const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0-9_-]+)/;
 
+// Shared by both hooks: `velin` counts only as the program word (velin, velin-agent, velin-agent.mjs, velin.cmd,
+// also at the end of a path) that is followed by the `agent` subcommand. Not as a part of another word
+// (velin-herdr) and not as a folder in a path (velin/docs).
+const VELIN_PROGRAM = String.raw`(?<![\w-])velin(?:-agent)?(?:\.mjs|\.cmd)?["']?\s+`;
+const VELIN_AGENT = new RegExp(`${VELIN_PROGRAM}agent\\b`);
+
 // A small shell tokenizer: words with quotes removed, or null when the line holds anything a regex cannot judge
 // (an operator, a substitution, a backslash, an open quote). null = the person decides.
 function tokenize(line) {
@@ -645,9 +651,9 @@ function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
   const command = String(call?.tool_input?.command ?? "");
-  // gated: the line names velin at all, or looks like `agent ... start|send` (st""art, velin-""agent)
+  // gated: the line runs the velin program with `agent`, or looks like `agent ... start|send` (st""art, velin-""agent)
   const loose = /\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command);
-  if (!/\bvelin\b/.test(command) && !loose) return;
+  if (!VELIN_AGENT.test(command) && !loose) return;
   const j = judge(command, loose);
   if (j.free) return;
   const m = GATED.exec(command);
@@ -673,8 +679,9 @@ function approveHook() {
 // `hook no-spawn`: a PreToolUse hook of every role but the orchestrator. Agents do not start or drive other
 // agents (velin-agent agent start|send|stop|end, hc run|send|keys|...): the orchestrator does. Reading stays
 // allowed (agent list|read|wait, hc ls|get|read|templates). A guard against mistakes, not a security boundary:
-// it matches the raw line, so obfuscation (a variable as the verb, eval, a script file) passes.
-const NO_SPAWN_AGENT = /\bvelin(?:-agent(?:\.mjs)?)?\b[^\n]{0,60}?\bagent\s+(?:start|send|stop|end)\b/;
+// it matches the raw line, so obfuscation (a variable as the verb, eval, a script file) passes. `velin` counts
+// only as the program word (VELIN_PROGRAM), so velin-herdr or a velin/ folder in a path does not trigger it.
+const NO_SPAWN_AGENT = new RegExp(`${VELIN_PROGRAM}(?:[^\\n]{0,60}?\\s)?agent\\s+(?:start|send|stop|end)\\b`);
 const NO_SPAWN_HC = /(?:^|[\s;&|('"\/\\])hc(?:\.exe)?\s+(?:run|send|keys|kill|interrupt|rm|label|keep|attach|put|exec)\b/;
 
 function noSpawnHook() {
