@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-009 and SPAI-012"
 timestamp: 2026-12-07 18:01:37
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-009 a SPAI-012"
+done_evidence: "brief of SPAI-009 and SPAI-012, carried out in c9c0ef4"
 ---
 
 # SPAI-013: Brief: carry out SPAI-009 and SPAI-012
 
-. Brief: carry out SPAI-009 and SPAI-012 @velin-herdr :agent:coder:
+x Brief: carry out SPAI-009 and SPAI-012 @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-009 (a coder must not start agents) and SPAI-012 (the role from the hc label). Two independent parts in two commits worth of change; do Part A first.
 BRIEF (coder)
@@ -34,3 +35,6 @@ B2. In mods/velin-sessions/main.js row(): pass the label, read from terminals() 
 B3. tools/roles.test.mjs (plain node assert, import roleOf from ../shared/roles.js): label tester with name tp-task = tester; label coder with name kolega-x = coder (the label wins); unknown label ignored (name rule applies); label other ignored; no label and name coder-1 = coder; first agent without label or role word = orchestrator; otherwise other. In README.md change only the sentence that says the robot follows the role named in the tab name: it follows the hc label velin.role, else the name.
 REPORT: changed files, the output of every check of A3 and of the tests, anything you could not do (say it plainly if B2 stopped). Do not commit; propose the commits: feat(agent): the no-spawn guard for every role but the orchestrator; feat(sessions): the role from the hc label velin.role.
 DONE when A3 shows every case as stated, both tests pass and node --check passes.
+
+## Log
+- 2026-12-07 18:08 (spai) done: brief of SPAI-009 and SPAI-012, carried out in c9c0ef4

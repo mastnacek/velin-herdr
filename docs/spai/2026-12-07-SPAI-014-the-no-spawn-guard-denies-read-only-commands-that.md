@@ -1,0 +1,21 @@
+---
+type: Todo
+title: "The no-spawn guard denies read-only commands that mention velin-herdr or quote hc run"
+timestamp: 2026-12-07 18:08:41
+status: todo
+source: claude-code
+tags: [orchestration, bug]
+facets:
+  priority: low
+  project: velin-herdr
+  project_path: D:/01_programovani/velin-herdr
+spai_symbol: '.'
+lang: en
+title_cs: "Ochrana no-spawn zamítá příkazy pouze pro čtení, které zmiňují velin-herdr nebo citují hc run"
+---
+
+# SPAI-014: The no-spawn guard denies read-only commands that mention velin-herdr or quote hc run
+
+. The no-spawn guard denies read-only commands that mention velin-herdr or quote hc run !low @velin-herdr :orchestration:bug:
+
+Review of SPAI-009, two false denies of the hook `hook no-spawn`: (1) `velin` matches inside the repo name velin-herdr, so a reviewer or tester running git -C .../velin-herdr/... grep 'agent end' is denied; require a command position before the program word. (2) text such as rg 'hc run' docs is denied because a quote counts as a leading delimiter. A false deny only, NO_AGENT_GUARD=1 is the bypass; fix (1) at least.
