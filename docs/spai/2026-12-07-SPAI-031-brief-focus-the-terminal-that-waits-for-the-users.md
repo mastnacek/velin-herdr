@@ -43,3 +43,4 @@ Commit proposal: ✨ feat(agent): show the terminal that waits for the user's ap
 
 ## Log
 - 2026-12-07 22:49 (spai) done: d6d9ee5, node --check OK, install check OK, status errors [], dialog row checked on a screenshot; case B not seen live
+- 2026-12-07 22:51 (claude-code) Case A confirmed live by the user on 2026-12-07: the approval prompt of the tester start switched Herdr to the orchestrator's tab. Case B (an agent that blocks) still not seen live.
