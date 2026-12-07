@@ -140,10 +140,9 @@ export function view(st, sessionId, path) {
   if (st.model) status.model = { id: st.model, display_name: displayName(st.model) };
   if (st.usage) {
     const size = windowOf(st.model);
-    status.context_window = {
-      total_input_tokens: st.usage.input, context_window_size: size,
-      used_percentage: Math.round((1000 * st.usage.input) / size) / 10,
-    };
+    // The auto-compact window isn't in the transcript: no used_percentage here (it would mean something else
+    // than Claude Code's); the panel shows the share of the full window and says so.
+    status.context_window = { total_input_tokens: st.usage.input, context_window_size: size, source: "transcript" };
   }
   if (st.effort) status.effort = { level: st.effort };
   const cost = st.cost + (st.last?.usage ? costOf(st.last.model, st.last.usage, st.last.speed) : 0);

@@ -23,15 +23,28 @@ function bar(t, percent, color) {
   return div().w_full().h(7).rounded(4).bg(t.border).child(div().h_full().rounded(4).bg(color).w(`${p}%`));
 }
 
-/** context use: hidden before the first message */
+/**
+ * context use: hidden before the first message. Claude Code's numbers as they are, never recomputed:
+ * - from the statusline, used_percentage counts against the auto-compact window (like /context; ~400K on
+ *   current 1M models, /autocompact), so the percent says "do zhuštění" and the tokens show the full window;
+ * - from the transcript only (no statusline yet), the auto-compact window isn't known: the percent is of the
+ *   full window and says so ("z 1M").
+ */
 export function context(t, ctx) {
   if (!ctx) return null;
-  const pct = ctx.used_percentage ?? 0;
+  const compact = ctx.source !== "transcript";
+  const pct = compact ? ctx.used_percentage ?? 0 : (100 * (ctx.total_input_tokens ?? 0)) / (ctx.context_window_size || 1);
   const color = pct >= 80 ? err(t) : pct >= 60 ? warn(t) : ok(t);
+  const size = kilo(ctx.context_window_size);
   return v_flex().gap(4)
-    .child(div().font_semibold().text_size(13).text_color(color).child(`◔ Kontext ${Math.round(pct)} %`))
+    .child(h_flex().id("ctx-head").gap(6).items_baseline()
+      .tooltip(compact
+        ? "Podíl z okna automatického zhuštění, jako /context v Claude Code (velikost nastavuje /autocompact)."
+        : `Podíl z celého okna ${size}. Okno zhuštění přijde se statusline Claude Code.`)
+      .child(div().font_semibold().text_size(13).text_color(color).child(`◔ Kontext ${Math.round(pct)} %`))
+      .child(div().text_color(t.dim).child(compact ? "do zhuštění" : `z ${size}`)))
     .child(bar(t, pct, color))
-    .child(div().text_color(t.muted).child(`${kilo(ctx.total_input_tokens)} / ${kilo(ctx.context_window_size)} tokenů`));
+    .child(div().text_color(t.muted).child(`${kilo(ctx.total_input_tokens)} tokenů · okno ${size}`));
 }
 
 function limit(t, label, l) {
