@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: real syntax highlighting of SPAI records in the task popup and the Kanban detail"
 timestamp: 2026-12-07 20:41:46
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: skutečné zvýrazňování syntaxe záznamů SPAI ve vyskakovacím okně úkolů a detailu Kanban"
+done_evidence: "c3dbbc7 merge of agent/spai-highlight (review Approve, perf fix; live: the popup shows keys, paths, commands, flags, ids, prohibitions in distinct theme hues; the Kanban detail not seen live, a card click cannot be made from the CLI)"
 ---
 
 # SPAI-029: Brief: real syntax highlighting of SPAI records in the task popup and the Kanban detail
 
-. Brief: real syntax highlighting of SPAI records in the task popup and the Kanban detail @velin-herdr :agent:coder:
+x Brief: real syntax highlighting of SPAI records in the task popup and the Kanban detail @velin-herdr :agent:coder:
 
 Brief of the coder: the person finds the body of a SPAI record in the task popup (and in the Kanban detail) monotonous, one colour of plain text. Highlight the structure of the records properly, with the colours of the theme.
 BRIEF (coder)
@@ -33,3 +34,6 @@ STEPS:
 5. README.md: the rows of the popup and the Kanban say the records are highlighted (keys, steps, paths, commands, ids, prohibitions) with theme colours.
 REPORT: changed files, the gate output, what you could not check (say plainly that the look was not tried), anything done differently and why. Do not commit; propose the commit: feat(spai): syntax highlighting of the records in the task popup and the Kanban detail.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 21:11 (spai) done: c3dbbc7 merge of agent/spai-highlight (review Approve, perf fix; live: the popup shows keys, paths, commands, flags, ids, prohibitions in distinct theme hues; the Kanban detail not seen live, a card click cannot be made from the CLI)
