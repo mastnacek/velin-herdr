@@ -23,3 +23,6 @@ Plan step 7. Velín has features `history`, `notify` and `tasks` (docs/slices/*.
 ## Původní znění
 
 Move the history, notify and tasks slices of Velín into Herdr
+
+## Log
+- 2026-12-07 18:10 (claude-code) Decision per slice (2026-12-07): notify is skipped, Herdr already posts a toast and plays a sound when an agent needs the person or finished while they were away. tasks goes to SPAI-015, history to the next record after it. This record stays open until both are done.

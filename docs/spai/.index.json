@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 18:08:41",
-  "lastId": "SPAI-014",
+  "lastUpdated": "2026-12-07 18:11:40",
+  "lastId": "SPAI-017",
   "records": [
     {
       "id": "SPAI-001",
@@ -214,6 +214,53 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-014-the-no-spawn-guard-denies-read-only-commands-that.md"
+    },
+    {
+      "id": "SPAI-015",
+      "title": "Port the history slice: earlier sessions of the folder and the export of a conversation",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:09:56",
+      "tags": [
+        "migration",
+        "ui"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-015-port-the-history-slice-earlier-sessions-of-the.md"
+    },
+    {
+      "id": "SPAI-016",
+      "title": "Show the SPAI task of an agent in its session row, with the record in a hover popup",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:11:36",
+      "tags": [
+        "migration",
+        "ui"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-016-show-the-spai-task-of-an-agent-in-its-session-row.md"
+    },
+    {
+      "id": "SPAI-017",
+      "title": "Brief: carry out SPAI-016, the SPAI task in the session row",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:11:40",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-017-brief-carry-out-spai-016-the-spai-task-in-the.md"
     }
   ]
 }
