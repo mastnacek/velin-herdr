@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stops a commit that breaks the code rules or a test. Enable: git config core.hooksPath .githooks
+set -euo pipefail
+exec bash "$(git rev-parse --show-toplevel)/tools/check.sh"
