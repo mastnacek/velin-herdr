@@ -2,20 +2,20 @@
 type: Todo
 title: "Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)"
 timestamp: 2026-12-07 20:27:46
-status: todo
+status: working
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: '/'
 lang: en
 title_cs: "Stručně: proveďte SPAI-015, dřívější sezení složky a obnovení jednoho (bez exportu)"
 ---
 
 # SPAI-027: Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)
 
-. Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export) @velin-herdr :agent:coder:
+/ Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export) @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-015, reduced by the person to history and resuming; the export of a conversation is NOT part of it.
 BRIEF (coder)
