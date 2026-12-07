@@ -14,9 +14,9 @@ const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pa
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 /** "Dnes", "Včera", else "d. M. yyyy". */
 const dayLabel = (ms) => {
-  const now = Date.now(), k = dayKey(ms);
+  const now = new Date(), k = dayKey(ms);
   if (k === dayKey(now)) return "Dnes";
-  if (k === dayKey(now - 86400000)) return "Včera";
+  if (k === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return "Včera"; // the calendar day, not now - 24 h
   const d = new Date(ms);
   return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
 };
@@ -84,9 +84,9 @@ export default class History extends View {
             .child(div().text_size(9.5).text_color(k.colour).child(k.word)))
           .child(v_flex().flex_1().min_w(0).gap(2)
             .child(div().w_full().truncate().text_size(12.5).font_semibold().text_color(t.foreground).child(s.first || "(bez zprávy)"))
-            .child(h_flex().w_full().min_w(0).text_size(11)
+            .when(Boolean(s.last), (el) => el.child(h_flex().w_full().min_w(0).text_size(11)
               .child(div().flex_none().text_color(k.colour).child("↳ "))
-              .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(s.last))))
+              .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(s.last)))))
           .child(v_flex().flex_none().items_end().gap(3)
             .child(live ? chip("běží", ok) : chip(kb(s.size), sizeColour(s.size)))
             .child(div().text_size(9.5).text_color(t.dim).child(s.id.slice(0, 8)))));

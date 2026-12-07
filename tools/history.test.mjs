@@ -1,6 +1,9 @@
 // The pure part of agent/history.mjs (earlier sessions): node tools/history.test.mjs
 import assert from "node:assert/strict";
-import { userText, scan, scanEnds } from "../agent/history.mjs";
+import { mkdtemp, writeFile, mkdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { userText, scan, scanEnds, listSessions } from "../agent/history.mjs";
 
 const user = (content, extra = {}) => ({ type: "user", timestamp: "2026-01-01T10:00:00.000Z", message: { content }, ...extra });
 const J = (...l) => l.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join("\n");
@@ -76,4 +79,17 @@ assert.equal(kindOfText("INSIGHT SPAI-1 x"), "note");
 assert.equal(kindOfText("DONEness is a word"), "person");
 assert.equal(scan("", 0).kind, "person");
 assert.equal(scanEnds(J(user('<hc from="a">x</hc>')), "", 0).kind, "agent");
+// F1: a tail without a person line keeps the last words of the head
+const f1 = scanEnds(J(user("asked", { timestamp: at(0) })), `x\n${J({ type: "assistant", timestamp: at(7) })}`, 3);
+assert.deepEqual([f1.first, f1.last, f1.time], ["asked", "asked", Date.parse(at(7))]);
+
+// F3: a directory named x.jsonl does not fail the list
+const tmp = await mkdtemp(join(tmpdir(), "history-test-"));
+try {
+  await writeFile(join(tmp, "good.jsonl"), J(user("hello", { timestamp: at(1) })));
+  await mkdir(join(tmp, "x.jsonl"));
+  const list = await listSessions(tmp);
+  assert.deepEqual(list.map((s) => [s.id, s.first]), [["good", "hello"]]);
+  assert.deepEqual(await listSessions(join(tmp, "missing")), []);
+} finally { await rm(tmp, { recursive: true, force: true }); }
 console.log("history model ok");

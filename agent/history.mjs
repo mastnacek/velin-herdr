@@ -58,7 +58,7 @@ export function scan(text, fileMtimeMs) {
 export function scanEnds(head, tail, fileMtimeMs, whole = false) {
   const t = whole ? tail : String(tail).slice(String(tail).indexOf("\n") + 1);
   const h = scan(head, fileMtimeMs), e = scan(t, fileMtimeMs);
-  return { first: h.first, last: e.last, kind: h.kind, time: e.time, lines: h.lines + e.lines };
+  return { first: h.first || e.first, last: e.last || h.last, kind: h.kind, time: e.time, lines: h.lines + e.lines };
 }
 
 /** The head and the tail of a file (the whole file, once, when it is not bigger than one end). */
@@ -82,15 +82,19 @@ export async function listSessions(dir) {
   const files = [];
   for (const name of names) {
     if (!name.endsWith(".jsonl")) continue;
-    const st = await fs.stat(`${dir}/${name}`);
-    if (st.size > 0) files.push({ id: name.slice(0, -6), size: st.size, mtime: st.mtimeMs });
+    try {
+      const st = await fs.stat(`${dir}/${name}`);
+      if (st.isFile() && st.size > 0) files.push({ id: name.slice(0, -6), size: st.size, mtime: st.mtimeMs });
+    } catch {} // a file that vanished between readdir and stat
   }
   files.sort((a, b) => b.mtime - a.mtime);
   const out = [];
   for (const f of files.slice(0, LIMIT)) {
-    const { head, tail, whole } = await ends(`${dir}/${f.id}.jsonl`, f.size);
-    const s = scanEnds(head, tail, f.mtime, whole);
-    out.push({ id: f.id, first: s.first, last: s.last, kind: s.kind, time: s.time, size: f.size });
+    try {
+      const { head, tail, whole } = await ends(`${dir}/${f.id}.jsonl`, f.size);
+      const s = scanEnds(head, tail, f.mtime, whole);
+      out.push({ id: f.id, first: s.first, last: s.last, kind: s.kind, time: s.time, size: f.size });
+    } catch {} // unreadable: skip it, the list stays
   }
   return out.sort((a, b) => b.time - a.time);
 }
@@ -102,6 +106,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(await listSessions(process.argv[2])));
   } catch (e) {
     console.log(JSON.stringify({ error: String(e?.message ?? e) }));
-    process.exit(1);
+    process.exitCode = 1; // not process.exit: the line must not be cut on a pipe
   }
 }
