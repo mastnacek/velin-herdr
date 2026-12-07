@@ -1,12 +1,14 @@
 // Earlier sessions of a folder (Velín's history slice, SessionScan): every session is a Claude Code transcript
-// ~/.claude/projects/<folder>/<id>.jsonl. The pure part reads the text of one transcript; the herdr part lists a folder.
+// ~/.claude/projects/<folder>/<id>.jsonl. A Herdr mod cannot stat or open files, so this Node script does it:
+//   node history.mjs <directory of transcripts>  ->  one JSON line [{ id, first, last, time, size }], newest first
+// An error prints {"error": "..."} and exits 1; a missing directory is the empty list.
 
-import { home } from "herdr";
-import * as fs from "fs/promises";
-import { mangle } from "./insights.js";
+import * as fs from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 const LIMIT = 80; // sessions listed
 const CUT = 140; // characters of a message shown
+const END = 128 * 1024; // bytes read from each end of a transcript
 
 const fold = (s) => String(s).replace(/\s+/g, " ").trim();
 const cut = (s) => (s.length > CUT ? `${s.slice(0, CUT - 1)}…` : s);
@@ -50,10 +52,6 @@ export function scanEnds(head, tail, fileMtimeMs, whole = false) {
   return { first: h.first, last: e.last, time: e.time, lines: h.lines + e.lines };
 }
 
-// -- reading (herdr) -------------------------------------------------------------------------------
-
-const END = 128 * 1024; // bytes read from each end of a transcript
-
 /** The head and the tail of a file (the whole file, once, when it is not bigger than one end). */
 async function ends(path, size) {
   const fh = await fs.open(path, "r");
@@ -68,11 +66,12 @@ async function ends(path, size) {
   } finally { await fh.close(); }
 }
 
-/** The sessions of a folder, newest first: `[{ id, first, last, time, size }]`, at most 80, empty files left out. */
-export async function listSessions(folder) {
-  const dir = `${home()}/.claude/projects/${mangle(folder)}`;
+/** The sessions of a directory, newest first: `[{ id, first, last, time, size }]`, at most 80, empty files left out. */
+export async function listSessions(dir) {
+  let names;
+  try { names = await fs.readdir(dir); } catch (e) { if (e.code === "ENOENT") return []; throw e; }
   const files = [];
-  for (const name of await fs.readdir(dir)) {
+  for (const name of names) {
     if (!name.endsWith(".jsonl")) continue;
     const st = await fs.stat(`${dir}/${name}`);
     if (st.size > 0) files.push({ id: name.slice(0, -6), size: st.size, mtime: st.mtimeMs });
@@ -85,4 +84,15 @@ export async function listSessions(folder) {
     out.push({ id: f.id, first: s.first, last: s.last, time: s.time, size: f.size });
   }
   return out.sort((a, b) => b.time - a.time);
+}
+
+// run as a script (not when a test imports it)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (!process.argv[2]) throw new Error("usage: history.mjs <directory of transcripts>");
+    console.log(JSON.stringify(await listSessions(process.argv[2])));
+  } catch (e) {
+    console.log(JSON.stringify({ error: String(e?.message ?? e) }));
+    process.exit(1);
+  }
 }

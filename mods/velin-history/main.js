@@ -4,9 +4,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, props, closeOverlay, checking, spaces, panes, agents, home, readTextFile, run } from "herdr";
-import { projectOf } from "./shared/insights.js";
-import { listSessions } from "./shared/history.js";
+import { theme, props, closeOverlay, checking, spaces, panes, agents, home, appHome, readTextFile, run, exec } from "herdr";
+import { projectOf, mangle } from "./shared/insights.js";
 
 const when = (ms) => {
   const d = new Date(ms), p = (n) => String(n).padStart(2, "0");
@@ -30,7 +29,12 @@ export default class History extends View {
     const folder = this.folder, dir = `${home()}/.cache/velin-herdr/status`, addresses = agents().map((a) => a.address);
     cx.spawn(async (cx) => {
       try {
-        this.list = await listSessions(folder);
+        // a mod cannot stat or open files: a Node script lists the transcripts
+        const r = await exec("node", [`${appHome()}/velin/agent/history.mjs`, `${home()}/.claude/projects/${mangle(folder)}`], { timeout: 30000 });
+        let out = null;
+        try { out = JSON.parse(r.stdout); } catch {}
+        if (r.code !== 0 || !Array.isArray(out)) throw new Error(out?.error || (r.stderr || r.stdout || "history.mjs").trim().split("\n")[0]);
+        this.list = out;
         for (const a of addresses) {
           try { const id = JSON.parse(await readTextFile(`${dir}/${a}.json`)).session_id; if (id) this.running.add(id); } catch {}
         }

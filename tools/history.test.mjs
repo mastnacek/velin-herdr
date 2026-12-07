@@ -1,10 +1,6 @@
-// The pure part of shared/history.js (earlier sessions): node tools/history.test.mjs
-import { readFileSync } from "node:fs";
+// The pure part of agent/history.mjs (earlier sessions): node tools/history.test.mjs
 import assert from "node:assert/strict";
-
-const src = readFileSync(new URL("../shared/history.js", import.meta.url), "utf8")
-  .replace(/^import .*$/gm, "").replace(/export /g, "");
-const { userText, scan, scanEnds } = new Function(`${src};return { userText, scan, scanEnds }`)();
+import { userText, scan, scanEnds } from "../agent/history.mjs";
 
 const user = (content, extra = {}) => ({ type: "user", timestamp: "2026-01-01T10:00:00.000Z", message: { content }, ...extra });
 const J = (...l) => l.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join("\n");
