@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../shared/spai-text.js", import.meta.url), "utf8").replace(/export /g, "");
-const { split, linkify, LINK, parseHead, bodyOf } = new Function(`${src};return { split, linkify, LINK, parseHead, bodyOf }`)();
+const { split, linkify, LINK, parseHead, bodyOf, hardBreaks } = new Function(`${src};return { split, linkify, LINK, parseHead, bodyOf, hardBreaks }`)();
 
 // split: a frontmatter, quoted values; no frontmatter = the whole text
 const file = `---\nid: SPAI-001\ntitle_cs: "Čeština \\"ok\\""\nproject: 'it''s'\n---\n/ Title\n\nbody SPAI-002\n`;
@@ -41,4 +41,12 @@ assert.equal(bodyOf("/ T\r\n\r\nText"), "Text", "CRLF");
 assert.equal(bodyOf("/ T"), "", "only the SPAI line");
 assert.equal(bodyOf("Just text\n\nmore"), "Just text\n\nmore", "not a SPAI line: whole");
 assert.equal(bodyOf(undefined), "");
+// hardBreaks
+assert.equal(hardBreaks("a\nb\nc"), "a  \nb  \nc", "breaks on lines 1 and 2 only");
+assert.equal(hardBreaks("a\nb\n\nc\nd"), "a  \nb\n\nc  \nd", "a blank line separates paragraphs");
+assert.equal(hardBreaks("x\n```\na\nb\n```\ny\nz"), "x  \n```\na\nb\n```\ny  \nz", "a fenced block keeps its lines");
+assert.equal(hardBreaks("~~~\na\nb\n~~~"), "~~~\na\nb\n~~~", "tilde fence");
+assert.equal(hardBreaks("one line"), "one line", "no newline");
+assert.equal(hardBreaks("a  \nb"), "a  \nb", "already broken");
+assert.equal(hardBreaks(""), "");
 console.log("spai-text ok");

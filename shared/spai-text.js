@@ -51,6 +51,21 @@ export function parseHead(line) {
   return head;
 }
 
+/**
+ * Markdown folds a single newline into a space; SPAI records use them as line breaks. Appends two spaces to every
+ * non-empty line followed by a non-empty line, except inside a fenced code block and on its fence lines.
+ */
+export function hardBreaks(md) {
+  const lines = String(md ?? "").split(/\r?\n/);
+  let fence = false;
+  return lines.map((line, i) => {
+    const isFence = /^\s*(```|~~~)/.test(line);
+    if (isFence) { fence = !fence; return line; }
+    if (fence || !line.trim() || !lines[i + 1]?.trim() || line.endsWith("  ")) return line;
+    return `${line}  `;
+  }).join("\n");
+}
+
 /** The record text without its first SPAI line and the blank line after it; any other text whole. */
 export function bodyOf(text) {
   const s = String(text ?? "");

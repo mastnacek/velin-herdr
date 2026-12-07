@@ -7,7 +7,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex, TextView } from "gpui-base";
 import { theme, props, closeOverlay, checking, spaces, agents, terminals } from "herdr";
 import { taskOf, loadTask, lastLog } from "./shared/tasks.js";
-import { parseHead, bodyOf, linkify, LINK } from "./shared/spai-text.js";
+import { parseHead, bodyOf, hardBreaks, linkify, LINK } from "./shared/spai-text.js";
 
 // the colour of a status: theme names only, with a fallback for another theme
 const TONE = (t) => ({
@@ -101,7 +101,7 @@ export default class Task extends View {
         .when(chips.length > 0, (e) => e.child(h_flex().w_full().min_w(0).gap(6).px(4).items_center().flex_wrap().children(chips)))
         .child(div().flex_1().min_h(0).overflow_y_scrollbar()
           .child(v_flex().w_full().gap(6).px(4)
-            .child(TextView.markdown(`md-${k.id}`, linkify(md, known)).selectable(true).text_size(12.5).text_color(t.foreground)
+            .child(TextView.markdown(`md-${k.id}`, linkify(hardBreaks(md), known)).selectable(true).text_size(12.5).text_color(t.foreground)
               .on_link_click((url) => { if (url.startsWith(LINK)) this.follow(url.slice(LINK.length), cx); }))
             .when(lastLog(k.log).length > 0, (e) => e.child(v_flex().gap(2).mt(4).pt(6).border_t(1).border_color(t.border)
               .text_size(11).text_color(t.dim)
