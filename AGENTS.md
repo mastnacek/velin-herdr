@@ -107,6 +107,7 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 ```sh
 ./install.sh --no-switch                      # zkopíruje a spustí herdr-app check na každý mod
 herdr-app status | jq -c .errors              # musí být []
-herdr-app shot /tmp/…/okno.png                # snímek okna (dvakrát, viz výše)
+herdr-app shot "$TEMP/claude/…/okno.png"      # snímek okna (dvakrát, viz výše); jen ze složky %TEMP%\claude\
+                                              # ho strážce obrázků (cc-data-anonymizer) pustí agentovi ke čtení
 node tools/contrast.mjs                       # po změně barev
 ```

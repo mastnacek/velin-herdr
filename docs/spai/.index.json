@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 21:19:36",
-  "lastId": "SPAI-030",
+  "lastUpdated": "2026-12-07 22:49:47",
+  "lastId": "SPAI-033",
   "records": [
     {
       "id": "SPAI-001",
@@ -459,6 +459,54 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-030-brief-write-the-velin-role-templates-where-herdr.md"
+    },
+    {
+      "id": "SPAI-031",
+      "title": "Brief: focus the terminal that waits for the user's approval",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 21:24:23",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "orchestration"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-031-brief-focus-the-terminal-that-waits-for-the-users.md"
+    },
+    {
+      "id": "SPAI-032",
+      "title": "agent wait returns idle before a freshly started agent's first turn begins",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 21:25:35",
+      "tags": [
+        "bug",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-032-agent-wait-returns-idle-before-a-freshly-started.md"
+    },
+    {
+      "id": "SPAI-033",
+      "title": "Brief: live check of the Ukázat schvalování setting in the Velín settings dialog",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 22:45:09",
+      "tags": [
+        "agent",
+        "tester"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-033-brief-live-check-of-the-ukazat-schvalovani-setting.md"
     }
   ]
 }
