@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 21:11:32",
-  "lastId": "SPAI-029",
+  "lastUpdated": "2026-12-07 21:19:36",
+  "lastId": "SPAI-030",
   "records": [
     {
       "id": "SPAI-001",
@@ -38,8 +38,8 @@
       "id": "SPAI-003",
       "title": "Find why hc does not list the velin-<role> templates",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 17:37:47",
       "tags": [
         "bug",
@@ -444,6 +444,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-029-brief-real-syntax-highlighting-of-spai-records-in.md"
+    },
+    {
+      "id": "SPAI-030",
+      "title": "Brief: write the velin-<role> templates where herdr-core reads them on Windows",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 21:16:25",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-030-brief-write-the-velin-role-templates-where-herdr.md"
     }
   ]
 }
