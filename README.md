@@ -123,7 +123,7 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
   Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
   usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
   (Nastavení Velínu > Robot), viditelném okně a zobrazeném seznamu sezení; vypnuto = dva snímky střídané nativně.
-  Robot podle role: název tabu nebo panelu obsahuje coder, tester, reviewer, advisor nebo kolega.
+  Robot podle role: hc label `velin.role`, jinak název tabu nebo panelu obsahuje coder, tester, reviewer, advisor nebo kolega.
 
 ### Struktura (VSA jako Velín)
 

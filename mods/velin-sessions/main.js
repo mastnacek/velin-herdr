@@ -198,7 +198,8 @@ export default class Sessions extends View {
     const program = agent?.program ?? pane?.program;
     const since = status === "working" ? tab.working_since ?? agent?.since : agent?.since ?? tab.changed_at;
     const title = tab.named ? tab.name : agent?.title || pane?.title || tab.name;
-    const role = agent ? roleOf([tab.name, agent.pane_name], first) : null;
+    const label = agent ? terminals().find((k) => k.address === agent.address)?.labels?.["velin.role"] : undefined;
+    const role = agent ? roleOf([tab.name, agent.pane_name], first, label) : null;
     const color = role ? roleColour(t, role) : t.border;
     const sel = tab.active;
     const rowBg = sel ? t.selected : t.chrome; // the theme's own selection, so the row fits the theme
