@@ -32,8 +32,11 @@ export default class Task extends View {
     this.ref = props()?.id ? { id: props().id, project: props().project || null } : this.ofShownTab();
     if (!this.ref) { this.none = true; return; }
     this.reload(cx);
-    cx.timer.every(2000, (cx) => this.reload(cx));
+    this.timer = cx.timer.every(2000, (cx) => this.reload(cx));
   }
+
+  /** the host closes this copy: stop the reload */
+  close() { this.timer?.cancel(); this.closed = true; }
 
   /** opened by hand (the palette): the task of the agent in the shown tab */
   ofShownTab() {
@@ -43,7 +46,7 @@ export default class Task extends View {
   }
 
   reload(cx) {
-    if (this.busy) return;
+    if (this.busy || this.closed) return;
     this.busy = true;
     const ref = this.ref;
     cx.spawn(async (cx) => {
