@@ -36,15 +36,19 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 - Agent dostane vlastní záložku. Po dokončení tahu mi přijde řádek `DONE <jméno>: ...`, při čekání na schválení
   `BLOCKED <jméno>: ...`. Na schválení za agenta neodpovídám, ukážu ho uživateli.
 - `agent read <jméno>` čte odpověď z přepisu, ne z obrazovky.
-- `--task` a `--project` Velínu tu zatím nejsou (`velin-agent` je ignoruje).
+- `--task` a `--project` Velínu tu zatím nejsou (`velin-agent` je ignoruje, viz SPAI-002).
 
 ### Zadání
 
-- Zadání je text s hlavičkou `WORKDIR`, `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslovanými kroky,
-  očekávanou zprávou a návrhem commitu. Kritérium hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích
-  úkolů se uvedou jako výjimky.
-- Tento repozitář nemá backlog SPAI (`docs/spai`), proto zadání předávám v `--message`. Až backlog vznikne, bude
-  zadání záznam `spai add` (anglicky, štítek `:agent:coder:`) a agent dostane jen odkaz na něj.
+- Zadání je záznam SPAI v backlogu tohoto repa (`docs/spai`, vede se přes skill `spai`, soubory ručně nepíšu):
+  `spai add` anglicky se štítkem `:agent:coder:` (nebo `:agent:tester:`). V těle hlavička `WORKDIR`,
+  `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslované kroky, očekávaná zpráva a návrh commitu. Kritérium
+  hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. Duplicita (kód 3):
+  ukážu kandidáty uživateli, `--force` jen s jeho souhlasem.
+- Agent dostane jen odkaz, na jednom řádku: `--message "Read SPAI-NNN @velin-herdr (spai show SPAI-NNN --project
+  D:/01_programovani/velin-herdr --json) and carry it out fully now."`
+- Stav mění jen orchestrátor: `spai set <ID> working` při odeslání, `done --evidence "<commit>, <gate>"` po sloučení,
+  `cancelled` s `spai log` při zahození. Výtky a předání zapisuji přes `spai log`. `docs/spai` commituji s kódem.
 - **Uživatel schvaluje každé zadání předem:** ukážu celé zadání v odpovědi a počkám na OK, teprve potom spustím
   `agent start`. Totéž platí pro `send`, který mění úkol. Tato relace není role orchestrátor, takže ji Claude Code
   sám nezastaví; schvalovací dotaz (`hook approve`) mají jen orchestrátoři spuštění přes `velin-agent`.

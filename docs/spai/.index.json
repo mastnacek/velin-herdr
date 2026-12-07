@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "lastUpdated": "2026-12-07 17:38:24",
+  "lastId": "SPAI-007",
+  "records": [
+    {
+      "id": "SPAI-001",
+      "title": "Move the history, notify and tasks slices of Velín into Herdr",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:37:00",
+      "tags": [
+        "migration",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-001-move-the-history-notify-and-tasks-slices-of-velin.md"
+    },
+    {
+      "id": "SPAI-002",
+      "title": "Link an agent to its SPAI task in velin-agent (--task, --project)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:37:18",
+      "tags": [
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-002-link-an-agent-to-its-spai-task-in-velin-agent-task.md"
+    },
+    {
+      "id": "SPAI-003",
+      "title": "Find why hc does not list the velin-<role> templates",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:37:47",
+      "tags": [
+        "bug",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-003-find-why-hc-does-not-list-the-velin-role-templates.md"
+    },
+    {
+      "id": "SPAI-004",
+      "title": "Check the approval prompt on the phone and the refusal",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:37:51",
+      "tags": [
+        "user",
+        "orchestration"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-004-check-the-approval-prompt-on-the-phone-and-the.md"
+    },
+    {
+      "id": "SPAI-005",
+      "title": "Keep agent/bundled in step with Velín's role files",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:37:55",
+      "tags": [
+        "orchestration"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-005-keep-agentbundled-in-step-with-velins-role-files.md"
+    },
+    {
+      "id": "SPAI-006",
+      "title": "Remove the dependency on the Velín repo and ~/.velin (plan steps 8 and 10)",
+      "type": "Idea",
+      "status": "idea",
+      "symbol": "?",
+      "timestamp": "2026-12-07 17:38:18",
+      "tags": [
+        "migration",
+        "orchestration"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-006-remove-the-dependency-on-the-velin-repo-and-velin.md"
+    },
+    {
+      "id": "SPAI-007",
+      "title": "Close the Kolega popup when the pointer leaves, as Velín does",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:38:24",
+      "tags": [
+        "ui"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-007-close-the-kolega-popup-when-the-pointer-leaves-as.md"
+    }
+  ]
+}
