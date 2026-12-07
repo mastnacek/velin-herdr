@@ -58,6 +58,9 @@ assert.deepEqual(hl("WORKDIR=D:/x/y"), [["key", "WORKDIR="], ["path", "D:/x/y"]]
 assert.deepEqual(hl("do not run `hc run` now, NOT VERIFIED"), [["deny", "do not"], ["command", "`hc run`"], ["warn", "NOT VERIFIED"]]);
 assert.deepEqual(hl("a\n```\nGATE: node x.js\n```\nspai add --task"), [["command", "spai"], ["flag", "--task"]].map((x) => x), "nothing in a fence");
 assert.deepEqual(hl("see [SPAI-002](spai-id:SPAI-002)").map((x) => x[0]), ["id", "id"]);
+assert.deepEqual(hl("use hc. then git"), [["command", "hc"], ["command", "git"]], "trailing dot before space");
+assert.deepEqual(hl("use hc."), [["command", "hc"]], "trailing dot at the end");
+assert.deepEqual(hl("node.exe"), [], "dot inside a word is not a program word");
 assert.deepEqual(hl("přidělení"), [], "no match inside a word");
 const sample = "BRIEF\nSTEPS:\n1. `git diff` ./install.sh ~/x\nnikdy node\n```\nnode --x\n```\n--role";
 const rs = highlightRanges(sample);

@@ -17,6 +17,18 @@ const KINDS = {
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 
+// last few records: md -> ranges, and (md + theme colours) -> [start, end, colour] ready to chain; bounded
+const KEEP = 4;
+const rangeCache = new Map();
+const readyCache = new Map();
+function remember(map, key, make) {
+  if (map.has(key)) { const v = map.get(key); map.delete(key); map.set(key, v); return v; }
+  const v = make();
+  map.set(key, v);
+  if (map.size > KEEP) map.delete(map.keys().next().value);
+  return v;
+}
+
 /** TextView of `md` (UTF-16 offsets of ranges are into this very source); opts.onLink gets the clicked url */
 export function markdownView(t, id, md, opts = {}) {
   let view = TextView.markdown(id, md).selectable(true).text_size(12.5).text_color(t.foreground);
@@ -25,7 +37,9 @@ export function markdownView(t, id, md, opts = {}) {
     const base = names.map((n) => t[n]).find((c) => typeof c === "string" && HEX.test(c));
     if (base) tint[kind] = `${base}${alpha}`;
   }
-  for (const r of highlightRanges(md)) if (tint[r.kind]) view = view.highlight_range(r.start, r.end, tint[r.kind]);
+  const ready = remember(readyCache, `${JSON.stringify(tint)}\n${md}`, () => remember(rangeCache, md, () => highlightRanges(md))
+    .filter((r) => tint[r.kind]).map((r) => [r.start, r.end, tint[r.kind]]));
+  for (const [start, end, colour] of ready) view = view.highlight_range(start, end, colour);
   if (opts.onLink) view = view.on_link_click(opts.onLink);
   return view;
 }

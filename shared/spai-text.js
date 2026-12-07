@@ -75,7 +75,7 @@ const TOKENS = [
   ["flag", /--[A-Za-z][\w-]*/y],
   ["warn", /(?:NOT VERIFIED|STOP|DONE|HOTOVO|TODO)\b/y],
   ["deny", /(?:NOT|never|do not|must not|nesmíte|nikdy|žádné|žádní)(?![\p{L}\d_])/iuy],
-  ["command", /(?:node|npm|git|hc|spai|velin-agent|herdr-app|magick)(?![\w./-])/y],
+  ["command", /(?:node|npm|git|hc|spai|velin-agent|herdr-app|magick)(?![\w/-])(?!\.\S)/y],
   ["path", /(?:~|\.\/|(?:[A-Za-z]:)?[\w.~-]*[\\/])[^\s`,;)(\]\[]*|[\w-]+\.(?:js|mjs|json|md|sh|yml|toml|txt)\b/y],
 ];
 
