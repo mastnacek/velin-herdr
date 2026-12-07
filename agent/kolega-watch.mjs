@@ -9,10 +9,11 @@
 // lines since the last nudge; the Kolega reads them with kolega-read.py. No agent's screen is read.
 
 import { spawnSync } from "node:child_process";
+import { homedir, userInfo } from "node:os";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CACHE, hc, sleep, stateOf, inside, readJson, terminals, statusOf, singleton } from "./watch-lib.mjs";
+import { CACHE, hc, sleep, stateOf, inside, readJson, terminals, statusOf, singleton, lastTurnText } from "./watch-lib.mjs";
 
 const [NAME, PROJECT, READ_PY] = process.argv.slice(2);
 if (!NAME || !PROJECT || !READ_PY) { console.error("kolega-watch <name> <project-dir> <kolega-read.py>"); process.exit(2); }
@@ -30,6 +31,27 @@ function countLines(path) {
   catch { return 0; }
 }
 
+// INSIGHT (Velín's KolegaWatch.insights): when a turn of the Kolega ends, the ids SPAI-NNN of its answer are looked
+// up in the home backlog; an id that is a note (not reported yet) becomes one line for the orchestrator, the Kolega's
+// parent: `INSIGHT SPAI-NNN @<user>: <title>`. An id that is no note is forgotten, so a later answer may name it again.
+const HOME = process.env.KOLEGA_HOME || homedir();
+const REPORTED = join(CACHE, "kolega-reported.json");
+const reported = new Set(readJson(REPORTED) || []);
+let pending = []; // lines for the orchestrator that wait for its idle moment
+
+function insights(kolega) {
+  const text = lastTurnText(statusOf(kolega.address)?.transcript_path);
+  for (const id of new Set(text.match(/\bSPAI-\d+\b/g) || [])) {
+    if (reported.has(id)) continue;
+    const r = spawnSync("spai", ["show", id, "--project", HOME, "--json"], { encoding: "utf8", windowsHide: true });
+    let d; try { d = JSON.parse(r.stdout).data; } catch { continue; }
+    if (d?.status !== "note") continue;
+    reported.add(id);
+    writeFileSync(REPORTED, JSON.stringify([...reported]));
+    pending.push(`INSIGHT ${id} @${userInfo().username}: ${String(d.title_cs || d.title || "").replace(/\s+/g, " ").trim()}`);
+  }
+}
+
 singleton(`kolega-${NAME}`); // one watcher per Kolega
 
 // -- the Kolega itself --------------------------------------------------------------------------
@@ -43,7 +65,7 @@ const cursors = readJson(CURSORS) || {};
 const saveCursors = () => { const tmp = `${CURSORS}.${process.pid}`; writeFileSync(tmp, JSON.stringify(cursors)); renameSync(tmp, CURSORS); };
 const known = new Map(); // address -> { state, name, transcript }
 let burst = null;        // { first, last, urgent, events: Map(address -> { name, transcript, reasons:Set }) }
-let missing = 0;
+let missing = 0, kolegaWas = null;
 
 function add(address, info, reason, now) {
   burst ??= { first: now, last: now, urgent: false, events: new Map() };
@@ -94,6 +116,13 @@ for (;;) {
     }
     for (const [address, k] of known) if (!live.has(address)) { add(address, k, "ENDED", now); known.delete(address); }
     const free = kolega && ["idle", "done"].includes(stateOf(kolega));
+    if (kolega) {
+      if (kolegaWas === "working" && free) insights(kolega);
+      kolegaWas = stateOf(kolega);
+      // to the orchestrator (the Kolega's parent), together, while it is idle (a working one gets them after its turn)
+      const boss = ts.find((t) => t.address === kolega.parent && t.state === "live");
+      if (pending.length && boss && ["idle", "done"].includes(stateOf(boss))) { hc(["send", boss.address, pending.join(" | ")]); pending = []; }
+    }
     if (burst && free && (burst.urgent || now - burst.last >= QUIET || now - burst.first >= LONGEST)) {
       const text = prompt();
       if (text) hc(["send", NAME, text]);

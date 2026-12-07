@@ -38,6 +38,27 @@ export function singleton(key) {
   process.on("exit", () => { try { if (readFileSync(file, "utf8") === String(process.pid)) unlinkSync(file); } catch {} });
 }
 
+/** All assistant text of the last turn of a Claude Code transcript (since the last real user message). */
+export function lastTurnText(path, tail = 524288) {
+  let fd;
+  try {
+    fd = openSync(path, "r");
+    const size = fstatSync(fd).size, start = Math.max(0, size - tail);
+    const buf = Buffer.alloc(size - start);
+    readSync(fd, buf, 0, buf.length, start);
+    const out = [];
+    const lines = buf.toString("utf8").split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      let e; try { e = JSON.parse(lines[i]); } catch { continue; }
+      if (e.isSidechain) continue;
+      const c = e.message?.content;
+      if (e.type === "user" && (typeof c === "string" || (Array.isArray(c) && c.some((b) => b.type === "text")))) break; // the prompt
+      if (e.type === "assistant") out.unshift((c || []).filter((b) => b.type === "text").map((b) => b.text).join("\n"));
+    }
+    return out.join("\n");
+  } catch { return ""; } finally { if (fd !== undefined) closeSync(fd); }
+}
+
 /** The first line of the last assistant text in a Claude Code transcript (reads only its tail). */
 export function lastAnswerLine(path, tail = 262144) {
   let fd;
