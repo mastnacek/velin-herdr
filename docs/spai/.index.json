@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 18:46:49",
-  "lastId": "SPAI-020",
+  "lastUpdated": "2026-12-07 18:55:13",
+  "lastId": "SPAI-022",
   "records": [
     {
       "id": "SPAI-001",
@@ -308,6 +308,36 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-020-fix-the-small-findings-of-the-review-of-the-task.md"
+    },
+    {
+      "id": "SPAI-021",
+      "title": "The Kanban board fits the tab: flexible columns and collapsible empty columns",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:54:55",
+      "tags": [
+        "ui"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-021-the-kanban-board-fits-the-tab-flexible-columns-and.md"
+    },
+    {
+      "id": "SPAI-022",
+      "title": "Brief: carry out SPAI-021, the Kanban columns that fit and collapse",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:55:13",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-022-brief-carry-out-spai-021-the-kanban-columns-that.md"
     }
   ]
 }
