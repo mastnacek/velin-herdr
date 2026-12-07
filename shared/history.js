@@ -1,0 +1,88 @@
+// Earlier sessions of a folder (Velín's history slice, SessionScan): every session is a Claude Code transcript
+// ~/.claude/projects/<folder>/<id>.jsonl. The pure part reads the text of one transcript; the herdr part lists a folder.
+
+import { home } from "herdr";
+import * as fs from "fs/promises";
+import { mangle } from "./insights.js";
+
+const LIMIT = 80; // sessions listed
+const CUT = 140; // characters of a message shown
+
+const fold = (s) => String(s).replace(/\s+/g, " ").trim();
+const cut = (s) => (s.length > CUT ? `${s.slice(0, CUT - 1)}…` : s);
+
+/** The person's words of one parsed transcript line, or null (not a person's line, a tool result, a system echo). */
+export function userText(entry) {
+  if (!entry || entry.type !== "user" || entry.isMeta || entry.isSidechain) return null;
+  const c = entry.message?.content;
+  const raw = typeof c === "string" ? c
+    : Array.isArray(c) ? c.filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => b.text).join(" ")
+    : "";
+  const text = fold(raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ""));
+  if (!text || /^<(command-name|command-message|command-args|local-command)/.test(text)) return null;
+  return text;
+}
+
+/** { first, last, time, lines } of one transcript text; a line that is not valid JSON (a cut line) is skipped. */
+export function scan(text, fileMtimeMs) {
+  let first = "", last = "", stamp = null, lines = 0;
+  for (const line of String(text).split("\n")) {
+    if (!line.trim()) continue;
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    lines++;
+    const ms = Date.parse(e?.timestamp);
+    if (!Number.isNaN(ms)) stamp = ms;
+    const u = userText(e);
+    if (u) { if (!first) first = u; last = u; }
+  }
+  return { first: cut(first), last: cut(last), time: stamp ?? fileMtimeMs, lines };
+}
+
+/**
+ * Like scan, from the two ends of a big transcript: the person's first words from `head` (the first bytes), the last
+ * words and the time from `tail` (the last bytes). A tail that starts in the middle of a file begins with a cut
+ * line, which is dropped; `whole` says head and tail are the whole file read once.
+ */
+export function scanEnds(head, tail, fileMtimeMs, whole = false) {
+  const t = whole ? tail : String(tail).slice(String(tail).indexOf("\n") + 1);
+  const h = scan(head, fileMtimeMs), e = scan(t, fileMtimeMs);
+  return { first: h.first, last: e.last, time: e.time, lines: h.lines + e.lines };
+}
+
+// -- reading (herdr) -------------------------------------------------------------------------------
+
+const END = 128 * 1024; // bytes read from each end of a transcript
+
+/** The head and the tail of a file (the whole file, once, when it is not bigger than one end). */
+async function ends(path, size) {
+  const fh = await fs.open(path, "r");
+  try {
+    const read = async (len, pos) => {
+      const buf = Buffer.alloc(len);
+      const { bytesRead } = await fh.read(buf, 0, len, pos);
+      return buf.toString("utf8", 0, bytesRead);
+    };
+    if (size <= END) { const all = await read(size, 0); return { head: all, tail: all, whole: true }; }
+    return { head: await read(END, 0), tail: await read(END, size - END), whole: false };
+  } finally { await fh.close(); }
+}
+
+/** The sessions of a folder, newest first: `[{ id, first, last, time, size }]`, at most 80, empty files left out. */
+export async function listSessions(folder) {
+  const dir = `${home()}/.claude/projects/${mangle(folder)}`;
+  const files = [];
+  for (const name of await fs.readdir(dir)) {
+    if (!name.endsWith(".jsonl")) continue;
+    const st = await fs.stat(`${dir}/${name}`);
+    if (st.size > 0) files.push({ id: name.slice(0, -6), size: st.size, mtime: st.mtimeMs });
+  }
+  files.sort((a, b) => b.mtime - a.mtime);
+  const out = [];
+  for (const f of files.slice(0, LIMIT)) {
+    const { head, tail, whole } = await ends(`${dir}/${f.id}.jsonl`, f.size);
+    const s = scanEnds(head, tail, f.mtime, whole);
+    out.push({ id: f.id, first: s.first, last: s.last, time: s.time, size: f.size });
+  }
+  return out.sort((a, b) => b.time - a.time);
+}
