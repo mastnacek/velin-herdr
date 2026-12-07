@@ -282,7 +282,11 @@ export default class Sessions extends View {
           .child(div().flex_1())
           .when(fillPct != null, (el) => el.child(div().flex_none().font_semibold()
             .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`))))
-        .when(Boolean(taskLine), (el) => el.child(div().min_w(0).truncate().text_size(10.5).text_color(t.muted).child(taskLine))))
+        .when(Boolean(taskLine), (el) => el.child(div().id(`task-${tab.id}`).min_w(0).truncate().text_size(10.5).text_color(t.muted)
+          .cursor_pointer().hover((st) => st.text_color(t.foreground)).tooltip("Záznam úkolu")
+          // a click here opens the record, not the session (as the fold button)
+          .on_click((_e, cx) => { cx.stop_propagation?.(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
+          .child(taskLine))))
       .when(role === "kolega" && (this.insights?.count ?? 0) > 0, (el) => el.child(div().id(`ins-${tab.id}`).flex_none().h(18).px(6).rounded(9)
         .bg(t.velin_spark_bg ?? t.raised).text_size(11).font_semibold().text_color(t.velin_spark ?? t.accent)
         .flex().items_center().tooltip("Nepřečtené postřehy kolegy k projektu").child(`★ ${this.insights.count}`)))
@@ -297,10 +301,7 @@ export default class Sessions extends View {
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
-        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project } } : null)))
-      .when(Boolean(taskLine), (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
-        () => ({ mod: "velin-task", props: { id: task.id, project: task.project } }))))
-      .when(fillPct != null && hex(fillColor), (el) => el
+        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
