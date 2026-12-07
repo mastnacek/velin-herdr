@@ -328,8 +328,14 @@ function agent(args) {
       ...(model ? ["--model", model] : []), ...(noKolega || process.env.NO_KOLEGA ? ["--no-kolega"] : [])], false);
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
     const address = terminal(name).address;
-    // a session of its own (a tab in the starter's project), or a pane beside the starter when asked
-    spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8", windowsHide: true });
+    // a session of its own (a tab in the starter's project), or a pane beside the starter when asked. The app
+    // may not know a terminal that has just started: ask again until it takes it (else it stays a mere helper)
+    let kept = false;
+    for (let i = 0; i < 40 && !kept; i++, kept || sleep(500)) {
+      const k = spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8", windowsHide: true });
+      kept = k.status === 0 && !/"error"/.test(k.stdout);
+    }
+    if (!kept) throw new Fail(`${name} started (${address}) but the app would not give it a ${pane || "tab"}`, "keep");
     // DONE / BLOCKED lines to the starter (one watcher per starter; a second one exits at once)
     if (notify !== "none" && process.env.HC_TERMINAL_ID) {
       spawn(process.execPath, [join(HERE, "parent-watch.mjs"), process.env.HC_TERMINAL_ID], { detached: true, stdio: "ignore", windowsHide: true }).unref();
