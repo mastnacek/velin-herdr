@@ -12,7 +12,7 @@
 //   launch <role> [--model m]          exec claude for the role (Velín's LaunchPlan.local)
 //   argv <role> [--model m]            that command and its environment, nothing started
 //   agent list [--all]
-//   agent start <name> --role r [--cwd d] [--worktree task] [--model m] [--message text]
+//   agent start <name> --role r [--cwd d] [--worktree task] [--task SPAI-NNN] [--project repo] [--model m] [--message text]
 //               [--notify parent|none] [--pane right|down] [--no-kolega]
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
@@ -259,6 +259,17 @@ function terminal(name) {
 // hc reports the agent's status as { app, state, msg } (or nothing for a plain program)
 const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.state : t.status) ?? null;
 
+// labels of a terminal as an object; `hc ls` may not carry them, then `hc get` does. {} when unreadable.
+function labelsOf(t, run) {
+  let l = t.labels;
+  if (l === undefined) {
+    const r = run(["get", t.name || t.address, "--json"], false);
+    try { l = JSON.parse(r.stdout).labels; } catch {}
+  }
+  if (Array.isArray(l)) return Object.fromEntries(l.map((x) => String(x)).map((x) => { const i = x.indexOf("="); return i < 0 ? [x, ""] : [x.slice(0, i), x.slice(i + 1)]; }));
+  return l && typeof l === "object" ? l : {};
+}
+
 function worktree(cwd, task) {
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(task)) throw new Fail(`bad worktree name ${task}`, "bad_args");
   const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true });
@@ -311,7 +322,8 @@ function agent(args) {
     const me = process.env.HC_TERMINAL_ID;
     const ts = JSON.parse(hc(["ls", "--json"]).stdout || "{}").terminals || [];
     return { ok: true, agents: ts.filter((t) => all || !me || t.parent === me)
-      .map((t) => ({ name: t.name || t.address, address: t.address, state: t.state, status: stateOf(t), where: t.where, parent: t.parent ?? null })) };
+      .map((t) => ({ name: t.name || t.address, address: t.address, state: t.state, status: stateOf(t), where: t.where, parent: t.parent ?? null,
+        task: labelsOf(t, hc)["velin.task"] ?? null })) };
   }
   const name = args.shift();
   if (!name) throw new Fail(`agent ${cmd} needs a name`, "bad_args");
@@ -326,12 +338,26 @@ function agent(args) {
     const notify = opt(args, "--notify", "parent");
     const pane = opt(args, "--pane");
     const noKolega = flag(args, "--no-kolega"); // do not start the Kolega (an orchestrator would)
-    for (const unused of ["--task", "--project", "--parent"]) opt(args, unused);
+    const spaiId = opt(args, "--task"); // the SPAI record this agent works on
+    let project = opt(args, "--project");
+    opt(args, "--parent"); // ignored
     if (pane !== undefined && pane !== "right" && pane !== "down") throw new Fail("--pane is right or down", "bad_args");
     if (!NAME.test(name)) throw new Fail("a name is 1-32 of a-z 0-9 - _", "bad_args");
+    if (spaiId) {
+      if (!project) {
+        const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true });
+        project = top.status === 0 ? top.stdout.trim() : cwd;
+      }
+      // checked before anything is created
+      const s = spawnSync("spai", ["show", spaiId, "--project", project, "--json"], { encoding: "utf8", windowsHide: true });
+      let found = false;
+      try { found = s.status === 0 && JSON.parse(s.stdout).ok !== false; } catch {}
+      if (!found) throw new Fail(`no SPAI record ${spaiId} in project ${project}`, "no_task");
+    }
     if (task) cwd = worktree(cwd, task);
     plan(role, cwd, model); // a bad role is refused before anything starts
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
+    if (spaiId) common.push("--label", `velin.task=${spaiId}`, "--label", `velin.project=${project}`);
     if (notify === "none") common.push("--no-notify");
     // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
     // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
@@ -557,15 +583,70 @@ function ensureKolega(cwd) {
 // `hook approve`: a PreToolUse hook of the orchestrator. Claude Code gives it the tool call on stdin; for a command
 // `velin-agent agent start|send ...` it answers "ask", so Claude Code shows its own permission prompt in the
 // terminal, with the command and, here, the SPAI records the text names (Czech titles). Everything else, and the
-// start of a role that only reads (reviewer, kolega), goes on unasked. It fails open: no output = no opinion.
+// start of a role that only reads (reviewer, kolega), goes on unasked. This hook is a guard against an agent that
+// forgets to ask, not a security boundary. It reads the line with a small tokenizer and asks for everything it
+// cannot read with certainty (operators, substitutions, backslashes, quotes it cannot close). A line that hides
+// the command from the text (a shell variable as the verb: X=start; velin-agent agent $X ..., eval, a script
+// file) passes unasked.
 const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0-9_-]+)/;
+
+// A small shell tokenizer: words with quotes removed, or null when the line holds anything a regex cannot judge
+// (an operator, a substitution, a backslash, an open quote). null = the person decides.
+function tokenize(line) {
+  const tokens = [];
+  let cur = "", inTok = false, q = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
+    if (c === "\\" || c === "`" || c === "$") return null; // any $ outside single quotes changes the words
+    if (q === '"') { if (c === '"') q = null; else cur += c; continue; }
+    if (c === "'" || c === '"') { q = c; inTok = true; continue; }
+    if (/[;&|<>(){}*?[\n\r]/.test(c)) return null; // operators, brace and glob expansion
+    if (c === "~" && !inTok) return null; // a token that begins with ~ expands
+    if (c === " " || c === "\t") { if (inTok) tokens.push(cur); cur = ""; inTok = false; continue; }
+    cur += c; inTok = true;
+  }
+  if (q) return null;
+  if (inTok) tokens.push(cur);
+  return tokens;
+}
+
+// the reading of a gated line: { what, free } or { what: null } when it cannot be read with certainty
+// `loose`: the line also looks like `agent ... start|send` (so a non-velin command is asked about)
+function judge(line, loose) {
+  const t = tokenize(line);
+  if (!t) return { what: null, free: false };
+  const i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : /(^|[\\/])velin(-agent)?$/.test(t[0] ?? "") ? 1 : -1;
+  if (i < 0) return { what: null, free: !loose }; // git, bash, ...: only the loose pattern asks
+  if (t[i] !== "agent" || !/^(start|send)$/.test(t[i + 1] ?? "")) {
+    if (t[i] !== "agent" || t[i + 1]) return { what: null, free: true }; // list, read, wait, stop, end, roles, ...
+    return { what: null, free: false };
+  }
+  if (!t[i + 2]) return { what: null, free: false };
+  const [verb, name] = [t[i + 1], t[i + 2]];
+  const what = verb === "start" ? `Spustit agenta ${name}` : `Poslat zprávu agentovi ${name}`;
+  if (verb === "start") {
+    const at = t.indexOf("--role");
+    const only = at >= 0 && t.indexOf("--role", at + 1) < 0;
+    return { what, free: only && /^(reviewer|kolega)$/.test(t[at + 1] ?? "") };
+  }
+  const task = labelsOf({ name }, hc)["velin.task"];
+  const ids = (line.match(/\bSPAI-\d+\b/gi) || []).map((x) => x.toUpperCase());
+  return { what, free: Boolean(task) && ids.every((id) => id === task.toUpperCase()) };
+}
 
 function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
   const command = String(call?.tool_input?.command ?? "");
+  // gated: the line names velin at all, or looks like `agent ... start|send` (st""art, velin-""agent)
+  const loose = /\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command);
+  if (!/\bvelin\b/.test(command) && !loose) return;
+  const j = judge(command, loose);
+  if (j.free) return;
   const m = GATED.exec(command);
-  if (!m || (m[1] === "start" && /--role\s+(reviewer|kolega)\b/.test(command))) return;
+  const guess = m ? (m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`) : "Spustit agenta nebo poslat zprávu";
+  const what = j.what ?? `${guess} (řádek je příliš složitý na posouzení, rozhoduje člověk)`;
   const home = homedir();
   const briefs = [...new Set(command.match(/\bSPAI-\d+\b/g) || [])].slice(0, 5).map((id) => {
     // the backlog of the project the call runs in, else the home one (where the Kolega's notes are)
@@ -575,7 +656,6 @@ function approveHook() {
     }
     return `${id}: (záznam se nepodařilo načíst)`;
   });
-  const what = m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: {
     hookEventName: "PreToolUse", permissionDecision: "ask",
     permissionDecisionReason: `${what}. Schvaluje člověk.${briefs.length ? `\n${briefs.join("\n")}` : ""}`,

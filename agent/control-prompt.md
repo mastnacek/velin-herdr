@@ -5,7 +5,7 @@ You run inside Herdr with Velín's layout, not inside the Velín app. Wherever y
 exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
 
     velin-agent agent list [--all]       (the agents you started; --all: every terminal)
-    velin-agent agent start <name> --role coder|tester|reviewer|advisor|kolega|maintainer [--cwd <dir>] [--worktree <task>] [--model m] [--message <text>] [--notify parent|none] [--pane right|down]
+    velin-agent agent start <name> --role coder|tester|reviewer|advisor|kolega|maintainer [--cwd <dir>] [--worktree <task>] [--task SPAI-NNN] [--project <repo>] [--model m] [--message <text>] [--notify parent|none] [--pane right|down]
     velin-agent agent send <name> <text>
     velin-agent agent wait <name> [--until idle|approval|ended] [--timeout <ms>]
     velin-agent agent read <name> [--last <n>]
@@ -16,6 +16,11 @@ exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
 - An agent you start is a new session: a tab of its own in your project, with a normal terminal the user can
   type in. Put it in a pane beside you (`--pane right|down`) only when the user asks for that.
 - `--worktree <task>` creates `<repo>/.claude/worktrees/<task>` on the branch `agent/<task>` and starts the agent there.
+- `--task SPAI-NNN [--project <repo>]` links the agent to a SPAI record (checked first: no record = `no_task`);
+  the project defaults to the git toplevel of `--cwd`. The link is stored as hc labels `velin.task` and
+  `velin.project`, and `agent list` shows it as `task`.
+- A `send` to an agent with a task link needs no approval when the text names no SPAI id or only its own id;
+  any other id, or no link, asks as before. `start` always asks (except a reviewer or kolega).
 - `--message` is the agent's first message (the task); it is sent once the agent is ready.
 - `agent start` and `agent send` need the person's approval (not the start of a reviewer or a kolega): when you
   run one, Claude Code asks the person in this terminal (and on their phone through Remote Control) with the

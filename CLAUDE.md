@@ -36,7 +36,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 - Agent dostane vlastní záložku. Po dokončení tahu mi přijde řádek `DONE <jméno>: ...`, při čekání na schválení
   `BLOCKED <jméno>: ...`. Na schválení za agenta neodpovídám, ukážu ho uživateli.
 - `agent read <jméno>` čte odpověď z přepisu, ne z obrazovky.
-- `--task` a `--project` Velínu tu zatím nejsou (`velin-agent` je ignoruje, viz SPAI-002).
+- `--task SPAI-NNN [--project <repo>]` připojí agenta k záznamu SPAI (štítky hc `velin.task`, `velin.project`; `agent list` ukáže `task`).
+  `send` takovému agentovi se text bez cizího SPAI id neschvaluje, `start` se schvaluje vždy.
 
 ### Zadání
 
