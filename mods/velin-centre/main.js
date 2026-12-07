@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme, run, layout } from "herdr";
-import { activeChild, showCentre } from "./shared/layout.js";
+import { activeChild, showCentre, findNode, togglePanel } from "./shared/layout.js";
 import { glass } from "./shared/settings.js";
 
 const TABS = [
@@ -15,12 +15,19 @@ const TABS = [
   { id: "agents", label: "Agenti", icon: "mods/velin-centre/shared/icons/bot.svg", hint: "Role agentů: identita, spuštění, prompt · Esc zpět" },
 ];
 
+// Side panel toggles (right end): the shipped Files and Changes panels, hidden until asked for.
+const PANELS = [
+  { id: "files", label: "Soubory", icon: "mods/files/file.svg", hint: "Strom složky projektu" },
+  { id: "changes", label: "Změny", icon: "mods/changes/changes.svg", hint: "Git změny, diff a commit" },
+];
+
 export default class Centre extends View {
   render() {
     const t = theme();
     const shown = activeChild(layout(), "center") ?? "chat";
+    const panel = findNode(layout(), "panel"), body = findNode(layout(), "panel-body");
     return h_flex().id("root").size_full().px(4).gap(2).items_center().text_size(12.5)
-      .children(TABS.map((tab) => {
+      .children([...TABS.map((tab) => {
         const active = tab.id === shown;
         return h_flex().id(`tab-${tab.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
           .border(1).border_color(active ? t.border : t.chrome).when(active, (el) => el.bg(glass(t.surface)).font_semibold())
@@ -30,6 +37,16 @@ export default class Centre extends View {
           .tooltip(tab.hint)
           .child(svg(tab.icon).size(13).text_color(active ? t.accent : t.dim))
           .child(div().child(tab.label));
-      }));
+      }), div().flex_1(), ...PANELS.map((p) => {
+        const on = !!panel && !panel.hidden && body?.active === p.id;
+        return h_flex().id(`panel-${p.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
+          .border(1).border_color(on ? t.border : t.chrome).when(on, (el) => el.bg(glass(t.surface)).font_semibold())
+          .text_color(on ? t.foreground : t.muted).cursor_pointer()
+          .when(!on, (el) => el.hover((st) => st.bg(t.hover).text_color(t.foreground)))
+          .on_click(() => togglePanel(run, layout(), p.id))
+          .tooltip(`${p.hint} · ${on ? "skrýt" : "zobrazit"}`)
+          .child(svg(p.icon).size(13).text_color(on ? t.accent : t.dim))
+          .child(div().child(p.label));
+      })]);
   }
 }
