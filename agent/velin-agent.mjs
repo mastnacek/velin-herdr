@@ -518,15 +518,14 @@ function templates() {
 }
 
 // Velín starts the Kolega with the first agent of a project; here with the orchestrator, one per
-// project folder ("kolega-<folder>"). Idempotent: a live one is left alone. NO_KOLEGA=1 or a switched-off
-// kolega role skips it. Detached, so the orchestrator's own start does not wait for it.
+// project folder ("kolega-<folder>"). The detached watcher (kolega-watch.mjs) starts the Kolega when none
+// lives and then nudges it from the other agents' events; a second watcher for the same Kolega exits at
+// once. NO_KOLEGA=1 skips it. Detached, so the orchestrator's own start does not wait for it.
 function ensureKolega(cwd) {
   if (process.env.NO_KOLEGA || !process.env.HC_TERMINAL_ID) return;
-  const name = `kolega-${(cwd.split(/[\/]/).filter(Boolean).pop() || "home").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`.slice(0, 32);
-  const live = JSON.parse(hc(["ls", "--json"], false).stdout || "{}").terminals || [];
-  if (live.some((t) => t.name === name && t.state === "live")) return;
-  spawn(process.execPath, [ME, "agent", "start", name, "--role", "kolega", "--cwd", cwd, "--notify", "none"],
-    { detached: true, stdio: "ignore" }).unref();
+  const name = `kolega-${(cwd.split(/[\\/]/).filter(Boolean).pop() || "home").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`.slice(0, 32);
+  const reader = join(bundledDir(), "scripts", "kolega-read.py");
+  spawn(process.execPath, [join(HERE, "kolega-watch.mjs"), name, cwd, reader], { detached: true, stdio: "ignore" }).unref();
 }
 
 function main(argv) {
