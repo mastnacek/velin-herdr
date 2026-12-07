@@ -184,6 +184,11 @@ function plan(id, cwd, modelOverride) {
     if (!spec) throw new Fail(`role ${id}: unknown hook ${h}`, "bad_role");
     return { matcher: spec.matcher ?? ".*", hooks: [{ type: "command", command: `bash "${join(bundledDir(), spec.script)}"` }] };
   });
+  // An orchestrator's `agent start|send` waits for the person: the hook below makes Claude Code ask in the
+  // terminal itself (so it also shows on the phone through Remote Control), see `hook approve`.
+  if (role.orchestrator || id === "orchestrator") {
+    pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook approve` }] });
+  }
   if (pre.length) settings.hooks = { PreToolUse: pre };
   if (Object.keys(settings).length) {
     const f = join(run, `${stamp}-settings.json`);
@@ -542,6 +547,35 @@ function ensureKolega(cwd) {
   spawn(process.execPath, [join(HERE, "kolega-watch.mjs"), name, cwd, reader], { detached: true, stdio: "ignore", windowsHide: true }).unref();
 }
 
+// -- the approval hook (Velín's ApprovalDialog for the control API) ---------------------------------------
+// `hook approve`: a PreToolUse hook of the orchestrator. Claude Code gives it the tool call on stdin; for a command
+// `velin-agent agent start|send ...` it answers "ask", so Claude Code shows its own permission prompt in the
+// terminal, with the command and, here, the SPAI records the text names (Czech titles). Everything else, and the
+// start of a role that only reads (reviewer, kolega), goes on unasked. It fails open: no output = no opinion.
+const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0-9_-]+)/;
+
+function approveHook() {
+  let call;
+  try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
+  const command = String(call?.tool_input?.command ?? "");
+  const m = GATED.exec(command);
+  if (!m || (m[1] === "start" && /--role\s+(reviewer|kolega)\b/.test(command))) return;
+  const home = homedir();
+  const briefs = [...new Set(command.match(/\bSPAI-\d+\b/g) || [])].slice(0, 5).map((id) => {
+    // the backlog of the project the call runs in, else the home one (where the Kolega's notes are)
+    for (const project of [call.cwd, home].filter(Boolean)) {
+      const r = spawnSync("spai", ["show", id, "--project", project, "--json"], { encoding: "utf8", windowsHide: true });
+      try { const d = JSON.parse(r.stdout).data; if (d) return `${id}: ${d.title_cs || d.title}`; } catch {}
+    }
+    return `${id}: (záznam se nepodařilo načíst)`;
+  });
+  const what = m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`;
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+    hookEventName: "PreToolUse", permissionDecision: "ask",
+    permissionDecisionReason: `${what}. Schvaluje člověk.${briefs.length ? `\n${briefs.join("\n")}` : ""}`,
+  } }));
+}
+
 function main(argv) {
   const args = [...argv];
   const cmd = args.shift();
@@ -562,6 +596,7 @@ function main(argv) {
       const r = spawnSync(p.argv[0], p.argv.slice(1), { stdio: "inherit", cwd: p.cwd, env: { ...process.env, ...p.env } });
       process.exit(r.status ?? 1);
     }
+    if (cmd === "hook" && args[0] === "approve") { approveHook(); process.exit(0); }
     const fn = { agent, roles, prompt, templates }[cmd];
     if (!fn) throw new Fail(`unknown command ${cmd}`, "bad_args");
     out(fn(args));

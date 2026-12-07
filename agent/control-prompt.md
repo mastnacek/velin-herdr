@@ -17,8 +17,10 @@ exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
   type in. Put it in a pane beside you (`--pane right|down`) only when the user asks for that.
 - `--worktree <task>` creates `<repo>/.claude/worktrees/<task>` on the branch `agent/<task>` and starts the agent there.
 - `--message` is the agent's first message (the task); it is sent once the agent is ready.
-- There is no approval window here: ask the user in the chat before a `start` of a new task, as your role says,
-  and only then run it.
+- `agent start` and `agent send` need the person's approval (not the start of a reviewer or a kolega): when you
+  run one, Claude Code asks the person in this terminal (and on their phone through Remote Control) with the
+  command and the SPAI records it names. Just run it and wait; do not ask in the chat first and never answer the
+  prompt yourself. A refusal comes back as a refused tool call: do not retry it unchanged, ask what they want.
 - When an agent you started ends, a line `<hc>NAME exited ...</hc>` is typed into your conversation. A finished
   turn is not announced: use `velin-agent agent wait <name>` (it returns when its turn ended, `code: approval`
   when it waits for the user's approval: tell the user, never answer for them), then `velin-agent agent read <name>`.

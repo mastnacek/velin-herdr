@@ -11,6 +11,9 @@ import { loadNotes, loadBody, loadSeen, markSeen, projectOf } from "./shared/ins
 
 export default class Insights extends View {
   init(_props, cx) {
+    // a popup does not take the keyboard when it opens: without the focus Esc goes to the terminal behind it
+    this.handle = cx.focus_handle();
+    this.handle.focus();
     this.notes = null; // null: loading
     this.seen = [];
     this.error = "";
@@ -59,7 +62,7 @@ export default class Insights extends View {
         .when(open, (el) => el.child(v_flex().gap(3).pl(18).pt(4).text_size(12).text_color(t.muted)
           .children(this.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))));
     };
-    return v_flex().id("insights").size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
+    return v_flex().id("insights").track_focus(this.handle).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
         .child(div().flex_none().w(28)) // as wide as "Esc": keeps the title in the middle
