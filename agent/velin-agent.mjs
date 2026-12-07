@@ -12,7 +12,7 @@
 //   launch <role> [--model m]          exec claude for the role (Velín's LaunchPlan.local)
 //   argv <role> [--model m]            that command and its environment, nothing started
 //   agent list [--all]
-//   agent start <name> --role r [--cwd d] [--worktree task] [--model m] [--message text]
+//   agent start <name> --role r [--cwd d] [--worktree task] [--task SPAI-NNN] [--project repo] [--model m] [--message text]
 //               [--notify parent|none] [--pane right|down] [--no-kolega]
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
@@ -259,6 +259,17 @@ function terminal(name) {
 // hc reports the agent's status as { app, state, msg } (or nothing for a plain program)
 const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.state : t.status) ?? null;
 
+// labels of a terminal as an object; `hc ls` may not carry them, then `hc get` does. {} when unreadable.
+function labelsOf(t, run) {
+  let l = t.labels;
+  if (l === undefined) {
+    const r = run(["get", t.name || t.address, "--json"], false);
+    try { l = JSON.parse(r.stdout).labels; } catch {}
+  }
+  if (Array.isArray(l)) return Object.fromEntries(l.map((x) => String(x)).map((x) => { const i = x.indexOf("="); return i < 0 ? [x, ""] : [x.slice(0, i), x.slice(i + 1)]; }));
+  return l && typeof l === "object" ? l : {};
+}
+
 function worktree(cwd, task) {
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(task)) throw new Fail(`bad worktree name ${task}`, "bad_args");
   const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true });
@@ -311,7 +322,8 @@ function agent(args) {
     const me = process.env.HC_TERMINAL_ID;
     const ts = JSON.parse(hc(["ls", "--json"]).stdout || "{}").terminals || [];
     return { ok: true, agents: ts.filter((t) => all || !me || t.parent === me)
-      .map((t) => ({ name: t.name || t.address, address: t.address, state: t.state, status: stateOf(t), where: t.where, parent: t.parent ?? null })) };
+      .map((t) => ({ name: t.name || t.address, address: t.address, state: t.state, status: stateOf(t), where: t.where, parent: t.parent ?? null,
+        task: labelsOf(t, hc)["velin.task"] ?? null })) };
   }
   const name = args.shift();
   if (!name) throw new Fail(`agent ${cmd} needs a name`, "bad_args");
@@ -326,12 +338,26 @@ function agent(args) {
     const notify = opt(args, "--notify", "parent");
     const pane = opt(args, "--pane");
     const noKolega = flag(args, "--no-kolega"); // do not start the Kolega (an orchestrator would)
-    for (const unused of ["--task", "--project", "--parent"]) opt(args, unused);
+    const spaiId = opt(args, "--task"); // the SPAI record this agent works on
+    let project = opt(args, "--project");
+    opt(args, "--parent"); // ignored
     if (pane !== undefined && pane !== "right" && pane !== "down") throw new Fail("--pane is right or down", "bad_args");
     if (!NAME.test(name)) throw new Fail("a name is 1-32 of a-z 0-9 - _", "bad_args");
+    if (spaiId) {
+      if (!project) {
+        const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true });
+        project = top.status === 0 ? top.stdout.trim() : cwd;
+      }
+      // checked before anything is created
+      const s = spawnSync("spai", ["show", spaiId, "--project", project, "--json"], { encoding: "utf8", windowsHide: true });
+      let found = false;
+      try { found = s.status === 0 && JSON.parse(s.stdout).ok !== false; } catch {}
+      if (!found) throw new Fail(`no SPAI record ${spaiId} in project ${project}`, "no_task");
+    }
     if (task) cwd = worktree(cwd, task);
     plan(role, cwd, model); // a bad role is refused before anything starts
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
+    if (spaiId) common.push("--label", `velin.task=${spaiId}`, "--label", `velin.project=${project}`);
     if (notify === "none") common.push("--no-notify");
     // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
     // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
@@ -566,6 +592,11 @@ function approveHook() {
   const command = String(call?.tool_input?.command ?? "");
   const m = GATED.exec(command);
   if (!m || (m[1] === "start" && /--role\s+(reviewer|kolega)\b/.test(command))) return;
+  if (m[1] === "send") {
+    // a send to an agent that works on a SPAI task needs no ask when the text names no other record (fail closed)
+    const task = labelsOf({ name: m[2] }, hc)["velin.task"];
+    if (task && (command.match(/\bSPAI-\d+\b/g) || []).every((id) => id === task)) return;
+  }
   const home = homedir();
   const briefs = [...new Set(command.match(/\bSPAI-\d+\b/g) || [])].slice(0, 5).map((id) => {
     // the backlog of the project the call runs in, else the home one (where the Kolega's notes are)
