@@ -35,7 +35,14 @@ mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
 cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
 rm -f "$HOME_DIR/velin/agent/velin_agent.py"
 chmod +x "$HOME_DIR/velin/agent/velin-agent.mjs"
-ln -sf "$HOME_DIR/velin/agent/velin-agent.mjs" "$HOME/.local/bin/velin-agent"
+# A launcher, not a symlink: on Windows `ln -s` copies the file, and a copy without the .mjs extension is
+# loaded as CommonJS (SyntaxError) and cannot find the watchers beside the original.
+rm -f "$HOME/.local/bin/velin-agent"
+printf '#!/usr/bin/env bash\nexec node "%s" "$@"\n' "$HOME_DIR/velin/agent/velin-agent.mjs" > "$HOME/.local/bin/velin-agent"
+chmod +x "$HOME/.local/bin/velin-agent"
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) # PowerShell and cmd need an extension they know
+  printf '@echo off\r\nnode "%s" %%*\r\n' "$(cygpath -w "$HOME_DIR/velin/agent/velin-agent.mjs")" > "$HOME/.local/bin/velin-agent.cmd";;
+esac
 "$HOME_DIR/velin/agent/velin-agent.mjs" templates >/dev/null || echo "install.sh: velin-agent templates failed (is Velín's repo at velinRepo?)" >&2
 
 # Velín's own settings (the Nastavení dialog) live in velin/settings.json; the folder must exist.
