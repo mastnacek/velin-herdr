@@ -2,10 +2,11 @@
 // velin-agent: Velín's agent roles and `velin agent ...` for Herdr (Node, no dependencies).
 //
 // The roles are Velín's own layers, the same files Velín reads, so an edit counts in both apps:
-//   bundled  <velinRepo>/src/main/resources/roles.json (+ roles/prompts, roles/.claude/hooks)
+//   bundled  roles.json (+ roles/prompts, roles/.claude/hooks, roles/scripts) of the Velín repo when velinRepo is set,
+//            else the copy in agent/bundled (installed beside this file)
 //   repo     <orchestrationRepo>/.velin/roles.json (when the bundled or user file names one)
 //   user     ~/.velin/roles.json, prompt copies ~/.velin/roles/prompts/<role>.md (user > repo > bundled)
-// velinRepo: ~/.config/herdr-app/velin/settings.json "velinRepo", else $VELIN_REPO, else ~/100_projects/velin.
+// velinRepo: ~/.config/herdr-app/velin/settings.json "velinRepo", else $VELIN_REPO; optional (a path without roles.json is ignored).
 //
 // Commands (one JSON line out; exit 0 = ok, 1 = {"ok":false,"error":...,"code":...}):
 //   launch <role> [--model m]          exec claude for the role (Velín's LaunchPlan.local)
@@ -80,12 +81,17 @@ function which(cmd) {
 
 // -- the layers ------------------------------------------------------------------------------------
 
+// The Velín repo, when one is set (setting velinRepo, else $VELIN_REPO) and really has the roles: its files win, so
+// an edit in Velín still counts here. Else the copy of Velín's role files that this repo ships (agent/bundled).
 function velinRepo() {
   const s = readJson(join(APP, "velin", "settings.json")) || {};
-  return expand(s.velinRepo || process.env.VELIN_REPO || "~/100_projects/velin");
+  const set = s.velinRepo || process.env.VELIN_REPO;
+  return set && existsSync(join(expand(set), "src", "main", "resources", "roles.json")) ? expand(set) : null;
 }
 
-const bundledDir = () => join(velinRepo(), "src", "main", "resources", "roles");
+/** the folder holding roles.json and roles/ (prompts, hooks, scripts): the Velín repo's, else the shipped copy */
+const resources = () => (velinRepo() ? join(velinRepo(), "src", "main", "resources") : join(HERE, "bundled"));
+const bundledDir = () => join(resources(), "roles");
 
 /** roles merged per role and field; null removes; other top-level keys replace */
 function merge(base, over) {
@@ -108,8 +114,8 @@ function merge(base, over) {
 }
 
 function layers() {
-  const bundled = readJson(join(velinRepo(), "src", "main", "resources", "roles.json"));
-  if (!bundled) throw new Fail(`Velín's roles.json not found in ${velinRepo()} (setting velinRepo)`, "no_velin");
+  const bundled = readJson(join(resources(), "roles.json"));
+  if (!bundled) throw new Fail(`roles.json not found in ${resources()} (reinstall, or fix the setting velinRepo)`, "no_velin");
   const user = readJson(USER_FILE) || {};
   const repoDir = String(user.orchestrationRepo || bundled.orchestrationRepo || "").trim();
   const repo = repoDir ? readJson(join(expand(repoDir), ".velin", "roles.json")) : null;
@@ -329,7 +335,7 @@ function agent(args) {
     if (notify === "none") common.push("--no-notify");
     // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
     // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
-    const r = hc([...common, process.execPath, ME, "launch", role, "--repo", velinRepo(),
+    const r = hc([...common, process.execPath, ME, "launch", role, ...(velinRepo() ? ["--repo", velinRepo()] : []),
       ...(model ? ["--model", model] : []), ...(noKolega || process.env.NO_KOLEGA ? ["--no-kolega"] : [])], false);
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
     const address = terminal(name).address;
@@ -408,7 +414,7 @@ function roles(args) {
   const all = merged.roles || {};
   const lower = merge(L.bundled, L.repo).roles || {};
   if (cmd === "show") {
-    return { ok: true, user_file: USER_FILE, velin_repo: velinRepo(), hooks: Object.keys(merged.hooks || {}), roles: ids.map((id) => {
+    return { ok: true, user_file: USER_FILE, velin_repo: velinRepo(), resources: resources(), hooks: Object.keys(merged.hooks || {}), roles: ids.map((id) => {
       const role = all[id];
       const source = sourceOf(id, L);
       const mine = (L.user.roles || {})[id] || {};

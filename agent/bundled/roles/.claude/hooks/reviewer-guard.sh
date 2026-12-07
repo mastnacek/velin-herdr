@@ -1,0 +1,244 @@
+#!/usr/bin/env bash
+# reviewer-guard.sh — PreToolUse hook (matcher .*): the reviewer reads and never changes anything.
+# Active only with CC_ROLE=reviewer (set by Velín); other sessions are not limited.
+#   Read / Grep / Glob   allowed (read only)
+#   Bash                 only pipelines of: git diff|show|log|status|rev-parse|merge-base (no --output, no -O),
+#                        rg grep cat head tail wc ls, sed -n '<N[,M]>p', and at most one focused test
+#                        ./mvnw -q -o test -Dtest=<Class>; no redirection, expansion, background or other command
+#   everything else      Write, Edit, NotebookEdit, Agent, PowerShell, WebFetch, WebSearch, mcp__* ... denied
+# A hook error or unreadable input = deny (fail closed). Needs python3 (python).
+# Switch off: NO_REVIEWER_GUARD=1 in the environment of the hook process, never from the text of a command.
+set -uo pipefail
+
+[[ "${NO_REVIEWER_GUARD:-}" == "1" ]] && exit 0
+[[ "${CC_ROLE:-}" == "reviewer" ]] || exit 0
+
+IFS= read -r -d '' py <<'PY' || true
+import json, re, sys
+
+ALLOWED = ("Read/Grep/Glob; Bash only pipelines of git diff|show|log|status|rev-parse|merge-base, rg grep cat head tail wc ls, "
+           "sed -n 'N,Mp' and one focused './mvnw -q -o test -Dtest=<Class>'; no writes, no redirection, no network")
+
+
+class Deny(Exception):
+    pass
+
+
+def deny(why):
+    raise Deny(why)
+
+
+def tokenize(s):
+    segs, words, cur = [], [], None
+    i, n = 0, len(s)
+
+    def end_word():
+        nonlocal cur
+        if cur is not None:
+            words.append(cur)
+            cur = None
+
+    def end_seg(strict):
+        nonlocal words
+        end_word()
+        if words:
+            segs.append(words)
+        elif strict:
+            deny("empty command around operator")
+        words = []
+
+    while i < n:
+        c = s[i]
+        if c == "'":
+            j = s.find("'", i + 1)
+            if j < 0:
+                deny("unterminated quote")
+            cur = (cur or "") + s[i + 1:j]
+            i = j + 1
+            continue
+        if c == '"':
+            i += 1
+            buf = ""
+            while True:
+                if i >= n:
+                    deny("unterminated quote")
+                d = s[i]
+                if d == '"':
+                    i += 1
+                    break
+                if d in "$`\\":
+                    deny("expansion or backslash inside double quotes; use single quotes")
+                buf += d
+                i += 1
+            cur = (cur or "") + buf
+            continue
+        if c in " \t\r":
+            end_word()
+            i += 1
+            continue
+        if c in "\n;":
+            end_seg(False)
+            i += 1
+            continue
+        if c == "|":
+            i += 2 if s[i + 1:i + 2] == "|" else 1
+            end_seg(True)
+            continue
+        if c == "&":
+            if s[i + 1:i + 2] != "&":
+                deny("background '&'")
+            i += 2
+            end_seg(True)
+            continue
+        if c in "<>(){}`$\\!@#":
+            deny("forbidden character outside single quotes: " + c)
+        cur = (cur or "") + c
+        i += 1
+    end_seg(False)
+    return segs
+
+
+# short_no / short_arg: option letters without / with a value; long_no / long_arg: --options
+SPECS = {
+    "rg": dict(short_no="inlcvwFosSUaqHNIu", short_arg="egtTABCmdrMjf", digits=False,
+               long_no="hidden files count files-with-matches files-without-match ignore-case line-number "
+                       "no-line-number no-heading heading with-filename no-filename word-regexp fixed-strings "
+                       "only-matching smart-case case-sensitive multiline text invert-match json no-ignore "
+                       "no-messages stats count-matches trim vimgrep no-config null".split(),
+               long_arg="glob type type-not max-count max-depth context after-context before-context regexp "
+                        "replace color sort sortr threads max-columns file".split()),
+    "grep": dict(short_no="inrRlcvwFEoHhsaIqLP", short_arg="eAmBCdf", digits=False,
+                 long_no="ignore-case line-number recursive dereference-recursive files-with-matches count "
+                         "invert-match word-regexp fixed-strings extended-regexp only-matching with-filename "
+                         "no-filename no-messages text perl-regexp".split(),
+                 long_arg="regexp after-context before-context context max-count include exclude exclude-dir "
+                          "binary-files color file".split()),
+    "head": dict(short_no="qv", short_arg="nc", digits=True, long_no="quiet silent verbose".split(),
+                 long_arg="lines bytes".split()),
+    "tail": dict(short_no="qv", short_arg="nc", digits=True, long_no="quiet silent verbose".split(),
+                 long_arg="lines bytes".split()),
+    "wc": dict(short_no="lwcmL", short_arg="", digits=False, long_no="lines words bytes chars".split(), long_arg=[]),
+    "ls": dict(short_no="lahArRtSd1FiL", short_arg="", digits=False, long_no="all human-readable recursive".split(),
+               long_arg=[]),
+    "cat": dict(short_no="nbsAvET", short_arg="", digits=False, long_no=["number"], long_arg=[]),
+}
+
+
+def chk_generic(cmd, args):
+    sp = SPECS[cmd]
+    i, rest = 0, False
+    while i < len(args):
+        a = args[i]
+        i += 1
+        if rest or a == "-" or not a.startswith("-"):
+            continue
+        if a == "--":
+            rest = True
+            continue
+        if a.startswith("--"):
+            name, eq, _ = a.partition("=")
+            if name[2:] in sp["long_no"] and not eq:
+                continue
+            if name[2:] in sp["long_arg"]:
+                if not eq:
+                    if i >= len(args):
+                        deny(cmd + ": missing value for " + name)
+                    i += 1
+                continue
+            deny(cmd + ": option not allowed: " + name)
+        if sp["digits"] and re.fullmatch(r"-\d+", a):
+            continue
+        j = 1
+        while j < len(a):
+            ch = a[j]
+            if ch in sp["short_no"]:
+                j += 1
+                continue
+            if ch in sp["short_arg"]:
+                if not a[j + 1:]:
+                    if i >= len(args):
+                        deny(cmd + ": missing value for -" + ch)
+                    i += 1
+                break
+            deny(cmd + ": option not allowed: -" + ch)
+
+
+def chk_sed(args):
+    if len(args) < 2 or args[0] != "-n" or not re.fullmatch(r"(\d+|\$)(,(\d+|\$))?p", args[1]):
+        deny("sed: only 'sed -n <N[,M]p> [files]' allowed")
+
+
+GIT_SUBS = {"diff", "show", "log", "status", "rev-parse", "merge-base"}
+
+
+def chk_git(args):
+    if not args or args[0] not in GIT_SUBS:
+        deny("git: only diff, show, log, status, rev-parse, merge-base (no global options)")
+    for a in args[1:]:
+        # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs
+        if re.match(r"--(output|open-files-in-pager|ext-diff|textconv)", a) or re.match(r"-O", a):
+            deny("git: option not allowed: " + a)
+
+
+def chk_mvnw(args):
+    if not (len(args) == 4 and args[:3] == ["-q", "-o", "test"] and re.fullmatch(r"-Dtest=[A-Za-z0-9_.*]+(,[A-Za-z0-9_.*]+)*", args[3])):
+        deny("mvnw: only './mvnw -q -o test -Dtest=<Class>' allowed")
+
+
+def chk_shell(cmdline):
+    segs = tokenize(cmdline)
+    if not segs:
+        deny("empty command")
+    tests = 0
+    for w in segs:
+        name, args = w[0], w[1:]
+        if name in ("./mvnw", "./mvnw.cmd"):
+            tests += 1
+            if tests > 1:
+                deny("at most one focused test")
+            chk_mvnw(args)
+            continue
+        low = re.sub(r"\.ex[e]$", "", name.lower())
+        if "/" in name or "\\" in name or "=" in name:
+            deny("command must be a bare allowlisted name: " + name)
+        if low == "git":
+            chk_git(args)
+        elif low in SPECS:
+            chk_generic(low, args)
+        elif low == "sed":
+            chk_sed(args)
+        else:
+            deny("command not allowed: " + name)
+
+
+def decide(data):
+    tool = data.get("tool_name") or ""
+    if tool in ("Read", "Grep", "Glob"):
+        return
+    if tool == "Bash":
+        chk_shell((data.get("tool_input") or {}).get("command") or "")
+        return
+    deny("tool not allowed: " + tool)
+
+
+try:
+    decide(json.loads(sys.stdin.read()))
+    print("ALLOW")
+except Deny as e:
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                      "permissionDecisionReason": "reviewer is read-only: %s. Allowed: %s." % (e, ALLOWED)}}))
+except Exception as e:
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                      "permissionDecisionReason": "reviewer-guard error (fail closed): %r" % (e,)}}))
+PY
+
+input="$(cat)"
+pybin=python3
+command -v python3 >/dev/null 2>&1 || pybin=python
+out="$(printf '%s' "$input" | MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 "$pybin" -I -c "$py" 2>/dev/null)" || out=""
+case "$out" in
+  ALLOW) exit 0 ;;
+  "") printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"reviewer-guard could not run (fail closed): it needs python3 (see the Setup panel of Velín)"}}' ;;
+  *) printf '%s\n' "$out" ;;
+esac
+exit 0

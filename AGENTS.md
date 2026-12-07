@@ -31,7 +31,8 @@ mods/velin-side/        boční panel: features/sidepanel (akce agenta, limity, 
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
 mods/velin-agents/      stránka Agenti (Velín features/agents): role, identita, spuštění, prompt
 mods/velin-confirm/     potvrzovací dialog
-agent/                  velin-agent.mjs (Node): vrstvy rolí Velínu, `launch <role>`, `agent start|send|wait|read|stop|end`,
+agent/                  bundled/ = kopie souborů rolí Velínu (roles.json, prompty, hooky); velinRepo v settings.json je přebije
+                        velin-agent.mjs (Node): vrstvy rolí Velínu, `launch <role>`, `agent start|send|wait|read|stop|end`,
                         `roles`, `prompt`, šablony hc; control-prompt.md pro orchestrátora
 shared/                 kód a ikony pro všechny mody (settings.js, theme.js, git.js, roles.js, layout.js, icons/); install.sh je kopíruje
                         do shared/ každého modu

@@ -1,0 +1,15 @@
+prompts/orchestrator.md
+prompts/coder.md
+prompts/tester.md
+prompts/advisor.md
+prompts/kolega.md
+prompts/reviewer.md
+prompts/maintainer.md
+.claude/hooks/agent-no-spawn.sh
+.claude/hooks/orchestrator-only-git.sh
+.claude/hooks/kolega-guard.sh
+.claude/hooks/reviewer-guard.sh
+scripts/kolega-read.py
+skills/agent-setup/SKILL.md
+skills/agent-setup/sources.md
+skills/agent-setup/fields.md

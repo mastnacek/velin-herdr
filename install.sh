@@ -34,6 +34,8 @@ cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
 cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
 rm -f "$HOME_DIR/velin/agent/velin_agent.py"
+# Velín's role files (roles.json, prompts, hooks, scripts): used when no Velín repo is set (setting velinRepo)
+rm -rf "$HOME_DIR/velin/agent/bundled" && cp -R "$REPO/agent/bundled" "$HOME_DIR/velin/agent/bundled"
 chmod +x "$HOME_DIR/velin/agent/velin-agent.mjs"
 # A launcher, not a symlink: on Windows `ln -s` copies the file, and a copy without the .mjs extension is
 # loaded as CommonJS (SyntaxError) and cannot find the watchers beside the original.

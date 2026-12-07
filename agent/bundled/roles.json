@@ -1,0 +1,82 @@
+{
+  "orchestrationRepo": "",
+  "pathPrepend": [],
+  "env": {},
+  "hooks": {
+    "agent-no-spawn": { "matcher": "Bash|PowerShell", "script": ".claude/hooks/agent-no-spawn.sh" },
+    "orchestrator-only-git": { "matcher": "Bash|PowerShell", "script": ".claude/hooks/orchestrator-only-git.sh" },
+    "kolega-guard": { "matcher": ".*", "script": ".claude/hooks/kolega-guard.sh" },
+    "reviewer-guard": { "matcher": ".*", "script": ".claude/hooks/reviewer-guard.sh" }
+  },
+  "roles": {
+    "orchestrator": {
+      "label": "orchestrator",
+      "model": "opus",
+      "permissionMode": "default",
+      "prompt": "prompts/orchestrator.md",
+      "translate": true,
+      "orchestrator": true
+    },
+    "coder": {
+      "label": "coder",
+      "model": "sonnet",
+      "permissionMode": "auto",
+      "prompt": "prompts/coder.md",
+      "hooks": ["agent-no-spawn", "orchestrator-only-git"],
+      "disallowedTools": ["Agent"],
+      "scratch": true,
+      "worktree": true
+    },
+    "tester": {
+      "label": "tester",
+      "model": "haiku",
+      "permissionMode": "auto",
+      "prompt": "prompts/tester.md",
+      "hooks": ["agent-no-spawn", "orchestrator-only-git"],
+      "disallowedTools": ["Agent"],
+      "scratch": true,
+      "worktree": true
+    },
+    "advisor": {
+      "label": "advisor",
+      "model": "fable",
+      "permissionMode": "auto",
+      "prompt": "prompts/advisor.md",
+      "hooks": ["agent-no-spawn", "orchestrator-only-git"],
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "disallowedTools": ["Agent"]
+    },
+    "reviewer": {
+      "label": "reviewer",
+      "model": "sonnet",
+      "permissionMode": "auto",
+      "prompt": "prompts/reviewer.md",
+      "hooks": ["reviewer-guard"],
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "disallowedTools": ["Agent"],
+      "noMcp": true
+    },
+    "kolega": {
+      "label": "kolega",
+      "model": "sonnet",
+      "permissionMode": "default",
+      "prompt": "prompts/kolega.md",
+      "hooks": ["kolega-guard", "orchestrator-only-git"],
+      "tools": ["Read", "Grep", "Glob", "Bash"],
+      "addDirs": ["~/.claude/projects", "~/.pi/agent/sessions"],
+      "cwd": "~/.claude/projects",
+      "env": { "NO_KOLEGA": "1", "ANON_MASK_AGENT_STATE": "1" },
+      "noMcp": true
+    },
+    "maintainer": {
+      "label": "maintainer",
+      "model": "sonnet",
+      "permissionMode": "auto",
+      "prompt": "prompts/maintainer.md",
+      "hooks": ["agent-no-spawn", "orchestrator-only-git"],
+      "tools": ["Read", "Grep", "Glob", "Bash", "WebFetch"],
+      "disallowedTools": ["Agent"],
+      "noMcp": true
+    }
+  }
+}
