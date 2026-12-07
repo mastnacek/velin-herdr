@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 20:19:56",
-  "lastId": "SPAI-026",
+  "lastUpdated": "2026-12-07 20:27:46",
+  "lastId": "SPAI-027",
   "records": [
     {
       "id": "SPAI-001",
@@ -399,6 +399,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-026-brief-carry-out-spai-025-the-full-screen-toggle-of.md"
+    },
+    {
+      "id": "SPAI-027",
+      "title": "Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 20:27:46",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-027-brief-carry-out-spai-015-earlier-sessions-of-the.md"
     }
   ]
 }

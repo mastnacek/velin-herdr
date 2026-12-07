@@ -19,3 +19,6 @@ title_cs: "Portovat slice historie: dřívější sezení složky a export konve
 . Port the history slice: earlier sessions of the folder and the export of a conversation !low @velin-herdr :migration:ui:
 
 SPAI-001, the history slice of Velín. A picker of the transcripts of the project folder (newest first, first and last message, size, id) in the new-session menu that continues one with claude --resume in a tab of its own; and an export of a session as Markdown. Do it after SPAI-015.
+
+## Log
+- 2026-12-07 20:26 (claude-code) Decision 2026-12-07 (the person): history and resuming only, no export of a conversation.
