@@ -34,7 +34,7 @@ singleton(`kolega-${NAME}`); // one watcher per Kolega
 
 // -- the Kolega itself --------------------------------------------------------------------------
 if (!kolegaOf(terminals() || [])) {
-  const r = spawnSync(process.execPath, [join(dirname(ME), "velin-agent.mjs"), "agent", "start", NAME, "--role", "kolega", "--cwd", PROJECT, "--notify", "none"], { encoding: "utf8" });
+  const r = spawnSync(process.execPath, [join(dirname(ME), "velin-agent.mjs"), "agent", "start", NAME, "--role", "kolega", "--cwd", PROJECT, "--notify", "none"], { encoding: "utf8", windowsHide: true });
   if (r.status !== 0) process.exit(1);
 }
 

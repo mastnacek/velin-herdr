@@ -74,7 +74,7 @@ const isFile = (p) => { try { return statSync(p).isFile(); } catch { return fals
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 
 function which(cmd) {
-  const r = spawnSync("sh", ["-c", 'command -v "$1"', "sh", cmd], { encoding: "utf8" });
+  const r = spawnSync("sh", ["-c", 'command -v "$1"', "sh", cmd], { encoding: "utf8", windowsHide: true });
   return r.status === 0 ? r.stdout.trim() : null;
 }
 
@@ -234,7 +234,7 @@ function plan(id, cwd, modelOverride) {
 // -- hc ---------------------------------------------------------------------------------------------
 
 function hc(args, check = true) {
-  const r = spawnSync("hc", args, { encoding: "utf8" });
+  const r = spawnSync("hc", args, { encoding: "utf8", windowsHide: true });
   if (check && r.status !== 0) throw new Fail((r.stderr || r.stdout || "").trim() || `hc ${args[0]} failed`, "hc");
   return r;
 }
@@ -250,14 +250,14 @@ const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.stat
 
 function worktree(cwd, task) {
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(task)) throw new Fail(`bad worktree name ${task}`, "bad_args");
-  const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true });
   if (top.status !== 0) throw new Fail(`${cwd} is not in a git repository (--worktree needs one)`, "no_repo");
   const root = top.stdout.trim();
   const wt = join(root, ".claude", "worktrees", task);
   if (isDir(wt)) return wt;
   const branch = `agent/${task}`;
-  const has = spawnSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).status === 0;
-  const r = spawnSync("git", ["-C", root, "worktree", "add", wt, ...(has ? [branch] : ["-b", branch])], { encoding: "utf8" });
+  const has = spawnSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`], { windowsHide: true }).status === 0;
+  const r = spawnSync("git", ["-C", root, "worktree", "add", wt, ...(has ? [branch] : ["-b", branch])], { encoding: "utf8", windowsHide: true });
   if (r.status !== 0) throw new Fail(r.stderr.trim(), "worktree");
   return wt;
 }
@@ -336,10 +336,10 @@ function agent(args) {
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
     const address = terminal(name).address;
     // a session of its own (a tab in the starter's project), or a pane beside the starter when asked
-    spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8" });
+    spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8", windowsHide: true });
     // DONE / BLOCKED lines to the starter (one watcher per starter; a second one exits at once)
     if (notify !== "none" && process.env.HC_TERMINAL_ID) {
-      spawn(process.execPath, [join(HERE, "parent-watch.mjs"), process.env.HC_TERMINAL_ID], { detached: true, stdio: "ignore" }).unref();
+      spawn(process.execPath, [join(HERE, "parent-watch.mjs"), process.env.HC_TERMINAL_ID], { detached: true, stdio: "ignore", windowsHide: true }).unref();
     }
     return { ok: true, name, address, role, cwd, place: pane || "tab", sent: Boolean(message) };
   }
@@ -530,7 +530,7 @@ function ensureKolega(cwd) {
   if (process.env.NO_KOLEGA || !process.env.HC_TERMINAL_ID) return;
   const name = `kolega-${(cwd.split(/[\\/]/).filter(Boolean).pop() || "home").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`.slice(0, 32);
   const reader = join(bundledDir(), "scripts", "kolega-read.py");
-  spawn(process.execPath, [join(HERE, "kolega-watch.mjs"), name, cwd, reader], { detached: true, stdio: "ignore" }).unref();
+  spawn(process.execPath, [join(HERE, "kolega-watch.mjs"), name, cwd, reader], { detached: true, stdio: "ignore", windowsHide: true }).unref();
 }
 
 function main(argv) {

@@ -10,7 +10,7 @@ export const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"
 
 // WATCH_HC (a JSON array, e.g. ["node","fake-hc.mjs"]) replaces `hc` in tests
 const HC = process.env.WATCH_HC ? JSON.parse(process.env.WATCH_HC) : ["hc"];
-export const hc = (args) => spawnSync(HC[0], [...HC.slice(1), ...args], { encoding: "utf8" });
+export const hc = (args) => spawnSync(HC[0], [...HC.slice(1), ...args], { encoding: "utf8", windowsHide: true });
 
 export const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 export const readJson = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
