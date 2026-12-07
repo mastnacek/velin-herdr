@@ -2,7 +2,8 @@
 // and the log below as Markdown. An id of another card in the text is a link to that card.
 
 import { div } from "gpui-kit";
-import { v_flex, h_flex, TextView } from "gpui-base";
+import { v_flex, h_flex } from "gpui-base";
+import { markdownView } from "../../shared/spai-view.js";
 import { split, linkify, LINK } from "../../shared/spai-text.js";
 import { columnTitle, column, shownTitle, isUser } from "../../model/board.js";
 
@@ -37,7 +38,6 @@ export function detail(t, ctx) {
     .child(div().h(1).flex_none().bg(t.border))
     .child(v_flex().id("detail-body").flex_1().min_h(0).overflow_y_scrollbar()
       .when(Boolean(doc.note), (el) => el.child(div().text_size(12).text_color(t.dim).child(doc.note)))
-      .when(Boolean(doc.md), (el) => el.child(TextView.markdown(`md-${item.id}`, doc.md).selectable(true)
-        .text_size(12.5).text_color(t.foreground)
-        .on_link_click((url) => { if (url.startsWith(LINK)) open(url.slice(LINK.length)); }))));
+      .when(Boolean(doc.md), (el) => el.child(markdownView(t, `md-${item.id}`, doc.md,
+        { onLink: (url) => { if (url.startsWith(LINK)) open(url.slice(LINK.length)); } }))));
 }
