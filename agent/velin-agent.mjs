@@ -194,6 +194,8 @@ function plan(id, cwd, modelOverride) {
   // terminal itself (so it also shows on the phone through Remote Control), see `hook approve`.
   if (role.orchestrator || id === "orchestrator") {
     pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook approve` }] });
+  } else {
+    pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook no-spawn` }] });
   }
   if (pre.length) settings.hooks = { PreToolUse: pre };
   if (Object.keys(settings).length) {
@@ -662,6 +664,27 @@ function approveHook() {
   } }));
 }
 
+// -- the no-spawn hook -------------------------------------------------------------------------------------
+// `hook no-spawn`: a PreToolUse hook of every role but the orchestrator. Agents do not start or drive other
+// agents (velin-agent agent start|send|stop|end, hc run|send|keys|...): the orchestrator does. Reading stays
+// allowed (agent list|read|wait, hc ls|get|read|templates). A guard against mistakes, not a security boundary:
+// it matches the raw line, so obfuscation (a variable as the verb, eval, a script file) passes.
+const NO_SPAWN_AGENT = /\bvelin(?:-agent(?:\.mjs)?)?\b[^\n]{0,60}?\bagent\s+(?:start|send|stop|end)\b/;
+const NO_SPAWN_HC = /(?:^|[\s;&|('"\/\\])hc(?:\.exe)?\s+(?:run|send|keys|kill|interrupt|rm|label|keep|attach|put|exec)\b/;
+
+function noSpawnHook() {
+  if (process.env.NO_AGENT_GUARD === "1") return;
+  let call;
+  try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
+  if (!/^(Bash|PowerShell)$/.test(String(call?.tool_name ?? "Bash"))) return;
+  const command = String(call?.tool_input?.command ?? "");
+  if (!NO_SPAWN_AGENT.test(command) && !NO_SPAWN_HC.test(command)) return;
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+    hookEventName: "PreToolUse", permissionDecision: "deny",
+    permissionDecisionReason: "Agenti nespouštějí ani neřídí jiné agenty, to dělá orchestrátor.",
+  } }));
+}
+
 function main(argv) {
   const args = [...argv];
   const cmd = args.shift();
@@ -683,6 +706,7 @@ function main(argv) {
       process.exit(r.status ?? 1);
     }
     if (cmd === "hook" && args[0] === "approve") { approveHook(); process.exit(0); }
+    if (cmd === "hook" && args[0] === "no-spawn") { noSpawnHook(); process.exit(0); }
     const fn = { agent, roles, prompt, templates }[cmd];
     if (!fn) throw new Fail(`unknown command ${cmd}`, "bad_args");
     out(fn(args));

@@ -12,8 +12,10 @@ export const ROLES = {
   fable: "sparkles", advisor: "sparkles", maintainer: "refresh-cw", other: "bot",
 };
 
-/** the role named in the tab or pane name; the first session of a project is the orchestrator */
-export function roleOf(names, first) {
+/** the role of the hc label velin.role if it names a known role; else the one named in the tab or pane
+ *  name; the first session of a project is the orchestrator */
+export function roleOf(names, first, label) {
+  if (label !== "other" && Object.hasOwn(ROLES, label)) return label;
   const words = names.filter(Boolean).join(" ").toLowerCase().split(/[^a-z0-9]+/); // "kolega-velin-herdr" names the kolega: "-" and "_" separate words
   return Object.keys(ROLES).find((r) => r !== "other" && words.includes(r)) ?? (first ? "orchestrator" : "other");
 }
