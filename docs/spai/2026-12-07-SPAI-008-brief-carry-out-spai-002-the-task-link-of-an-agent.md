@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-002, the task link of an agent"
 timestamp: 2026-12-07 17:42:30
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-002, odkaz na úkol agenta"
+done_evidence: "brief of SPAI-002, carried out in db5946b"
 ---
 
 # SPAI-008: Brief: carry out SPAI-002, the task link of an agent
 
-. Brief: carry out SPAI-002, the task link of an agent @velin-herdr :agent:coder:
+x Brief: carry out SPAI-002, the task link of an agent @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-002. WORKDIR, constraints and steps as in the log of SPAI-002.
 BRIEF (coder)
@@ -32,3 +33,6 @@ STEPS:
 5. Real run, from WORKDIR: start tester agent tp-task with --role tester --model haiku --cwd D:/01_programovani/velin-herdr --task SPAI-002 --project D:/01_programovani/velin-herdr --notify none; then check (i) hc get tp-task --json has labels velin.task=SPAI-002 and velin.project; (ii) agent list shows task SPAI-002; (iii) pipe to node WORKDIR/agent/velin-agent.mjs hook approve a Bash call JSON with cwd D:/01_programovani/velin-herdr and command velin-agent agent send tp-task "continue SPAI-002": no output (no ask); with SPAI-005 in the text: ask; with no id in the text: no output; (iv) a send to a terminal without the label (start tp-plain without --task): ask; (v) agent start tp-bad --task SPAI-999 ... returns ok false code no_task and creates no terminal. Then hc kill and hc rm every terminal you started; hc ls --all must show none of yours.
 REPORT: changed files, the output of every check in step 5, anything you could not do. Do not commit; propose the commit: feat(agent): the task link of an agent (--task, --project)
 DONE when all five checks in step 5 pass and the cleanup is shown.
+
+## Log
+- 2026-12-07 17:58 (spai) done: brief of SPAI-002, carried out in db5946b

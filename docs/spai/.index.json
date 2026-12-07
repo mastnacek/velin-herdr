@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 17:43:25",
-  "lastId": "SPAI-008",
+  "lastUpdated": "2026-12-07 17:58:57",
+  "lastId": "SPAI-011",
   "records": [
     {
       "id": "SPAI-001",
@@ -23,8 +23,8 @@
       "id": "SPAI-002",
       "title": "Link an agent to its SPAI task in velin-agent (--task, --project)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 17:37:18",
       "tags": [
         "orchestration"
@@ -114,8 +114,8 @@
       "id": "SPAI-008",
       "title": "Brief: carry out SPAI-002, the task link of an agent",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 17:42:30",
       "tags": [
         "agent",
@@ -124,6 +124,49 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-008-brief-carry-out-spai-002-the-task-link-of-an-agent.md"
+    },
+    {
+      "id": "SPAI-009",
+      "title": "Check that the agent-no-spawn guard applies to coders and testers in velin-agent",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 17:58:50",
+      "tags": [
+        "orchestration",
+        "bug"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-009-check-that-the-agent-no-spawn-guard-applies-to.md"
+    },
+    {
+      "id": "SPAI-010",
+      "title": "A smoke suite tools/smoke.sh for the layout and the agent flow",
+      "type": "Idea",
+      "status": "idea",
+      "symbol": "?",
+      "timestamp": "2026-12-07 17:58:54",
+      "tags": [
+        "testing",
+        "orchestration"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-010-a-smoke-suite-toolssmokesh-for-the-layout-and-the.md"
+    },
+    {
+      "id": "SPAI-011",
+      "title": "The approval hook (velin-agent hook approve) is a guard against an agent that forgets to ask, not a security boundary",
+      "type": "Note",
+      "status": "note",
+      "symbol": "-",
+      "timestamp": "2026-12-07 17:58:57",
+      "tags": [],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-011-the-approval-hook-velin-agent-hook-approve-is-a.md"
     }
   ]
 }

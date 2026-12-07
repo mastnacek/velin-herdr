@@ -2,21 +2,22 @@
 type: Todo
 title: "Link an agent to its SPAI task in velin-agent (--task, --project)"
 timestamp: 2026-12-07 17:37:18
-status: todo
+status: done
 source: claude-code
 tags: [orchestration]
 facets:
   priority: medium
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Propojte agenta s jeho úkolem SPAI ve velin-agent (--task, --project)"
+done_evidence: "db5946b merge of agent/spai-002 (3 reviews, hook matrix of 32 real cases, installed run: labels, agent list, no_task, hook on live terminals)"
 ---
 
 # SPAI-002: Link an agent to its SPAI task in velin-agent (--task, --project)
 
-. Link an agent to its SPAI task in velin-agent (--task, --project) !medium @velin-herdr :orchestration:
+x Link an agent to its SPAI task in velin-agent (--task, --project) !medium @velin-herdr :orchestration:
 
 Velín's `agent start --task SPAI-NNN --project <repo>` gives the agent a task link; a later `send` that names that id then needs no new approval, and the orchestrator state flow (working, done) hangs on it. `velin-agent` accepts and ignores both options today. Store the link with the terminal (hc label) and make the approval hook and the notes use it.
 
@@ -35,3 +36,4 @@ Velín's `agent start --task SPAI-NNN --project <repo>` gives the agent a task l
   5. Real run, from WORKDIR: start tester agent tp-task with --role tester --model haiku --cwd D:/01_programovani/velin-herdr --task SPAI-002 --project D:/01_programovani/velin-herdr --notify none; then check (i) hc get tp-task --json has labels velin.task=SPAI-002 and velin.project; (ii) agent list shows task SPAI-002; (iii) pipe to node WORKDIR/agent/velin-agent.mjs hook approve a Bash call JSON with cwd D:/01_programovani/velin-herdr and command velin-agent agent send tp-task "continue SPAI-002": no output (no ask); with SPAI-005 in the text: ask; with no id in the text: no output; (iv) a send to a terminal without the label (start tp-plain without --task): ask; (v) agent start tp-bad --task SPAI-999 ... returns ok false code no_task and creates no terminal. Then hc kill and hc rm every terminal you started; hc ls --all must show none of yours.
   REPORT: changed files, the output of every check in step 5, anything you could not do. Do not commit; propose the commit: feat(agent): the task link of an agent (--task, --project)
   DONE when all five checks in step 5 pass and the cleanup is shown.
+- 2026-12-07 17:58 (spai) done: db5946b merge of agent/spai-002 (3 reviews, hook matrix of 32 real cases, installed run: labels, agent list, no_task, hook on live terminals)
