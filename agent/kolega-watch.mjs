@@ -9,36 +9,19 @@
 // lines since the last nudge; the Kolega reads them with kolega-read.py. No agent's screen is read.
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, renameSync } from "node:fs";
-import { homedir } from "node:os";
+import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CACHE, hc, sleep, stateOf, inside, readJson, terminals, statusOf, singleton } from "./watch-lib.mjs";
 
 const [NAME, PROJECT, READ_PY] = process.argv.slice(2);
 if (!NAME || !PROJECT || !READ_PY) { console.error("kolega-watch <name> <project-dir> <kolega-read.py>"); process.exit(2); }
 
 const ME = fileURLToPath(import.meta.url);
-const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "velin-herdr");
-const LOCK = join(CACHE, `kolega-${NAME}.pid`);
 const CURSORS = join(CACHE, "kolega-cursors.json");
-// KOLEGA_HC (a JSON array, e.g. ["node","fake-hc.mjs"]) replaces `hc` in tests
-const HC = process.env.KOLEGA_HC ? JSON.parse(process.env.KOLEGA_HC) : ["hc"];
-const hc = (args) => spawnSync(HC[0], [...HC.slice(1), ...args], { encoding: "utf8" });
 const QUIET = 4000, LONGEST = 16000, FIRST_LINES = 400, TICK = 1000;
 const REASON = { TURN: "tah dokončen", BLOCKED: "blokováno", ENDED: "sezení ukončeno" };
 
-const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
-const inside = (dir, root) => { const d = norm(dir), r = norm(root); return d === r || d.startsWith(`${r}/`); };
-const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.state : t.status) ?? null;
-const readJson = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
-
-function alive(pid) { try { process.kill(pid, 0); return true; } catch { return false; } }
-function terminals() {
-  const r = hc(["ls", "--json"]);
-  if (r.status !== 0) return null; // hc unreachable: ask again, do not conclude anything
-  try { return JSON.parse(r.stdout || "{}").terminals || []; } catch { return null; }
-}
 const kolegaOf = (ts) => ts.find((t) => t.name === NAME && t.state === "live");
 
 // transcript line count: line ends, as Velín counts them
@@ -47,11 +30,7 @@ function countLines(path) {
   catch { return 0; }
 }
 
-// -- one watcher per Kolega ---------------------------------------------------------------------
-mkdirSync(CACHE, { recursive: true });
-const old = Number(readFileSync(LOCK, { encoding: "utf8", flag: "a+" }).trim());
-if (old && old !== process.pid && alive(old)) process.exit(0);
-writeFileSync(LOCK, String(process.pid));
+singleton(`kolega-${NAME}`); // one watcher per Kolega
 
 // -- the Kolega itself --------------------------------------------------------------------------
 if (!kolegaOf(terminals() || [])) {
@@ -100,7 +79,7 @@ for (;;) {
     const live = new Set();
     for (const t of ts) {
       if (t.state !== "live" || t.address === kolega?.address) continue;
-      const st = readJson(join(CACHE, "status", `${t.address}.json`));
+      const st = statusOf(t.address);
       const transcript = st?.transcript_path;
       const cwd = st?.workspace?.current_dir ?? st?.cwd ?? t.cwd;
       if (!transcript || !inside(cwd, PROJECT)) continue;

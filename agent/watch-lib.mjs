@@ -1,0 +1,58 @@
+// Shared by the watchers (kolega-watch.mjs, parent-watch.mjs): `hc`, the cache folder, one watcher per
+// key, status files. Everything is synchronous on purpose: a watcher is one loop that sleeps.
+
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync, openSync, readSync, closeSync, fstatSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+export const CACHE = join(process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "velin-herdr");
+
+// WATCH_HC (a JSON array, e.g. ["node","fake-hc.mjs"]) replaces `hc` in tests
+const HC = process.env.WATCH_HC ? JSON.parse(process.env.WATCH_HC) : ["hc"];
+export const hc = (args) => spawnSync(HC[0], [...HC.slice(1), ...args], { encoding: "utf8" });
+
+export const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export const readJson = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
+export const stateOf = (t) => (typeof t.status === "object" && t.status ? t.status.state : t.status) ?? null;
+export const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+export const inside = (dir, root) => { const d = norm(dir), r = norm(root); return d === r || d.startsWith(`${r}/`); };
+
+/** The live terminals, or null when hc cannot be asked (then conclude nothing). */
+export function terminals() {
+  const r = hc(["ls", "--json"]);
+  if (r.status !== 0) return null;
+  try { return JSON.parse(r.stdout || "{}").terminals || []; } catch { return null; }
+}
+
+/** The status file the statusline wrote for a terminal: transcript_path, cwd, ... */
+export const statusOf = (address) => readJson(join(CACHE, "status", `${address}.json`));
+
+/** One watcher per key: exits the process when another one lives, else takes the lock. */
+export function singleton(key) {
+  mkdirSync(CACHE, { recursive: true });
+  const file = join(CACHE, `${key}.pid`);
+  const old = Number(readFileSync(file, { encoding: "utf8", flag: "a+" }).trim());
+  if (old && old !== process.pid) { try { process.kill(old, 0); process.exit(0); } catch {} }
+  writeFileSync(file, String(process.pid));
+}
+
+/** The first line of the last assistant text in a Claude Code transcript (reads only its tail). */
+export function lastAnswerLine(path, tail = 262144) {
+  let fd;
+  try {
+    fd = openSync(path, "r");
+    const size = fstatSync(fd).size, start = Math.max(0, size - tail);
+    const buf = Buffer.alloc(size - start);
+    readSync(fd, buf, 0, buf.length, start);
+    const lines = buf.toString("utf8").split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      let e; try { e = JSON.parse(lines[i]); } catch { continue; } // the first line of a tail may be cut
+      if (e.type !== "assistant" || e.isSidechain) continue;
+      const text = (e.message?.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+      const line = text.split("\n").map((l) => l.trim()).find(Boolean);
+      if (line) return line;
+    }
+  } catch {} finally { if (fd !== undefined) closeSync(fd); }
+  return null;
+}

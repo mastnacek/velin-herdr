@@ -337,6 +337,10 @@ function agent(args) {
     const address = terminal(name).address;
     // a session of its own (a tab in the starter's project), or a pane beside the starter when asked
     spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8" });
+    // DONE / BLOCKED lines to the starter (one watcher per starter; a second one exits at once)
+    if (notify !== "none" && process.env.HC_TERMINAL_ID) {
+      spawn(process.execPath, [join(HERE, "parent-watch.mjs"), process.env.HC_TERMINAL_ID], { detached: true, stdio: "ignore" }).unref();
+    }
     return { ok: true, name, address, role, cwd, place: pane || "tab", sent: Boolean(message) };
   }
   if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }

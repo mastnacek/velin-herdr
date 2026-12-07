@@ -32,7 +32,7 @@ cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 # velin-agent: Velín's roles and `velin agent ...` on hc (agent/velin-agent.mjs, Node), on PATH, and the
 # templates velin-<role> for `hc run velin-coder "task"`.
 mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
-cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
+cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
 rm -f "$HOME_DIR/velin/agent/velin_agent.py"
 chmod +x "$HOME_DIR/velin/agent/velin-agent.mjs"
 ln -sf "$HOME_DIR/velin/agent/velin-agent.mjs" "$HOME/.local/bin/velin-agent"

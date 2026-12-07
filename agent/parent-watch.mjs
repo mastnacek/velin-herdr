@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// Notes to the parent (Velín's "notes to the parent", here in Herdr).
+//   node parent-watch.mjs <parent-terminal>
+// Started by `velin-agent agent start` for the terminal that starts agents. For each live child of that
+// terminal (not one started with --notify none) a finished turn is one line `DONE <name>: <first line of
+// the answer>` and a block is `BLOCKED <name>: <what it waits for>`. The lines of a burst are typed into
+// the parent as ONE message, only while the parent is idle: a working parent gets them after its turn,
+// together. The end of a child is already noted by hc itself (`<hc>NAME exited ...</hc>`).
+
+import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine } from "./watch-lib.mjs";
+
+const PARENT = process.argv[2];
+if (!PARENT) { console.error("parent-watch <parent-terminal>"); process.exit(2); }
+const QUIET = 2000, TICK = 1000;
+
+singleton(`parent-${PARENT}`);
+
+const children = new Map(); // address -> { state, name, notify }
+let lines = [], last = 0;
+
+const notifies = (address) => { // `hc get` knows the --no-notify of a child; ls does not
+  const r = hc(["get", address, "--json"]);
+  try { return JSON.parse(r.stdout).notify !== false; } catch { return true; }
+};
+
+for (let gone = 0;;) {
+  const ts = terminals();
+  const now = Date.now();
+  if (ts) {
+    const parent = ts.find((t) => t.address === PARENT && t.state === "live");
+    if (!parent) { if (++gone >= 5) break; } else gone = 0;
+    for (const t of ts) {
+      if (t.parent !== PARENT || t.state !== "live") continue;
+      const state = stateOf(t);
+      let c = children.get(t.address);
+      if (!c) { c = { state, name: t.name || t.address, notify: notifies(t.address) }; children.set(t.address, c); continue; }
+      if (c.notify) {
+        if (c.state === "working" && (state === "idle" || state === "done")) {
+          const answer = lastAnswerLine(statusOf(t.address)?.transcript_path) ?? "(bez textu)";
+          lines.push(`DONE ${c.name}: ${answer}`); last = now;
+        } else if (state === "blocked" && c.state !== "blocked") {
+          const msg = typeof t.status === "object" && t.status?.msg ? t.status.msg : "čeká na schválení";
+          lines.push(`BLOCKED ${c.name}: ${msg}`); last = now;
+        }
+      }
+      c.state = state;
+    }
+    const blocked = lines.some((l) => l.startsWith("BLOCKED"));
+    if (lines.length && parent && ["idle", "done"].includes(stateOf(parent)) && (blocked || now - last >= QUIET)) {
+      hc(["send", PARENT, lines.join(" | ").replace(/\s+/g, " ")]);
+      lines = [];
+    }
+  }
+  sleep(TICK);
+}
