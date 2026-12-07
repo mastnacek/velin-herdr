@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 20:14:26",
+  "lastUpdated": "2026-12-07 20:19:56",
   "lastId": "SPAI-026",
   "records": [
     {
@@ -374,8 +374,8 @@
       "id": "SPAI-025",
       "title": "A full-screen button for the centre: hide the side panels so the Kanban uses the whole window",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 20:14:08",
       "tags": [
         "ui"
@@ -389,8 +389,8 @@
       "id": "SPAI-026",
       "title": "Brief: carry out SPAI-025, the full-screen toggle of the centre",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 20:14:26",
       "tags": [
         "agent",

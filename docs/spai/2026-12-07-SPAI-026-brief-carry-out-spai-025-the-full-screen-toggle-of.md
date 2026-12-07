@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-025, the full-screen toggle of the centre"
 timestamp: 2026-12-07 20:14:26
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-025, přepnutí středu na celou obrazovku"
+done_evidence: "433b271 merge of agent/full-screen (review Approve, live: button visible, hide/show of the three blocks, install errors empty)"
 ---
 
 # SPAI-026: Brief: carry out SPAI-025, the full-screen toggle of the centre
 
-. Brief: carry out SPAI-025, the full-screen toggle of the centre @velin-herdr :agent:coder:
+x Brief: carry out SPAI-025, the full-screen toggle of the centre @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-025: a button in the bar above the centre that hides the session list, the side panel and the Files/Changes panel, and restores exactly the ones that were shown.
 BRIEF (coder)
@@ -32,3 +33,6 @@ STEPS:
 4. README.md: add a sentence to the centre tabs row about the button.
 REPORT: changed files, the gate output, what you could not check (say plainly that the look and the clicks were not tried), anything done differently and why. Do not commit; propose the commit: feat(centre): a full-screen toggle that hides the side panels.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 20:19 (spai) done: 433b271 merge of agent/full-screen (review Approve, live: button visible, hide/show of the three blocks, install errors empty)
