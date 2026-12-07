@@ -41,7 +41,10 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 ### Zadání
 
 - Zadání je záznam SPAI v backlogu tohoto repa (`docs/spai`, vede se přes skill `spai`, soubory ručně nepíšu):
-  `spai add` anglicky se štítkem `:agent:coder:` (nebo `:agent:tester:`). V těle hlavička `WORKDIR`,
+  `spai add` anglicky se štítkem `:agent:coder:` (nebo `:agent:tester:`), jako **vlastní záznam, ne `spai log`**:
+  `spai add` k záznamu doplní český překlad (`spai show`, pole `body_cs`) a ten ukazuji uživateli ke schválení
+  (jako to ukazoval Velín); log se nepřekládá. Agent dostane anglický originál. Záznam úkolu mi nesmí zůstat
+  závislý na zadání (`--after` nepoužívám, nebo ho po zápisu odeberu přes `spai dep ... --remove`). V těle hlavička `WORKDIR`,
   `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslované kroky, očekávaná zpráva a návrh commitu. Kritérium
   hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. Duplicita (kód 3):
   ukážu kandidáty uživateli, `--force` jen s jeho souhlasem.
