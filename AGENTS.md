@@ -48,7 +48,9 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 ## Pravidla
 
 - **Nečti obrazovku.** Data jsou strukturovaná: statusline JSON (`~/.cache/velin-herdr/status/<terminál>.json`),
-  hook nástrojů (`~/.cache/velin-herdr/tool/<terminál>.json`), transkript sezení (`session.py`), Herdr API.
+  hook nástrojů (`~/.cache/velin-herdr/tool/<terminál>.json`), transkript sezení (`velin-side/features/sidepanel/session.js`: `foreground.pid` → `~/.claude/sessions/<pid>.json`
+  → `~/.claude/projects/*/<sessionId>.jsonl`), Herdr API. Mody jsou JavaScript; pomocné programy ne, když stačí
+  `readTextFile`, `fs/promises` (`readFile`, `readdir`, `exists`) a `watchFolder`.
 - **Barvy jen z motivu.** Používej jména z `theme()`: Herdr (`accent`, `surface`, `chrome`, `selected`,
   `muted`, `dim`, ...) a role Velínu (`velin_ok`, `velin_warn`, `velin_err`, `velin_<druh>` a `_bg`
   pro edit/read/search/run/other, `velin_role_<role>`, `velin_spark` jako druhý akcent). Nikdy hex v modu.

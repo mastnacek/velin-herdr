@@ -23,5 +23,6 @@ export function until(epochSeconds) {
 
 /** 46k, 999 */
 export function kilo(n) {
+  if (n >= 1e6) return `${+(n / 1e6).toFixed(1)}M`;
   return n >= 1000 ? `${Math.round(n / 1000)}k` : String(n ?? 0);
 }

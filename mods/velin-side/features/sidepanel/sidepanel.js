@@ -57,7 +57,7 @@ export function info(t, s) {
     .child(div().text_color(t.foreground).child(s.model?.display_name ?? ""))
     .when(Boolean(s.effort?.level), (e) => e.child(div().child(`effort ${EFFORT[s.effort.level] ?? s.effort.level}`)))
     .child(div().child(`relace ${(s.session_id ?? "").slice(0, 8)}`))
-    .when(s.cost?.total_cost_usd != null, (e) => e.child(div().child(`cena ~$${s.cost.total_cost_usd.toFixed(3)}`)))
+    .when(s.cost?.total_cost_usd != null, (e) => e.child(div().child(`cena ${s.cost.estimated ? "≈" : "~"}$${s.cost.total_cost_usd.toFixed(3)}`)))
     .when(Boolean(s.cost?.total_lines_added || s.cost?.total_lines_removed), (e) => e.child(h_flex().gap(6)
       .child(div().text_color(ok(t)).child(`+${s.cost.total_lines_added ?? 0}`))
       .child(div().text_color(err(t)).child(`−${s.cost.total_lines_removed ?? 0}`))

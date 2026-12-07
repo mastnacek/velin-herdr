@@ -23,19 +23,26 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 
 ### Údaje v bočním panelu (Claude Code)
 
-Boční panel nečte obrazovku. Bere data, která Claude Code sám předává:
+Boční panel nečte obrazovku. Bere data, která Claude Code sám ukládá, a nic dalšího nepotřebuje:
+
+- `mods/velin-side/features/sidepanel/session.js` najde sezení terminálu sám: Herdr zná proces v popředí
+  terminálu (`terminals()[i].foreground.pid`), Claude Code o něm vede záznam `~/.claude/sessions/<pid>.json`
+  (`sessionId`, `cwd`) a transkript je `~/.claude/projects/<projekt>/<sessionId>.jsonl`.
+  Z transkriptu (`model/transcript.js`) bere model, kontext (tokeny poslední odpovědi hlavního vlákna, okno 1M,
+  starší modely 200k), effort, odhad ceny podle ceníku (`≈`), MCP servery a skilly (přílohy `skill_listing`,
+  `deferred_tools_delta`, `mcp_instructions_delta` a volání `Skill`). Čte jen připsané řádky; změny hlídá
+  `watchFolder(~/.claude/projects)`.
+
+Volitelně, pro limity plánu a přesnou cenu:
 
 - `claude/statusline.sh` → `~/.claude/statusline.sh` (v `~/.claude/settings.json` jako `statusLine`):
   kromě řádku `Opus 5.5 · ctx 27%` ukládá JSON statusline do `~/.cache/velin-herdr/status/<terminál>.json`
-  (kontext, limity 5h/7d, model, relace, cena, effort).
+  (limity 5h/7d, přesná cena); panel je přidá k údajům z transkriptu.
 - `claude/velin-herdr-tool.sh` → `~/.claude/hooks/` (hooky `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`
   s `matcher: "*"`): zapisuje poslední nástroj do `~/.cache/velin-herdr/tool/<terminál>.json`, takže robot čte
   (Read, Grep, …), píše (Edit, Write) nebo přemýšlí.
 
 Oba skripty mimo Herdr nedělají nic (chybí `HC_TERMINAL_ID`).
-- MCP servery a skilly čte `mods/velin-side/session.py` z transkriptu sezení (přílohy Claude Code `skill_listing`,
-  `deferred_tools_delta`, `mcp_instructions_delta` a volání `Skill`); čte jen nové řádky, stav drží v
-  `~/.cache/velin-herdr/session/<relace>.json`. Potřebuje `python3`.
 
 ### Motivy
 
@@ -128,7 +135,8 @@ mods/velin-side/
     robot.js                   RobotAvatar: přehrávač, brýle, klik; Avatar: časovač snímků
     sheets/                    sprite sheety + sheets.js (tools/robot.sh)
   features/sidepanel/          kontext, limity, info, MCP, skilly (Velín features/sidepanel)
-    sidepanel.js, session.js, session.py
+    sidepanel.js, session.js   panel; sezení terminálu (najde a čte jen nové řádky)
+    model/transcript.js        čistá pravidla: záznamy transkriptu → model, kontext, effort, cena, MCP, skilly
   shared/agent.js              agent jako Conversation Velínu (stav, čtení, konec tahu)
   shared/format.js             časy a velikosti
 shared/git.js                  stav gitu (Velín GitStatus, GitChip) pro všechny mody

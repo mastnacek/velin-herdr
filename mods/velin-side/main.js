@@ -6,12 +6,13 @@
 // Structured data only, no screen reading:
 // - ~/.cache/velin-herdr/status/<terminal>.json: the statusline JSON (~/.claude/statusline.sh);
 // - ~/.cache/velin-herdr/tool/<terminal>.json: the last hook event and tool (~/.claude/hooks/velin-herdr-tool.sh);
-// - MCP and skills: features/sidepanel/session.py from the session's transcript.
+// - the session itself (model, context, effort, cost, MCP, skills): features/sidepanel/session.js straight from
+//   Claude Code's files (~/.claude/sessions, the transcript); the statusline only adds plan limits (5h/7d).
 // Settings > Look (layout options): robot (smooth robot, 10 frames a second) and robot_sleep (minutes).
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, focused, theme, home, appHome, readTextFile, watchFolder, checking, layout, window } from "herdr";
+import { agents, terminals, panes, spaces, focused, theme, home, readTextFile, watchFolder, checking, layout, window } from "herdr";
 import { settings, glass } from "./shared/settings.js";
 import { Avatar, ROLES } from "./features/avatar/robot.js";
 import * as side from "./features/sidepanel/sidepanel.js";
@@ -45,12 +46,21 @@ export default class Side extends View {
     this.open = { mcp: true, skills: false, ...this.open };
     if (checking()) return;
     this.dir = `${home()}/.cache/velin-herdr`;
-    this.sessions = new SessionReader(`${appHome()}/mods/velin-side/features/sidepanel/session.py`, `${this.dir}/session`);
+    this.sessions = new SessionReader();
     // Hooks and the statusline write there: re-read when something changes, poll gently as a fallback.
     cx.spawn(async (cx) => {
       for (;;) {
         try { await watchFolder(this.dir); } catch { return; }
         this.readAll(cx);
+      }
+    });
+    // Claude Code appends to the transcript: re-read when the shown session's file changes.
+    cx.spawn(async (cx) => {
+      for (;;) {
+        let changed;
+        try { changed = await watchFolder(this.sessions.projectsDir()); } catch { return; }
+        const path = this.sessions.pathOf(this.shownAgent()?.address);
+        if (!path || changed.some((p) => p === path || path.startsWith(p))) this.readAll(cx);
       }
     });
     cx.timer.every(FALLBACK_PERIOD, (cx) => this.readAll(cx));
@@ -80,7 +90,8 @@ export default class Side extends View {
         try { this.data[kind][address] = JSON.parse(text); this.raw[kind][address] = text; changed = true; } catch {}
       }
       if (changed) cx.notify();
-      if (await this.sessions.read(this.data.status[address])) cx.notify();
+      const term = terminals().find((k) => k.address === address);
+      if (await this.sessions.read(term, this.data.status[address])) cx.notify();
     });
   }
 
@@ -106,10 +117,13 @@ export default class Side extends View {
     const t = theme();
     const agent = this.shownAgent();
     if (agent && this.shown !== agent.address && !checking()) { this.shown = agent.address; this.readAll(cx); }
-    const s = agent ? this.data.status[agent.address] : null;
+    const sess = agent ? this.sessions?.get(agent.address) : null;
+    const line = agent ? this.data.status[agent.address] : null;
+    // the transcript is the source; the statusline (when installed, same session) adds limits and exact cost
+    const same = Boolean(line && (!sess || line.session_id === sess.session_id));
+    const s = sess?.status || same ? { ...(sess?.status ?? {}), ...(same ? line : {}) } : null;
     const hook = agent ? this.data.tool[agent.address] : null;
     const term = agent ? terminals().find((k) => k.address === agent.address) : null;
-    const sess = this.sessions?.get(s?.session_id);
 
     // the robot follows the agent (Velín: RobotAvatar.follow)
     const conv = conversation(agent, term, hook, s);
@@ -143,6 +157,6 @@ export default class Side extends View {
         side.skills(t, sess?.skills, this.open.skills, (id) => this.fold(id)),
       ].filter(Boolean))
       .when(Boolean(agent && !s), (el) => el.child(div().text_size(11).text_color(t.dim)
-        .child("Kontext a limity přijdou se statusline Claude Code (~/.claude/statusline.sh).")));
+        .child("Kontext přijde s první odpovědí agenta.")));
   }
 }
