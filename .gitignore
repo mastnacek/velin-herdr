@@ -1,3 +1,6 @@
 *.png.tmp
 .DS_Store
 
+
+# agent worktrees (git worktree add) are never part of the repo
+.claude/worktrees/
