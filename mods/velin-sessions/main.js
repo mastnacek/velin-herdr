@@ -192,6 +192,11 @@ export default class Sessions extends View {
       .child(div().my(4).h(1).bg(t.border))
       .child(item("plain", "Claude Code bez role", "claude", div().size(26).flex().items_center().justify_center()
         .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => start(null, ["claude"])))
+      .child(item("history", "Dřívější sezení…", "obnovit sezení této složky", div().size(26).flex().items_center().justify_center()
+        .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => {
+        closeOverlay(props()?.overlay);
+        openOverlay({ mod: "velin-history", kind: "popup", props: { folder: this.folder(space) } });
+      }))
       .child(item("shell", "Prázdný terminál", "shell ve složce projektu", div().size(26).flex().items_center().justify_center()
         .child(svg("mods/workspace-chrome/terminal.svg").size(13).text_color(t.muted)), () => start(null, null)));
   }

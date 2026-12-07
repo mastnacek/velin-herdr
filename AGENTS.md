@@ -31,6 +31,7 @@ mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Uk
 mods/velin-side/        boční panel: features/sidepanel (akce agenta, limity, info, MCP, skilly)
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
 mods/velin-agents/      stránka Agenti (Velín features/agents): role, identita, spuštění, prompt
+mods/velin-history/     dřívější sezení složky a jejich obnovení (agent/history.mjs čte přepisy)
 mods/velin-confirm/     potvrzovací dialog
 agent/                  bundled/ = kopie souborů rolí Velínu (roles.json, prompty, hooky); velinRepo v settings.json je přebije
                         velin-agent.mjs (Node): vrstvy rolí Velínu, `launch <role>`, `agent start|send|wait|read|stop|end`,

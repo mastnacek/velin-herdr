@@ -32,7 +32,7 @@ cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 # velin-agent: Velín's roles and `velin agent ...` on hc (agent/velin-agent.mjs, Node), on PATH, and the
 # templates velin-<role> for `hc run velin-coder "task"`.
 mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
-cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
+cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/history.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
 rm -f "$HOME_DIR/velin/agent/velin_agent.py"
 # Velín's role files (roles.json, prompts, hooks, scripts): used when no Velín repo is set (setting velinRepo)
 rm -rf "$HOME_DIR/velin/agent/bundled" && cp -R "$REPO/agent/bundled" "$HOME_DIR/velin/agent/bundled"

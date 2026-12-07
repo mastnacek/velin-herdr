@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Velín · dřívější sezení",
+  "overlay": { "width": 640, "height": 0.7 },
+  "palette": [{ "title": "Dřívější sezení", "command": "mod.open", "args": { "name": "velin-history" }, "words": "historie sezeni obnovit resume" }]
+}
