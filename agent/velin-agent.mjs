@@ -330,7 +330,8 @@ function agent(args) {
       writeFileSync(tpl, `---\ndescription: Velín ${role} (${name})\ncommand: ${launch}\n---\nYou are the ${role} of Velín. Task from the orchestrator:\n`);
       try { r = hc([...common, `velin-run-${name}`, message], false); } finally { try { unlinkSync(tpl); } catch {} }
     } else {
-      r = hc([...common, "sh", "-c", launch], false);
+      // argv, not `sh -c`: the core has no sh on PATH on Windows
+      r = hc([...common, process.execPath, ME, "launch", role, "--repo", velinRepo(), ...(model ? ["--model", model] : [])], false);
     }
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
     const address = terminal(name).address;
@@ -536,6 +537,8 @@ function main(argv) {
     if (cmd === "launch" || cmd === "argv") {
       const id = args.shift();
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
+      const repo = opt(args, "--repo");
+      if (repo) process.env.VELIN_REPO = repo; // the starter's Velín repo (the setting still wins)
       const p = plan(id, process.cwd(), opt(args, "--model"));
       if (cmd === "argv") out({ ok: true, ...p });
       if (id === "orchestrator" || catalog().merged.roles?.[id]?.orchestrator) { try { ensureKolega(p.cwd); } catch {} }
