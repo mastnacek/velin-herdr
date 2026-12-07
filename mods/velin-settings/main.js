@@ -99,6 +99,12 @@ export default class Settings extends View {
         choices(t, "sleep", SLEEP, s.robotSleep, (v) => save({ robotSleep: v })), true, true)]);
   }
 
+  approval(t, s) {
+    return section(t, "SCHVALOVÁNÍ", [
+      row(t, "a-focus", "Ukázat schvalování", "Když agent nebo orchestrátor čeká na schválení, Herdr přepne na jeho terminál.",
+        toggle(t, "focus", s.focusOnApproval, (_e, cx) => cx.spawn(async () => save({ focusOnApproval: !s.focusOnApproval }))), true)]);
+  }
+
   programs(t, s) {
     const rows = PROGRAMS.map((p, i) => {
       const path = this.found[p.name];
@@ -132,6 +138,7 @@ export default class Settings extends View {
       .child(v_flex().id("body").flex_1().min_h(0).overflow_y_scrollbar().px(16).pb(12)
         .child(this.look(t, s))
         .child(this.robot(t, s))
+        .child(this.approval(t, s))
         .child(this.programs(t, s)))
       .child(h_flex().flex_none().h(44).px(16).gap(8).items_center().border_t(1).border_color(t.border)
         .child(div().flex_1().truncate().text_size(10.5).text_color(t.dim).child(file().replace(home(), "~")))
