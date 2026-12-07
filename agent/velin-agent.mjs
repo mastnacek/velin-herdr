@@ -590,13 +590,24 @@ function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
   const command = String(call?.tool_input?.command ?? "");
-  const m = GATED.exec(command);
-  if (!m || (m[1] === "start" && /--role\s+(reviewer|kolega)\b/.test(command))) return;
-  if (m[1] === "send") {
-    // a send to an agent that works on a SPAI task needs no ask when the text names no other record (fail closed)
-    const task = labelsOf({ name: m[2] }, hc)["velin.task"];
-    if (task && (command.match(/\bSPAI-\d+\b/g) || []).every((id) => id === task)) return;
-  }
+  const all = [...command.matchAll(new RegExp(GATED.source, "g"))];
+  if (!all.length) return;
+  // no ask only when EVERY gated call in the line is judged free on its own segment (from its match to the next
+  // one): a start of a reviewer or kolega, or a send to an agent with a task link while the line names no other
+  // SPAI id. Any other call, or an unreadable label, asks (fail closed).
+  const ids = command.match(/\bSPAI-\d+\b/g) || [];
+  const free = (g, i) => {
+    if (g[1] === "start") {
+      // exactly one --role in the segment (a message may quote another), and it only reads
+      const roles = [...command.slice(g.index, all[i + 1]?.index).matchAll(/--role\s+(\w+)/g)];
+      return roles.length === 1 && (roles[0][1] === "reviewer" || roles[0][1] === "kolega");
+    }
+    const task = labelsOf({ name: g[2] }, hc)["velin.task"];
+    return Boolean(task) && ids.every((id) => id === task);
+  };
+  const askFor = all.findIndex((g, i) => !free(g, i));
+  if (askFor < 0) return;
+  const m = all[askFor];
   const home = homedir();
   const briefs = [...new Set(command.match(/\bSPAI-\d+\b/g) || [])].slice(0, 5).map((id) => {
     // the backlog of the project the call runs in, else the home one (where the Kolega's notes are)
