@@ -4,9 +4,10 @@
 // It reloads every 2 s while open.
 
 import { View, div } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, TextView } from "gpui-base";
 import { theme, props, closeOverlay, checking, spaces, agents, terminals } from "herdr";
 import { taskOf, loadTask, lastLog } from "./shared/tasks.js";
+import { parseHead, bodyOf, linkify, LINK } from "./shared/spai-text.js";
 
 // the colour of a status: theme names only, with a fallback for another theme
 const TONE = (t) => ({
@@ -44,12 +45,24 @@ export default class Task extends View {
   reload(cx) {
     if (this.busy) return;
     this.busy = true;
+    const ref = this.ref;
     cx.spawn(async (cx) => {
-      try { this.task = await loadTask(this.ref.id, this.ref.project); this.error = ""; }
-      catch (e) { this.error = String(e?.message ?? e); }
+      let task = null, error = "";
+      try { task = await loadTask(ref.id, ref.project); } catch (e) { error = String(e?.message ?? e); }
       this.busy = false;
+      if (ref === this.ref) { this.task = task; this.error = error; } // a link was followed meanwhile: drop it
       cx.notify();
     });
+  }
+
+  /** a link to another record: show it in this popup (the project stays) */
+  follow(id, cx) {
+    this.ref = { id, project: this.ref.project };
+    this.task = null;
+    this.error = "";
+    this.busy = false;
+    this.reload(cx);
+    cx.notify();
   }
 
   render(cx) {
@@ -57,6 +70,18 @@ export default class Task extends View {
     const k = this.task;
     const tone = k ? TONE(t)[k.status] ?? t.muted : t.muted;
     const project = (k?.project || this.ref?.project || "").split(/[\\/]/).filter(Boolean).pop();
+    // the SPAI line of the record becomes chips; a record without one is shown whole
+    const head = k ? parseHead(String(k.body).split(/\r?\n/, 1)[0]) : null;
+    const md = k ? bodyOf(k.body).trim() : "";
+    const known = new Set(k ? String(k.body).match(/\bSPAI-\d+\b/g) ?? [] : []);
+    const chip = (text, color, border) => div().flex_none().h(18).px(6).rounded(9).flex().items_center().text_size(10.5)
+      .text_color(color).when(Boolean(border), (el) => el.border_1().border_color(border)).child(text);
+    const prio = head && { high: [t.velin_warn ?? t.blocked, "vysoká"], medium: [t.accent, "střední"], low: [t.dim, "nízká"] }[head.priority];
+    const chips = head ? [
+      prio ? chip(`! ${prio[1]}`, prio[0], prio[0]) : null,
+      ...head.tags.map((x) => chip(x, t.muted, t.border)),
+      head.deadline ? chip(`@ ${head.deadline}`, t.dim) : null,
+    ].filter(Boolean) : [];
     return v_flex().id("task").track_focus(this.handle).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
@@ -73,11 +98,15 @@ export default class Task extends View {
             .border_1().border_color(tone).text_color(tone).child(String(k.status ?? "").toUpperCase()))
           .child(div().flex_1().min_w(0).truncate().font_semibold().text_color(t.foreground).child(k.title))
           .child(div().flex_none().text_size(11).text_color(t.dim).child(project ?? "")))
+        .when(chips.length > 0, (e) => e.child(h_flex().w_full().min_w(0).gap(6).px(4).items_center().flex_wrap().children(chips)))
         .child(div().flex_1().min_h(0).overflow_y_scrollbar()
-          .child(v_flex().w_full().gap(3).px(4).text_size(12).text_color(t.muted)
-            .children(k.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))
-            .when(lastLog(k.log).length > 0, (e) => e.child(v_flex().gap(2).mt(8).pt(6).border_t(1).border_color(t.border)
+          .child(v_flex().w_full().gap(6).px(4)
+            .child(TextView.markdown(`md-${k.id}`, linkify(md, known)).selectable(true).text_size(12.5).text_color(t.foreground)
+              .on_link_click((url) => { if (url.startsWith(LINK)) this.follow(url.slice(LINK.length), cx); }))
+            .when(lastLog(k.log).length > 0, (e) => e.child(v_flex().gap(2).mt(4).pt(6).border_t(1).border_color(t.border)
               .text_size(11).text_color(t.dim)
-              .children(lastLog(k.log).map((l) => div().child(typeof l === "string" ? l : [l.time, l.text].filter(Boolean).join("  ")))))))));
+              .children(lastLog(k.log).map((l) => typeof l === "string" ? div().child(l)
+                : h_flex().gap(6).min_w(0).child(div().child([l.time, l.text].filter(Boolean).join("  ")))
+                  .when(Boolean(l.source), (x) => x.child(div().flex_none().italic().child(l.source))))))))));
   }
 }

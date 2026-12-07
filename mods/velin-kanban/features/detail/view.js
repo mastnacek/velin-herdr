@@ -3,7 +3,7 @@
 
 import { div } from "gpui-kit";
 import { v_flex, h_flex, TextView } from "gpui-base";
-import { split, linkify, LINK } from "../../model/spai.js";
+import { split, linkify, LINK } from "../../shared/spai-text.js";
 import { columnTitle, column, shownTitle, isUser } from "../../model/board.js";
 
 /** what the pane shows for the text of the file of `item` */
