@@ -158,12 +158,13 @@ export default class Side extends View {
           .w(robot.width + 16).h(0).border_b(1).border_dashed().border_color(t.border)))
       .child(h_flex().gap(8).items_center().justify_center()
         .child(div().font_semibold().text_color(color).child(shown.word))
-        .when(Boolean(kind), (el) => el.child(h_flex().gap(4).items_center().px(5).rounded(4)
+        .when(Boolean(kind) && !sess?.actions?.recent?.length, (el) => el.child(h_flex().gap(4).items_center().px(5).rounded(4)
           .bg(t[`velin_${kind}_bg`] ?? t.raised).text_color(t[`velin_${kind}`] ?? t.muted)
           .tooltip(KIND_LABEL[kind]).child(div().text_size(10).font_semibold().child(KIND_LABEL[kind])).child(conv.tool)))
         .when(Boolean(agent?.since), (el) => el.child(div().text_color(t.dim).child(ago(agent.since)))))
       .when(!agent, (el) => el.child(div().text_color(t.dim).child("Žádné sezení s agentem.")))
       .children([
+        side.actions(t, sess?.actions, conv.state === "working"),
         side.context(t, s?.context_window),
         ...side.limits(t, s?.rate_limits),
         side.info(t, s),

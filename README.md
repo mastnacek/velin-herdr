@@ -52,15 +52,15 @@ layoutu (`{light, dark}`) nastaví přes `layout.set` na stejný motiv, takže p
 (`app.theme` mění jen polovinu podle světlosti motivu). Auto počítá výšku slunce jako Velín (Praha, jinak
 sdílené `velin.location` = `{ lat, lon }`) a kontroluje ji jednou za minutu.
 
-Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
+Barvy (`tools/themes.mjs`) drží role Velínu (`Palette`) celé:
 
 - ANSI terminálu: červená = chyba, zelená = ok, žlutá = varování, modrá = čtení, purpurová = příkaz,
   azurová = akcent (nebo hledání). Noc (Osaka Jade) má světlé varianty z obrázku motivu
-  (`backgrounds/osaka-jade-bg-2.jpg`, rozbor `tools/palette.py`): malinové azalky a zlatá lampa.
+  (`backgrounds/osaka-jade-bg-2.jpg`, rozbor `tools/palette.mjs`): malinové azalky a zlatá lampa.
 - Herdr: pracuje = akcent, čeká na vás = varování (jako Velín), hotovo = ok, neznámý = other.
 - Čitelnost: barvy stavů, druhů nástrojů, akcent a role se posunou k černé nebo bílé (jako Velín
   `shiftUntil`), dokud nemají 4,5:1 na oknu, panelu, liště, vybraném řádku i svém podkladu; tlumený text 3:1.
-  `python3 tools/contrast.py` zkontroluje všechny dvojice, které mody kreslí přes sebe.
+  `node tools/contrast.mjs` zkontroluje všechny dvojice, které mody kreslí přes sebe.
 - Druhý akcent `velin_spark` (Noc: malinová z azalek, ostatní růžová nebo purpurová ze své palety): spinnery
   pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
@@ -115,8 +115,8 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
 - Upravte soubory tady a spusťte `./install.sh --no-switch`; Herdr mody načte znovu za běhu.
 - `herdr-app check ~/.config/herdr-app/mods/<mod>` musí projít, `herdr-app status` nesmí hlásit chyby.
 - `herdr-app shot obrazek.png` uloží snímek okna.
-- Motivy: `python3 tools/themes.py` (palety jsou opsané z `cz.velin.shared.core.Palette`).
-- Robot: `tools/robot.sh [složka icons Velínu]` zkopíruje sprite sheety Velínu (výchozí i podle rolí)
+- Motivy: `node tools/themes.mjs` (palety jsou opsané z `cz.velin.shared.core.Palette`).
+- Robot: `node tools/robot.mjs [složka icons Velínu]` zkopíruje sprite sheety Velínu (výchozí i podle rolí)
   zvětšené 2× bez vyhlazování a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
   Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
   usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
@@ -134,7 +134,7 @@ mods/velin-side/
   features/avatar/             robot (Velín features/avatar)
     model/sequence.js          RobotSequence: stav → sekvence, usínání, projížďka
     robot.js                   RobotAvatar: přehrávač, brýle, klik; Avatar: časovač snímků
-    sheets/                    sprite sheety + sheets.js (tools/robot.sh)
+    sheets/                    sprite sheety + sheets.js (tools/robot.mjs)
   features/sidepanel/          kontext, limity, info, MCP, skilly (Velín features/sidepanel)
     sidepanel.js, session.js   panel; sezení terminálu (najde a čte jen nové řádky)
     model/transcript.js        čistá pravidla: záznamy transkriptu → model, kontext, effort, cena, MCP, skilly

@@ -7,7 +7,9 @@
 // - attachment skill_listing: the skills offered (skillCount, names);
 // - attachment deferred_tools_delta: tool names added/removed, MCP servers pending or failed;
 // - attachment mcp_instructions_delta: MCP server display names;
-// - tool_use: "Skill" calls (used skills) and mcp__<server>__* calls.
+// - tool_use: "Skill" calls (used skills) and mcp__<server>__* calls; every main-thread call is an action
+//   (name, what it worked on, when), its tool_result says whether it failed;
+// - user (a prompt, not a tool result): a new turn.
 
 // $ per million tokens: input, output, cache read (else 0.1x input). Cache writes: 5 min 1.25x, 1 h 2x.
 const PRICES = [
@@ -20,6 +22,37 @@ const PRICES = [
 // Every current model has a 1M context window; the 4.5 generation and older 200k.
 const SMALL_WINDOW = ["haiku-4", "sonnet-4-5", "opus-4-5", "opus-4-1", "opus-4-0", "sonnet-4-0", "-3-"];
 const AUTH_TOOLS = new Set(["authenticate", "complete_authentication"]);
+const MAX_ACTIONS = 200;
+
+const base = (path) => String(path ?? "").replace(/[\\/]+$/, "").split(/[\\/]/).pop();
+const short = (text, n = 80) => { const x = String(text ?? "").replace(/\s+/g, " ").trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x; };
+
+/** the command itself, shortly: the first segment that isn't a `cd` or an assignment, without env prefixes */
+export function commandOf(command) {
+  const parts = String(command ?? "").split(/\s*(?:&&|\|\||;|\n)\s*/).map((x) => x.trim()).filter(Boolean);
+  // skip `cd` and bare assignments (D=/tmp/x; …): the program is what the command does
+  const main = parts.find((x) => !/^cd(\s|$)/.test(x) && !/^[A-Za-z_][A-Za-z0-9_]*=\S*$/.test(x)) ?? parts[0] ?? "";
+  return short(main.replace(/^(?:[A-Z_][A-Z0-9_]*=\S*\s+)+/, ""), 70);
+}
+
+/** what a tool call worked on, in a few words (a file name, a pattern, the command's description) */
+export function targetOf(name, input = {}) {
+  const i = input ?? {};
+  if (i.file_path || i.notebook_path) return base(i.file_path ?? i.notebook_path);
+  switch (name) {
+    case "Grep": return short(i.pattern) + (i.path ? ` · ${base(i.path)}` : "");
+    case "Glob": return short(i.pattern);
+    case "Bash": case "PowerShell": return commandOf(i.command) || short(i.description);
+    case "WebFetch": { try { return new URL(i.url).host; } catch { return short(i.url); } }
+    case "WebSearch": case "ToolSearch": return short(i.query);
+    case "Skill": return short(i.skill);
+    case "Agent": case "Task": return short(i.description);
+    case "TodoWrite": return "úkoly";
+  }
+  const m = /^mcp__(.+?)__(.+)$/.exec(name ?? "");
+  if (m) return `${m[1].replace(/^claude_ai_/, "")} · ${m[2]}`;
+  return short(i.description ?? i.path ?? i.url ?? "");
+}
 
 export function windowOf(model) {
   const m = model ?? "";
@@ -54,6 +87,7 @@ export function fresh() {
   return {
     tools: new Set(), failed: [], pending: [], pretty: {}, skills: [], skillCount: 0, used: {}, called: new Set(),
     model: null, effort: null, usage: null, cost: 0, last: null, // last: {id, usage, model, speed} of the reply being counted
+    actions: [], byId: {}, turn: 0, // actions: {id, name, target, at, turn, error}, the last MAX_ACTIONS
   };
 }
 
@@ -87,6 +121,17 @@ export function apply(st, rec) {
         st.model = rec.params?.model ?? st.model;
       }
       break;
+    case "user": {
+      if (rec.isSidechain) break;
+      const content = rec.message?.content;
+      const results = Array.isArray(content) ? content.filter((c) => c?.type === "tool_result") : [];
+      for (const r of results) {
+        const a = st.byId[r.tool_use_id];
+        if (a) { a.done = true; a.error = Boolean(r.is_error); }
+      }
+      if (!results.length && !rec.isMeta && !rec.isCompactSummary) st.turn += 1;
+      break;
+    }
     case "assistant": {
       const msg = rec.message ?? {};
       const model = msg.model ?? "";
@@ -104,6 +149,13 @@ export function apply(st, rec) {
       }
       for (const c of msg.content ?? []) {
         if (c?.type !== "tool_use") continue;
+        if (!rec.isSidechain && c.id && !st.byId[c.id]) {
+          const detail = c.name === "Bash" || c.name === "PowerShell" ? short(c.input?.description, 120) : "";
+          const a = { id: c.id, name: c.name, target: targetOf(c.name, c.input), detail, at: Date.parse(rec.timestamp) || 0, turn: st.turn, error: false, done: false };
+          st.actions.push(a);
+          st.byId[c.id] = a;
+          if (st.actions.length > MAX_ACTIONS) delete st.byId[st.actions.shift().id];
+        }
         if (c.name === "Skill") {
           const skill = c.input?.skill ?? "?";
           st.used[skill] = (st.used[skill] ?? 0) + 1;
@@ -163,5 +215,7 @@ export function view(st, sessionId, path) {
   const mcp = Object.entries(servers)
     .sort((a, b) => order[a[1]] - order[b[1]] || a[0].toLowerCase().localeCompare(b[0].toLowerCase()))
     .map(([s, state]) => ({ name: prettyName(st, s), state }));
-  return { status, mcp, skills: { count: st.skillCount || st.skills.length, names: st.skills, used: st.used } };
+  const turn = st.actions.filter((a) => a.turn === st.turn);
+  const actions = { recent: st.actions.slice(-7).reverse(), turn: turn.map((a) => a.name), current: st.turn };
+  return { status, mcp, skills: { count: st.skillCount || st.skills.length, names: st.skills, used: st.used }, actions };
 }

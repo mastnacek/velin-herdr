@@ -3,7 +3,7 @@
 //   through the terminal, the place the sun is counted for in "auto";
 // - Robot: smooth animation, falls asleep after;
 // - Programy: what Velín needs, installed or missing and what stops working without it (Velín's
-//   Setup panel): claude, git, python3, hc, magick, curl and spai (its file can be chosen).
+//   Setup panel): claude, git, hc, magick, curl and spai (its file can be chosen).
 // Everything is saved at once (shared/settings.js: ~/.config/herdr-app/velin/settings.json).
 // The gap, the font and the keys stay in Herdr's settings (a button at the bottom opens them).
 
@@ -20,7 +20,6 @@ const SLEEP = [[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
 const PROGRAMS = [
   { name: "claude", why: "sezení agentů", without: "nejde spustit žádné sezení", how: "npm i -g @anthropic-ai/claude-code" },
   { name: "git", why: "čip gitu, worktree agentů", without: "hlavička sezení neukáže větev", how: "balíček git" },
-  { name: "python3", why: "boční panel čte transkript sezení", without: "boční panel neukáže nástroje a plán", how: "balíček python" },
   { name: "hc", why: "pomocníci agentů (hc run, hc send)", without: "seznam sezení neukáže pomocníky", how: "herdr-core z herdr.dev" },
   { name: "magick", why: "tapety motivů (install.sh)", without: "install.sh nepřipraví noční tapetu", how: "balíček imagemagick", optional: true },
   { name: "curl", why: "stažení noční tapety (install.sh)", without: "install.sh nestáhne noční tapetu", how: "balíček curl", optional: true },
