@@ -41,24 +41,11 @@ ln -sf "$HOME_DIR/velin/agent/velin-agent.mjs" "$HOME/.local/bin/velin-agent"
 # Velín's own settings (the Nastavení dialog) live in velin/settings.json; the folder must exist.
 mkdir -p "$HOME_DIR/velin"
 
-# Wallpapers of the setting "Tapeta podle motivu": backgrounds/<theme>.jpg of this folder (kept
-# locally, not in git: the artwork's origin is not stated). Without night.jpg the night picture is
-# downloaded from Justin Lowry's omarchy-osaka-jade-theme and darkened towards the night canvas.
+# Wallpapers of the setting "Tapeta podle motivu": backgrounds/<theme>.jpg of this repo.
 WALLS="$HOME_DIR/backgrounds/velin"
 mkdir -p "$WALLS"
-cp "$REPO"/backgrounds/*.jpg "$WALLS/" 2>/dev/null || true
+cp "$REPO"/backgrounds/*.jpg "$WALLS/"
 rm -f "$WALLS/osaka-jade.jpg" # the old name
-WALL_URL="https://raw.githubusercontent.com/Justikun/omarchy-osaka-jade-theme/main/backgrounds/osaka-jade-bg-2.jpg"
-if [ ! -f "$WALLS/night.jpg" ] && command -v curl >/dev/null && command -v magick >/dev/null; then
-  tmp="$(mktemp -d)"
-  if curl -fsSL -o "$tmp/bg.jpg" "$WALL_URL" \
-    && magick "$tmp/bg.jpg" -resize '2560x2560>' -fill '#0d1310' -colorize 35% -quality 85 "$WALLS/night.jpg"; then
-    echo "Wallpaper: $WALLS/night.jpg"
-  else
-    echo "install.sh: the night wallpaper could not be downloaded" >&2
-  fi
-  rm -rf "$tmp"
-fi
 
 if command -v herdr-app >/dev/null; then
   for m in $MODS; do (cd "$HOME_DIR" && herdr-app check "mods/$m") || { echo "install.sh: mods/$m did not load" >&2; exit 1; }; done
