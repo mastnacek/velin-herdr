@@ -4,7 +4,7 @@
 // when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
 // selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
 // `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín role
-// (velin-agent launch <role>) or plain Claude Code.
+// (velin-agent launch <role>), plain Claude Code or a plain terminal (the default shell).
 // SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre), not buttons here as in Velín.
 // Model, effort and context come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json); the
 // context fills the row from the left. Each agent's row has its own small robot (features/avatar, Velín's
@@ -114,7 +114,8 @@ export default class Sessions extends View {
     const cli = `${appHome()}/velin/agent/velin-agent.mjs`;
     const start = (name, argv) => {
       closeOverlay(props()?.overlay);
-      run("tab.new", { space: space?.id, name, folder: this.folder(space), argv });
+      // no argv: the default shell (a plain terminal)
+      run("tab.new", { space: space?.id, folder: this.folder(space), ...(name ? { name } : {}), ...(argv ? { argv } : {}) });
       showCentre(run, "chat");
     };
     const item = (id, label, detail, icon, action) => h_flex().id(`new-${id}`).h(40).px(8).gap(10).items_center().rounded(6)
@@ -133,7 +134,9 @@ export default class Sessions extends View {
         () => start(r.id, ["node", cli, "launch", r.id]))))
       .child(div().my(4).h(1).bg(t.border))
       .child(item("plain", "Claude Code bez role", "claude", div().size(26).flex().items_center().justify_center()
-        .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => start(null, ["claude"])));
+        .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => start(null, ["claude"])))
+      .child(item("shell", "Prázdný terminál", "shell ve složce projektu", div().size(26).flex().items_center().justify_center()
+        .child(svg("mods/workspace-chrome/terminal.svg").size(13).text_color(t.muted)), () => start(null, null)));
   }
 
   readAll(cx) {
@@ -306,7 +309,7 @@ export default class Sessions extends View {
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
           .text_color(t.velin_spark ?? t.accent).hover((s) => s.bg(t.velin_spark_bg ?? t.hover))
           .tooltip("Nové sezení (role)")
-          .on_click(() => openOverlay({ mod: MOD, props: { menu: "new" }, kind: "popup", width: 300, height: 400 }))
+          .on_click(() => openOverlay({ mod: MOD, props: { menu: "new" }, kind: "popup", width: 300, height: 450 }))
           .child(svg("mods/workspace-chrome/plus.svg").size(14))))
       .child(v_flex().id("list").flex_1().min_h(0).overflow_y_scrollbar().gap(2)
         .when(!space, (el) => el.child(div().p(8).text_size(12).text_color(t.dim).child("Otevřete projekt tlačítkem + nahoře.")))
