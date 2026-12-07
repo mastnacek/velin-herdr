@@ -583,31 +583,63 @@ function ensureKolega(cwd) {
 // `hook approve`: a PreToolUse hook of the orchestrator. Claude Code gives it the tool call on stdin; for a command
 // `velin-agent agent start|send ...` it answers "ask", so Claude Code shows its own permission prompt in the
 // terminal, with the command and, here, the SPAI records the text names (Czech titles). Everything else, and the
-// start of a role that only reads (reviewer, kolega), goes on unasked. It fails open: no output = no opinion.
+// start of a role that only reads (reviewer, kolega), goes on unasked. This hook is a guard against an agent that
+// forgets to ask, not a security boundary. It reads the line with a small tokenizer and asks for everything it
+// cannot read with certainty (operators, substitutions, backslashes, quotes it cannot close). A line that hides
+// the command from the text (a shell variable as the verb: X=start; velin-agent agent $X ..., eval, a script
+// file) passes unasked.
 const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0-9_-]+)/;
+
+// A small shell tokenizer: words with quotes removed, or null when the line holds anything a regex cannot judge
+// (an operator, a substitution, a backslash, an open quote). null = the person decides.
+function tokenize(line) {
+  const tokens = [];
+  let cur = "", inTok = false, q = null;
+  const expands = (i) => line[i] === "$" && /[A-Za-z_({]/.test(line[i + 1] ?? "");
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
+    if (c === "\\" || c === "`" || expands(i)) return null;
+    if (q === '"') { if (c === '"') q = null; else cur += c; continue; }
+    if (c === "'" || c === '"') { q = c; inTok = true; continue; }
+    if (/[;&|<>()\n\r]/.test(c)) return null;
+    if (c === " " || c === "\t") { if (inTok) tokens.push(cur); cur = ""; inTok = false; continue; }
+    cur += c; inTok = true;
+  }
+  if (q) return null;
+  if (inTok) tokens.push(cur);
+  return tokens;
+}
+
+// the reading of a gated line: { what, free } or { what: null } when it cannot be read with certainty
+function judge(line) {
+  const t = tokenize(line);
+  if (!t) return { what: null, free: false };
+  let i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : /^velin(-agent)?$/.test(t[0] ?? "") ? 1 : -1;
+  if (i < 0 || t[i] !== "agent" || !/^(start|send)$/.test(t[i + 1] ?? "") || !t[i + 2]) return { what: null, free: false };
+  const [verb, name] = [t[i + 1], t[i + 2]];
+  const what = verb === "start" ? `Spustit agenta ${name}` : `Poslat zprávu agentovi ${name}`;
+  if (verb === "start") {
+    const at = t.indexOf("--role");
+    const only = at >= 0 && t.indexOf("--role", at + 1) < 0;
+    return { what, free: only && /^(reviewer|kolega)$/.test(t[at + 1] ?? "") };
+  }
+  const task = labelsOf({ name }, hc)["velin.task"];
+  const ids = (line.match(/\bSPAI-\d+\b/gi) || []).map((x) => x.toUpperCase());
+  return { what, free: Boolean(task) && ids.every((id) => id === task.toUpperCase()) };
+}
 
 function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
   const command = String(call?.tool_input?.command ?? "");
-  const all = [...command.matchAll(new RegExp(GATED.source, "g"))];
-  if (!all.length) return;
-  // no ask only when EVERY gated call in the line is judged free on its own segment (from its match to the next
-  // one): a start of a reviewer or kolega, or a send to an agent with a task link while the line names no other
-  // SPAI id. Any other call, or an unreadable label, asks (fail closed).
-  const ids = command.match(/\bSPAI-\d+\b/g) || [];
-  const free = (g, i) => {
-    if (g[1] === "start") {
-      // exactly one --role in the segment (a message may quote another), and it only reads
-      const roles = [...command.slice(g.index, all[i + 1]?.index).matchAll(/--role\s+(\w+)/g)];
-      return roles.length === 1 && (roles[0][1] === "reviewer" || roles[0][1] === "kolega");
-    }
-    const task = labelsOf({ name: g[2] }, hc)["velin.task"];
-    return Boolean(task) && ids.every((id) => id === task);
-  };
-  const askFor = all.findIndex((g, i) => !free(g, i));
-  if (askFor < 0) return;
-  const m = all[askFor];
+  // gated: the call itself, or anything that looks like it (velin-""agent agent start ...)
+  if (!GATED.test(command) && !/\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command)) return;
+  const j = judge(command);
+  if (j.free) return;
+  const m = GATED.exec(command);
+  const guess = m ? (m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`) : "Spustit agenta nebo poslat zprávu";
+  const what = j.what ?? `${guess} (řádek je příliš složitý na posouzení, rozhoduje člověk)`;
   const home = homedir();
   const briefs = [...new Set(command.match(/\bSPAI-\d+\b/g) || [])].slice(0, 5).map((id) => {
     // the backlog of the project the call runs in, else the home one (where the Kolega's notes are)
@@ -617,7 +649,6 @@ function approveHook() {
     }
     return `${id}: (záznam se nepodařilo načíst)`;
   });
-  const what = m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: {
     hookEventName: "PreToolUse", permissionDecision: "ask",
     permissionDecisionReason: `${what}. Schvaluje člověk.${briefs.length ? `\n${briefs.join("\n")}` : ""}`,
