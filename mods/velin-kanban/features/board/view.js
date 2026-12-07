@@ -4,10 +4,10 @@
 import { div } from "gpui-kit";
 import { Input } from "gpui-base";
 import { v_flex, h_flex } from "gpui-base";
-import { columnTitle, shownTitle, isUser, wrap } from "../../model/board.js";
+import { columnTitle, shownTitle, isUser, wrap, isCollapsed } from "../../model/board.js";
 
-const COL_W = 236;
-const CHARS = 29; // title characters per line at COL_W, 12.5 px
+const COL_W = 236; // the width a column grows to is COL_W + 110; the minimum is 170
+const CHARS = 29; // title characters per line, 12.5 px; a card title is cut to 3 lines, so a narrower column only cuts more
 
 /** Velín's BoardPainter.statusColor with the theme's own role names (a fallback for foreign themes) */
 export function statusColor(t, key) {
@@ -67,19 +67,29 @@ function card(t, item, key, color, selected, cs, pick) {
 }
 
 export function columnsView(t, ctx) {
-  const { cols, cs, selected, pick, empty } = ctx;
+  const { cols, cs, selected, pick, empty, collapsed, toggle } = ctx;
   if (!cols.some(([, items]) => items.length) && empty) {
     return div().flex_1().p(16).text_size(12.5).text_color(t.dim).child(empty);
   }
   return h_flex().id("board").flex_1().min_h(0).overflow_x_scrollbar().gap(8).p(8)
     .children(cols.map(([key, items]) => {
       const color = statusColor(t, key);
-      return v_flex().id(`col-${key}`).w(COL_W).flex_none().h_full().min_h(0).rounded(8).overflow_hidden()
+      if (isCollapsed(key, items.length, collapsed)) {
+        return v_flex().id(`col-${key}`).w(44).flex_none().h_full().min_h(0).rounded(8).overflow_hidden()
+          .bg(t.chrome).border(1).border_color(t.border).cursor_pointer().tooltip(columnTitle(key))
+          .hover((s) => s.bg(t.hover)).on_click(() => toggle(key, false))
+          .child(div().h(3).flex_none().bg(color))
+          .child(div().h(28).flex_none().flex().items_center().justify_center().text_size(12).text_color(t.muted)
+            .child(String(items.length)));
+      }
+      return v_flex().id(`col-${key}`).flex_1().min_w(170).max_w(COL_W + 110).h_full().min_h(0).rounded(8).overflow_hidden()
         .bg(t.chrome).border(1).border_color(t.border)
         .child(div().h(3).flex_none().bg(color))
         .child(h_flex().h(28).flex_none().px(8).gap(6).items_center()
           .child(div().text_size(12.5).font_semibold().text_color(t.foreground).child(columnTitle(key)))
-          .child(div().text_size(12).text_color(t.muted).child(String(items.length))))
+          .child(div().flex_1().text_size(12).text_color(t.muted).child(String(items.length)))
+          .child(div().id(`fold-${key}`).flex_none().px(4).rounded(4).cursor_pointer().text_size(12).text_color(t.muted)
+            .tooltip("Sbalit sloupec").hover((s) => s.bg(t.hover)).on_click(() => toggle(key, true)).child("▾")))
         .child(v_flex().id(`list-${key}`).flex_1().min_h(0).overflow_y_scrollbar().gap(6).px(6).pb(6)
           .children(items.map((i) => card(t, i, key, color, selected?.id === i.id, cs, pick))));
     }));

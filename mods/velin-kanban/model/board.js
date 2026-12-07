@@ -67,6 +67,9 @@ export function columns(items, filter, cs) {
   return [...cols.entries()];
 }
 
+/** a column is collapsed by the person's override (true/false) when there is one, else exactly when it has no card */
+export const isCollapsed = (key, count, overrides) => overrides?.[key] ?? count === 0;
+
 /** cuts a title into at most `max` lines of about `width` characters; the last one ends with "…" */
 export function wrap(text, width, max) {
   const lines = [];
