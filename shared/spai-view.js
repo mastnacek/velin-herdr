@@ -7,11 +7,11 @@ import { highlightRanges } from "./spai-text.js";
 // theme colour names per kind, first one present wins; "47" = ~28 % alpha, "70" = stronger
 const KINDS = {
   key: [["accent"], "47"],
-  step: [["accent"], "70"],
-  path: [["velin_read", "accent"], "47"],
+  step: [["velin_edit", "warn"], "70"],
+  path: [["velin_role_coder", "velin_read", "accent"], "47"],
   command: [["velin_run", "accent"], "47"],
-  flag: [["velin_run", "accent"], "47"],
-  id: [["velin_other", "accent"], "47"],
+  flag: [["velin_role_advisor", "velin_run", "accent"], "47"],
+  id: [["velin_spark", "velin_other", "accent"], "47"],
   deny: [["velin_err", "blocked"], "47"],
   warn: [["velin_warn", "blocked"], "47"],
 };
