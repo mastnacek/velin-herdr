@@ -12,7 +12,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, focused, theme, home, readTextFile, watchFolder, checking, layout, window } from "herdr";
+import { agents, terminals, panes, spaces, focused, theme, home, readTextFile, watchFolder, checking, layout, window, settings as look } from "herdr";
 import { settings, glass } from "./shared/settings.js";
 import { Avatar, ROLES } from "./features/avatar/robot.js";
 import * as side from "./features/sidepanel/sidepanel.js";
@@ -95,6 +95,12 @@ export default class Side extends View {
     });
   }
 
+  /** left margin (logical px) that centers `width` (logical px) in the robot row on a whole screen pixel */
+  centered(width, zoom) {
+    if (!this.rowWidth) return 0;
+    return Math.max(0, Math.floor((this.rowWidth - width * zoom) / 2)) / zoom;
+  }
+
   fold(id) {
     return (_e, cx) => {
       this.open[id] = !this.open[id];
@@ -128,6 +134,8 @@ export default class Side extends View {
     // the robot follows the agent (Velín: RobotAvatar.follow)
     const conv = conversation(agent, term, hook, s);
     const robot = this.avatar.robot(agent?.address ?? "", roleOf(agent), this.sleepMs());
+    const zoom = Number(look()?.zoom) || 1;
+    robot.zoom = zoom;
     robot.follow(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
     const smooth = this.smooth() && !checking();
     const shown = this.avatar.element(t, robot, smooth);
@@ -139,9 +147,15 @@ export default class Side extends View {
 
     return v_flex().id("root").size_full().bg(glass(t.surface)).px(12).py(10).gap(10).overflow_y_scrollbar()
       .font_family(MONO).text_size(12)
-      .child(v_flex().items_center().gap(2)
-        .child(shown.el)
-        .child(div().w(robot.width + 16).h(0).border_b(1).border_dashed().border_color(t.border)))
+      // Centered by hand on a whole screen pixel: the pixel-art sheet drawn off the pixel grid gets smeared.
+      // on_size_change reports screen pixels, lengths are logical ones (times the app's zoom).
+      .child(v_flex().id("robot-row").w_full().gap(2)
+        .on_size_change((size, cx) => {
+          if (size.width !== this.rowWidth) { this.rowWidth = size.width; cx.notify(); }
+        })
+        .child(div().ml(this.centered(robot.width, zoom)).child(shown.el))
+        .child(div().ml(this.centered(robot.width + 16, zoom))
+          .w(robot.width + 16).h(0).border_b(1).border_dashed().border_color(t.border)))
       .child(h_flex().gap(8).items_center().justify_center()
         .child(div().font_semibold().text_color(color).child(shown.word))
         .when(Boolean(kind), (el) => el.child(h_flex().gap(4).items_center().px(5).rounded(4)

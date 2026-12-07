@@ -23,6 +23,7 @@ export const ROLES = Object.keys(SHEETS).filter(Boolean);
 export class Robot {
   constructor(role = "", sleepMs = 5 * 60000) {
     this.sheet = sheetOf(role);
+    this.zoom = 1;
     this.role = role;
     this.sleepMs = sleepMs;
     this.cur = "idle";
@@ -161,14 +162,16 @@ export class Robot {
     const s = sh.seq[name] ?? sh.seq.idle;
     const n = s[0] + Math.min(frame, s[1] - 1);
     const [cw, ch] = sh.cell;
-    const k = sh.scale;
+    const k = sh.scale / this.zoom;
     return div().absolute().top(0).left(0).w(cw * k).h(ch * k).overflow_hidden()
       .child(image(sh.image).absolute().left(-(n % sh.cols) * cw * k).top(-Math.floor(n / sh.cols) * ch * k)
-        .w(sh.size[0]).h(sh.size[1]));
+        .w(sh.size[0] / this.zoom).h(sh.size[1] / this.zoom));
   }
 
-  get width() { return this.sheet.cell[0] * this.sheet.scale; }
-  get height() { return this.sheet.cell[1] * this.sheet.scale; }
+  // Lengths are logical pixels, which the app's zoom multiplies; the sheet is drawn one sheet pixel to one
+  // screen pixel (zoom = the app's zoom), so it is never resampled.
+  get width() { return (this.sheet.cell[0] * this.sheet.scale) / this.zoom; }
+  get height() { return (this.sheet.cell[1] * this.sheet.scale) / this.zoom; }
 }
 
 // Velín's words under the robot, per sequence.
