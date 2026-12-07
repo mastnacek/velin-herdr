@@ -1,6 +1,6 @@
 // Earlier sessions of a folder (Velín's history slice, SessionScan): every session is a Claude Code transcript
 // ~/.claude/projects/<folder>/<id>.jsonl. A Herdr mod cannot stat or open files, so this Node script does it:
-//   node history.mjs <directory of transcripts>  ->  one JSON line [{ id, first, last, time, size }], newest first
+//   node history.mjs <directory of transcripts>  ->  one JSON line [{ id, first, last, kind, time, size }], newest first
 // An error prints {"error": "..."} and exits 1; a missing directory is the empty list.
 
 import * as fs from "node:fs/promises";
@@ -13,21 +13,30 @@ const END = 128 * 1024; // bytes read from each end of a transcript
 const fold = (s) => String(s).replace(/\s+/g, " ").trim();
 const cut = (s) => (s.length > CUT ? `${s.slice(0, CUT - 1)}…` : s);
 
-/** The person's words of one parsed transcript line, or null (not a person's line, a tool result, a system echo). */
-export function userText(entry) {
+const HC_TAG = /<hc(?:\s[^>]*)?>|<\/hc>/g; // the wrapper hc puts around a message: <hc from="t1">text</hc>
+
+/** { text, agent } of one parsed transcript line (agent: the text came in an `<hc from=...>` wrapper), or null. */
+function parseUser(entry) {
   if (!entry || entry.type !== "user" || entry.isMeta || entry.isSidechain) return null;
   const c = entry.message?.content;
   const raw = typeof c === "string" ? c
     : Array.isArray(c) ? c.filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => b.text).join(" ")
     : "";
-  const text = fold(raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ""));
-  if (!text || /^<(command-name|command-message|command-args|local-command)/.test(text)) return null;
-  return text;
+  const body = fold(raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ""));
+  if (!body || /^<(command-name|command-message|command-args|local-command)/.test(body)) return null;
+  const text = fold(body.replace(HC_TAG, " "));
+  return text ? { text, agent: /^<hc\s+from=/.test(body) } : null;
 }
+
+/** The person's words of one parsed transcript line, or null (not a person's line, a tool result, a system echo). */
+export const userText = (entry) => parseUser(entry)?.text ?? null;
+
+/** Who wrote a session's first message: "agent" (a task in `<hc from=...>`), "note" (DONE, BLOCKED, INSIGHT), else "person". */
+const kindOf = (text, agent) => (agent ? "agent" : /^(DONE|BLOCKED|INSIGHT)\b/.test(text) ? "note" : "person");
 
 /** { first, last, time, lines } of one transcript text; a line that is not valid JSON (a cut line) is skipped. */
 export function scan(text, fileMtimeMs) {
-  let first = "", last = "", stamp = null, lines = 0;
+  let first = "", last = "", kind = "person", stamp = null, lines = 0;
   for (const line of String(text).split("\n")) {
     if (!line.trim()) continue;
     let e;
@@ -35,10 +44,10 @@ export function scan(text, fileMtimeMs) {
     lines++;
     const ms = Date.parse(e?.timestamp);
     if (!Number.isNaN(ms)) stamp = ms;
-    const u = userText(e);
-    if (u) { if (!first) first = u; last = u; }
+    const u = parseUser(e);
+    if (u) { if (!first) { first = u.text; kind = kindOf(u.text, u.agent); } last = u.text; }
   }
-  return { first: cut(first), last: cut(last), time: stamp ?? fileMtimeMs, lines };
+  return { first: cut(first), last: cut(last), kind, time: stamp ?? fileMtimeMs, lines };
 }
 
 /**
@@ -49,7 +58,7 @@ export function scan(text, fileMtimeMs) {
 export function scanEnds(head, tail, fileMtimeMs, whole = false) {
   const t = whole ? tail : String(tail).slice(String(tail).indexOf("\n") + 1);
   const h = scan(head, fileMtimeMs), e = scan(t, fileMtimeMs);
-  return { first: h.first, last: e.last, time: e.time, lines: h.lines + e.lines };
+  return { first: h.first, last: e.last, kind: h.kind, time: e.time, lines: h.lines + e.lines };
 }
 
 /** The head and the tail of a file (the whole file, once, when it is not bigger than one end). */
@@ -66,7 +75,7 @@ async function ends(path, size) {
   } finally { await fh.close(); }
 }
 
-/** The sessions of a directory, newest first: `[{ id, first, last, time, size }]`, at most 80, empty files left out. */
+/** The sessions of a directory, newest first: `[{ id, first, last, kind, time, size }]`, at most 80, empty files left out. */
 export async function listSessions(dir) {
   let names;
   try { names = await fs.readdir(dir); } catch (e) { if (e.code === "ENOENT") return []; throw e; }
@@ -81,7 +90,7 @@ export async function listSessions(dir) {
   for (const f of files.slice(0, LIMIT)) {
     const { head, tail, whole } = await ends(`${dir}/${f.id}.jsonl`, f.size);
     const s = scanEnds(head, tail, f.mtime, whole);
-    out.push({ id: f.id, first: s.first, last: s.last, time: s.time, size: f.size });
+    out.push({ id: f.id, first: s.first, last: s.last, kind: s.kind, time: s.time, size: f.size });
   }
   return out.sort((a, b) => b.time - a.time);
 }

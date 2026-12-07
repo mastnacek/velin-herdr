@@ -62,4 +62,18 @@ assert.deepEqual([w.first, w.last, w.time], ["only", "only", Date.parse(at(2))])
 const n = scanEnds(J({ type: "mode" }), `x\n${J({ type: "mode", timestamp: at(4) })}`, 3);
 assert.deepEqual([n.first, n.last, n.time], ["", "", Date.parse(at(4))]);
 assert.equal(scanEnds("", "", 3, true).time, 3);
+// hc wrappers are stripped
+assert.equal(userText(user('<hc from="t1p tp-orch">Odpověz OK</hc>')), "Odpověz OK");
+assert.equal(userText(user("<hc>t18 tp-trust is blocked (permission). See: hc read t18</hc>")), "t18 tp-trust is blocked (permission). See: hc read t18");
+assert.equal(userText(user("<hc></hc>")), null);
+// the kind of a session follows its first message
+const kindOfText = (c) => scan(J(user(c)), 0).kind;
+assert.equal(kindOfText("plain words"), "person");
+assert.equal(kindOfText('<hc from="t1">do it</hc>'), "agent");
+assert.equal(kindOfText("DONE coder: ok"), "note");
+assert.equal(kindOfText("<hc>BLOCKED coder: asks</hc>"), "note");
+assert.equal(kindOfText("INSIGHT SPAI-1 x"), "note");
+assert.equal(kindOfText("DONEness is a word"), "person");
+assert.equal(scan("", 0).kind, "person");
+assert.equal(scanEnds(J(user('<hc from="a">x</hc>')), "", 0).kind, "agent");
 console.log("history model ok");
