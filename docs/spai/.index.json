@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 19:30:29",
-  "lastId": "SPAI-022",
+  "lastUpdated": "2026-12-07 19:44:11",
+  "lastId": "SPAI-024",
   "records": [
     {
       "id": "SPAI-001",
@@ -338,6 +338,37 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-022-brief-carry-out-spai-021-the-kanban-columns-that.md"
+    },
+    {
+      "id": "SPAI-023",
+      "title": "Show clearly on which SPAI task an agent works: a chip in its row, in the pane header and a session badge on the Kanban card",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 19:43:54",
+      "tags": [
+        "ui",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-023-show-clearly-on-which-spai-task-an-agent-works-a.md"
+    },
+    {
+      "id": "SPAI-024",
+      "title": "Brief: carry out the SPAI task chips (row, pane header, Kanban badge)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 19:44:11",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-024-brief-carry-out-the-spai-task-chips-row-pane.md"
     }
   ]
 }
