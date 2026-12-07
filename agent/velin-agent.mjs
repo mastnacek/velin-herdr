@@ -12,7 +12,7 @@
 //   argv <role> [--model m]            that command and its environment, nothing started
 //   agent list [--all]
 //   agent start <name> --role r [--cwd d] [--worktree task] [--model m] [--message text]
-//               [--notify parent|none] [--pane right|down]
+//               [--notify parent|none] [--pane right|down] [--no-kolega]
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
 //   agent read <name> [--last n] | stop <name> | end <name>
@@ -314,25 +314,18 @@ function agent(args) {
     const message = opt(args, "--message", "");
     const notify = opt(args, "--notify", "parent");
     const pane = opt(args, "--pane");
+    const noKolega = flag(args, "--no-kolega"); // do not start the Kolega (an orchestrator would)
     for (const unused of ["--task", "--project", "--parent"]) opt(args, unused);
     if (pane !== undefined && pane !== "right" && pane !== "down") throw new Fail("--pane is right or down", "bad_args");
     if (!NAME.test(name)) throw new Fail("a name is 1-32 of a-z 0-9 - _", "bad_args");
     if (task) cwd = worktree(cwd, task);
     plan(role, cwd, model); // a bad role is refused before anything starts
-    const launch = `node "${ME}" launch ${role}${model ? ` --model ${model}` : ""}`;
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
     if (notify === "none") common.push("--no-notify");
-    let r;
-    if (message) {
-      // a one-off template: core starts the agent, waits for its first status, then sends the task
-      mkdirSync(TEMPLATES, { recursive: true });
-      const tpl = join(TEMPLATES, `velin-run-${name}.md`);
-      writeFileSync(tpl, `---\ndescription: Velín ${role} (${name})\ncommand: ${launch}\n---\nYou are the ${role} of Velín. Task from the orchestrator:\n`);
-      try { r = hc([...common, `velin-run-${name}`, message], false); } finally { try { unlinkSync(tpl); } catch {} }
-    } else {
-      // argv, not `sh -c`: the core has no sh on PATH on Windows
-      r = hc([...common, process.execPath, ME, "launch", role, "--repo", velinRepo(), ...(model ? ["--model", model] : [])], false);
-    }
+    // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
+    // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
+    const r = hc([...common, process.execPath, ME, "launch", role, "--repo", velinRepo(),
+      ...(model ? ["--model", model] : []), ...(noKolega || process.env.NO_KOLEGA ? ["--no-kolega"] : [])], false);
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
     const address = terminal(name).address;
     // a session of its own (a tab in the starter's project), or a pane beside the starter when asked
@@ -341,7 +334,17 @@ function agent(args) {
     if (notify !== "none" && process.env.HC_TERMINAL_ID) {
       spawn(process.execPath, [join(HERE, "parent-watch.mjs"), process.env.HC_TERMINAL_ID], { detached: true, stdio: "ignore", windowsHide: true }).unref();
     }
-    return { ok: true, name, address, role, cwd, place: pane || "tab", sent: Boolean(message) };
+    // the first message (the task): sent once the agent is ready, never into a dialog that waits for the person
+    let sent = false, state = null;
+    if (message) {
+      for (const end = Date.now() + 90000; Date.now() < end; sleep(1000)) {
+        const t = terminal(name);
+        state = t.state === "live" ? stateOf(t) : "ended";
+        if (state === "idle" || state === "done") { hc(["send", name, message]); sent = true; break; }
+        if (state === "blocked" || state === "ended") break;
+      }
+    }
+    return { ok: true, name, address, role, cwd, place: pane || "tab", sent, ...(message && !sent ? { state: state ?? "starting" } : {}) };
   }
   if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }
   if (cmd === "wait") {
@@ -542,6 +545,7 @@ function main(argv) {
       const id = args.shift();
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
       const repo = opt(args, "--repo");
+      if (flag(args, "--no-kolega")) process.env.NO_KOLEGA = "1";
       if (repo) process.env.VELIN_REPO = repo; // the starter's Velín repo (the setting still wins)
       const p = plan(id, process.cwd(), opt(args, "--model"));
       if (cmd === "argv") out({ ok: true, ...p });

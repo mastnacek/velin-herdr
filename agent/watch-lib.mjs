@@ -2,7 +2,7 @@
 // key, status files. Everything is synchronous on purpose: a watcher is one loop that sleeps.
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, openSync, readSync, closeSync, fstatSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, openSync, readSync, closeSync, fstatSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -35,6 +35,7 @@ export function singleton(key) {
   const old = Number(readFileSync(file, { encoding: "utf8", flag: "a+" }).trim());
   if (old && old !== process.pid) { try { process.kill(old, 0); process.exit(0); } catch {} }
   writeFileSync(file, String(process.pid));
+  process.on("exit", () => { try { if (readFileSync(file, "utf8") === String(process.pid)) unlinkSync(file); } catch {} });
 }
 
 /** The first line of the last assistant text in a Claude Code transcript (reads only its tail). */
