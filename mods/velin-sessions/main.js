@@ -5,15 +5,14 @@
 // selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
 // `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín role
 // (velin-agent launch <role>) or plain Claude Code.
-// At the bottom: SPAI Kanban (shows the board in the centre stack, again: back to the chat; the active
-// item has an accent stripe and bold text, as in Velín), ⇄ Komunikace (coming next) and ☰ Agenti (the roles).
+// SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre), not buttons here as in Velín.
 // Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, layout, props, openOverlay, closeOverlay, exec, appHome } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, exec, appHome } from "herdr";
 import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
-import { activeChild, showCentre } from "./shared/layout.js";
+import { showCentre } from "./shared/layout.js";
 import { glass } from "./shared/settings.js";
 
 const MOD = "velin-sessions";
@@ -121,17 +120,6 @@ export default class Sessions extends View {
     });
   }
 
-  button(t, id, label, hint, action, active = false) {
-    const enabled = Boolean(action);
-    return h_flex().id(id).h(28).pr(10).gap(8).items_center().rounded(6).overflow_hidden()
-      .text_size(12.5).text_color(enabled ? t.foreground : t.dim).when(active, (el) => el.font_semibold())
-      .bg(active ? t.selected : t.background).border(1).border_color(t.border)
-      .when(enabled, (el) => el.cursor_pointer().hover((s) => s.bg(active ? t.selected : t.hover)).on_click(action))
-      .tooltip(hint)
-      .child(div().flex_none().w(3).h_full().bg(active ? t.accent : t.background))
-      .child(div().pl(7).child(label));
-  }
-
   row(t, tab, agent, pane, first) {
     const s = agent ? this.status[agent.address] : null;
     const herdr = agent?.status ?? tab.status;
@@ -201,9 +189,6 @@ export default class Sessions extends View {
       this.readAll(cx);
       cx.spawn(async () => { this.reading = false; });
     }
-    const centre = activeChild(layout(), "center");
-    const kanban = centre === "kanban";
-    const agentsPage = centre === "agents";
     const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
@@ -224,12 +209,6 @@ export default class Sessions extends View {
           const agent = all.find((a) => a.tab === tab.id);
           const pane = allPanes.find((p) => p.tab === tab.id);
           return [this.row(t, tab, agent, pane, tab.id === firstAgentTab), ...(agent ? helpersOf(agent.address) : [])];
-        })))
-      .child(v_flex().gap(6).pt(6).border_t(1).border_color(t.border)
-        .child(this.button(t, "kanban", "▦  SPAI Kanban", kanban ? "Zpět na chat (Esc)" : "Tabule úkolů SPAI (jen ke čtení)",
-          () => showCentre(run, kanban ? "chat" : "kanban"), kanban))
-        .child(this.button(t, "flow", "⇄  Komunikace", "Brzy: zprávy mezi sezeními", null))
-        .child(this.button(t, "agents", "☰  Agenti", agentsPage ? "Zpět na chat (Esc)" : "Role agentů: identita, spuštění, prompt",
-          () => showCentre(run, agentsPage ? "chat" : "agents"), agentsPage)));
+        })));
   }
 }

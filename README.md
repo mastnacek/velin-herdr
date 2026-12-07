@@ -3,7 +3,7 @@
 Layout a mody pro desktopovou aplikaci [Herdr](https://herdr.dev), které přenášejí okno
 [Velínu](https://github.com/mastnacek/velin) (chat s orchestrátorem a řízení agentů Claude Code)
 do Herdru. Agenti jsou interaktivní terminály Herdru; Velín k nim přidává svůj pohled:
-projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikaci mezi sezeními.
+projekty, seznam sezení, boční panel s robotem a kanban SPAI.
 
 ![Velín](layouts/velin.svg)
 
@@ -11,14 +11,15 @@ projekty, seznam sezení, boční panel s robotem a dál kanban SPAI a komunikac
 
 | Část | Mod | Co dělá |
 |---|---|---|
-| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; na nezobrazeném projektu `!` na barvě varování (čeká na schválení), tečka v akcentu (tah skončil neviděn), spinner pracuje; `×` zavře projekt po potvrzení (jen když je otevřených víc); `+` otevře složku jako projekt; přepínače levého a pravého panelu; motiv jako ve Velínu (klik = další v cyklu Den → Svítání → Soumrak → Noc → Klasický, ▾ = seznam včetně „Automaticky podle slunce“), A− / A+ |
+| Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; na nezobrazeném projektu `!` na barvě varování (čeká na schválení), tečka v akcentu (tah skončil neviděn), spinner pracuje; `×` zavře projekt po potvrzení (jen když je otevřených víc); `+` otevře složku jako projekt; přepínače levého a pravého panelu, paleta příkazů, ⚙ Nastavení Velínu. Motiv se volí v Nastavení (lišta ho jen uplatní a v režimu Auto hlídá slunce); velikost písma je přiblížení Herdru (Ctrl+= / Ctrl+- / Ctrl+0) |
 | Sezení (vlevo) | `velin-sessions` | jako `SessionList` Velínu: proužek a kulatý odznak v barvě a s ikonou role (Lucide), jméno, role · model · effort, stav `● PRACUJE 2:18` (m:ss), tečka nepřečteného, `!` čeká na schválení; vybraný řádek má barvu výběru motivu; pod sezením pomocníci z `hc run`; `+` nové sezení Claude Code. Roli bere z názvu tabu nebo panelu (coder, tester, reviewer…), první sezení projektu je orchestrátor |
+| Záložky (nad středem) | `velin-centre` | Chat · SPAI Kanban · Agenti: přepínají střed (stack `center`); Esc v kanbanu a agentech nebo klik na sezení vrátí chat. Ve Velínu to byla tlačítka pod seznamem sezení |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
 | Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
-| SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho `▦ SPAI Kanban` v seznamu sezení (aktivní: accent proužek, tučně), Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
+| SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho záložka SPAI Kanban nad středem, Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení Herdru > Vzhled volba Mezera mezi panely |
-| Agenti | `mods/velin-agents`, `agent/` | stránka ☰ Agenti: role Velínu (zapnout, přidat, duplikovat, smazat, výchozí), identita, spuštění, prompt s rozdílem; `velin-agent` pro orchestrátora (agenti jako nová sezení) |
+| Agenti | `mods/velin-agents`, `agent/` | stránka Agenti (záložka nad středem): role Velínu (zapnout, přidat, duplikovat, smazat, výchozí), identita, spuštění, prompt s rozdílem; `velin-agent` pro orchestrátora (agenti jako nová sezení) |
 | Nastavení Velínu | `mods/velin-settings` | dialog (⚙): vzhled, robot, programy; `shared/settings.js` |
 
 ### Údaje v bočním panelu (Claude Code)
@@ -66,7 +67,7 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
   od pozadí vidět (aspoň 1,6:1).
 - **Agenti a orchestrátor.** „+“ v seznamu sezení spustí sezení role Velínu (orchestrátor, coder, tester, …)
   nebo Claude Code bez role. Role a jejich prompty jsou soubory Velínu (`~/.velin/roles.json`,
-  `~/.velin/roles/prompts/`), takže úprava na stránce ☰ Agenti platí i ve Velínu. Orchestrátor spouští pomocníky
+  `~/.velin/roles/prompts/`), takže úprava na stránce Agenti platí i ve Velínu. Orchestrátor spouští pomocníky
   `velin-agent agent start <jméno> --role coder --worktree <úkol> --message "…"` (stejné jako `velin agent` ve Velínu):
   každý je nové sezení (záložka s normálním terminálem), panel vedle jen s `--pane right|down`. `wait`, `read`
   (z transkriptu), `send`, `stop`, `end`; konec pomocníka se orchestrátorovi napíše sám (`<hc>… exited`).
@@ -90,8 +91,8 @@ Barvy (`tools/themes.py`) drží role Velínu (`Palette`) celé:
 
 Projekt kanbanu je složka, ve které je `docs/spai/.index.json`: hledá se od `cwd` terminálů zobrazeného tabu
 nahoru, pak od složky space (ta bývá jen místo, kde začínají nové terminály, třeba `~`). Chybí-li, kanban to řekne.
-Nepoužívá `spai`, jen čte soubory a hlídá složku `docs/spai` (`watchFolder`). Další na řadě: stavy karty,
-„poslat sezení“ (až bude `spai`) a **⇄ Komunikace** (tlačítko je v seznamu sezení, zatím vypnuté).
+Nepoužívá `spai`, jen čte soubory a hlídá složku `docs/spai` (`watchFolder`). Další na řadě: stavy karty
+a „poslat sezení“ (až bude `spai`).
 Plán celého přenosu: `docs/herdr-port.md` v repu Velínu.
 
 ## Instalace

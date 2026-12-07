@@ -1,0 +1,35 @@
+// The centre's tabs (above the centre stack): Chat, SPAI Kanban, Agenti. Velín had these as buttons
+// under its session list; in Herdr the layout puts them where the view changes. A click shows that
+// child of the stack "center"; Esc in the kanban or the agents page, or a click on a session, goes
+// back to the chat. Which child shows: the layout plus the person's clicks (shared/layout.js).
+
+import { View, div, svg } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { theme, run, layout } from "herdr";
+import { activeChild, showCentre } from "./shared/layout.js";
+import { glass } from "./shared/settings.js";
+
+const TABS = [
+  { id: "chat", label: "Chat", icon: "mods/workspace-chrome/terminal.svg", hint: "Sezení agenta" },
+  { id: "kanban", label: "SPAI Kanban", icon: "mods/workspace-chrome/layers.svg", hint: "Tabule úkolů SPAI (jen ke čtení) · Esc zpět" },
+  { id: "agents", label: "Agenti", icon: "mods/velin-centre/shared/icons/bot.svg", hint: "Role agentů: identita, spuštění, prompt · Esc zpět" },
+];
+
+export default class Centre extends View {
+  render() {
+    const t = theme();
+    const shown = activeChild(layout(), "center") ?? "chat";
+    return h_flex().id("root").size_full().px(4).gap(2).items_center().text_size(12.5)
+      .children(TABS.map((tab) => {
+        const active = tab.id === shown;
+        return h_flex().id(`tab-${tab.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
+          .border(1).border_color(active ? t.border : t.chrome).when(active, (el) => el.bg(glass(t.surface)).font_semibold())
+          .text_color(active ? t.foreground : t.muted)
+          .when(!active, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover).text_color(t.foreground))
+            .on_click(() => showCentre(run, tab.id)))
+          .tooltip(tab.hint)
+          .child(svg(tab.icon).size(13).text_color(active ? t.accent : t.dim))
+          .child(div().child(tab.label));
+      }));
+  }
+}

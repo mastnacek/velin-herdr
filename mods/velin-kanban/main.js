@@ -1,6 +1,6 @@
 // Velín's SPAI Kanban (features/kanban) as a Herdr mod, read-only: the board of the backlog of the
 // shown project (<folder>/docs/spai/.index.json) and the detail of a card. It sits in the centre stack
-// of the layout beside the chat; ▦ SPAI Kanban in the session list shows it, Esc goes back to the chat.
+// of the layout beside the chat; the SPAI Kanban tab above the centre (velin-centre) shows it, Esc goes back to the chat.
 // Wiring only: the rules are in model/, the parts in features/.
 
 import { View, div } from "gpui-kit";

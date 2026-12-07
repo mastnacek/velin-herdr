@@ -1,5 +1,5 @@
 // Velín's settings dialog (the gear in the top bar). Sections:
-// - Vzhled: the theme (as the top bar's button), the wallpaper of the theme, how much of it shows
+// - Vzhled: the theme (only here; the top bar applies it), the wallpaper of the theme, how much of it shows
 //   through the terminal, the place the sun is counted for in "auto";
 // - Robot: smooth animation, falls asleep after;
 // - Programy: what Velín needs, installed or missing and what stops working without it (Velín's

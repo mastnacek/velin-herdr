@@ -3,7 +3,7 @@
 // identity (label, colour, icon, robot), launch (model, effort, permission mode, tools, hooks,
 // MCP, worktree, budget), the prompt (Markdown editor, Save, back to the original, Diff) and the
 // command a session of the role starts with. It sits in the centre stack like the Kanban
-// (☰ Agenti in the session list, Esc back to the chat). Every write goes through velin-agent into
+// (the Agenti tab above the centre, Esc back to the chat). Every write goes through velin-agent into
 // Velín's own files (~/.velin/roles.json, ~/.velin/roles/prompts), so Velín sees the same roles.
 // A session started after a save gets the change; running ones keep theirs.
 

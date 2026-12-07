@@ -145,62 +145,79 @@
           }
         },
         {
-          "id": "center",
-          "type": "stack",
-          "active": "chat",
+          "id": "main",
+          "type": "column",
+          "gap": 4,
           "children": [
             {
-              "id": "chat",
+              "id": "centre-tabs",
               "type": "block",
+              "size": {
+                "px": 30
+              },
               "content": {
-                "tab": "active",
-                "pane": {
-                  "gap": 8,
+                "mod": "velin-centre"
+              }
+            },
+            {
+              "id": "center",
+              "type": "stack",
+              "active": "chat",
+              "children": [
+                {
+                  "id": "chat",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 8,
+                      "radius": 8,
+                      "background": "background",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "accent"
+                      },
+                      "header": {
+                        "content": {
+                          "mod": "velin-pane"
+                        },
+                        "height": 30,
+                        "position": "top",
+                        "reveal": "always"
+                      },
+                      "lone": true
+                    }
+                  }
+                },
+                {
+                  "id": "kanban",
+                  "type": "block",
                   "radius": 8,
-                  "background": "background",
                   "border": {
                     "width": 1,
                     "color": "border"
                   },
-                  "focus": {
+                  "content": {
+                    "mod": "velin-kanban"
+                  }
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "radius": 8,
+                  "border": {
                     "width": 1,
-                    "color": "accent"
+                    "color": "border"
                   },
-                  "header": {
-                    "content": {
-                      "mod": "velin-pane"
-                    },
-                    "height": 30,
-                    "position": "top",
-                    "reveal": "always"
-                  },
-                  "lone": true
+                  "content": {
+                    "mod": "velin-agents"
+                  }
                 }
-              }
-            },
-            {
-              "id": "kanban",
-              "type": "block",
-              "radius": 8,
-              "border": {
-                "width": 1,
-                "color": "border"
-              },
-              "content": {
-                "mod": "velin-kanban"
-              }
-            },
-            {
-              "id": "agents",
-              "type": "block",
-              "radius": 8,
-              "border": {
-                "width": 1,
-                "color": "border"
-              },
-              "content": {
-                "mod": "velin-agents"
-              }
+              ]
             }
           ]
         },

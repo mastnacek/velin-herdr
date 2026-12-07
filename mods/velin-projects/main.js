@@ -3,11 +3,13 @@
 // for approval there, a dot in the accent when a turn finished unseen; a spinner while someone works.
 // "×" closes a project (after asking), only while more than one is open,
 // a spinner someone works. Click a tab to show the project, "+" opens a folder as a new one.
+// The theme is chosen in Nastavení Velínu (⚙); this bar applies it and lets "auto" follow the sun.
+// Text size is Herdr's zoom (Ctrl+= / Ctrl+- / Ctrl+0).
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, theme, run, pickFolder, keys, window, layout, props, openOverlay, closeOverlay, checking } from "herdr";
-import { AUTO, CYCLE, LABEL, DETAIL, choice, resolved, next, choose, apply, slotNow, look } from "./shared/theme.js";
+import { spaces, theme, run, pickFolder, keys, window, layout, openOverlay, checking } from "herdr";
+import { AUTO, choice, apply, look } from "./shared/theme.js";
 import { glass, load } from "./shared/settings.js";
 
 
@@ -51,60 +53,18 @@ export default class Projects extends View {
   }
 
   init(_props, cx) {
-    if (props()?.menu || checking()) return;
+    if (checking()) return;
     // Show the chosen theme now, and let "auto" follow the sun.
     cx.spawn(async () => { await load(); apply(); });
     cx.timer.every(60000, () => { if (choice() === AUTO) apply(); });
-  }
-
-  // Velín's theme button: a click takes the next theme of Velín's cycle, ▾ lists them with "auto".
-  themeButton(t) {
-    const c = choice();
-    const now = resolved(c);
-    const label = c === AUTO ? `◐ Auto · ${LABEL[now]}` : `◐ ${LABEL[now]}`;
-    const nxt = next(c);
-    const pill = (el) => el.h_full().flex().items_center().cursor_pointer().bg(t.accent).text_color(t.accent_foreground)
-      .hover((st) => st.opacity(0.85));
-    return h_flex().flex_none().h(26).gap(3).items_center().text_size(11.5).font_semibold()
-      .child(pill(div().id("theme-next").px(10).rounded(6))
-        .tooltip(`Motiv: další (${LABEL[nxt]})`)
-        .on_click(() => choose(nxt))
-        .child(label))
-      .child(pill(div().id("theme-menu").px(6).rounded(6))
-        .tooltip("Všechny motivy")
-        .on_click(() => openOverlay({ mod: "velin-projects", props: { menu: "theme" }, kind: "popup", width: 280, height: 236 }))
-        .child(svg("mods/workspace-chrome/chevron-down.svg").size(12)));
-  }
-
-  smallButton(t, id, label, hint, command) {
-    return div().id(id).flex_none().h(26).px(9).flex().items_center().rounded(6).cursor_pointer().text_size(11.5)
-      .bg(t.raised).text_color(t.foreground).hover((st) => st.bg(t.hover))
-      .tooltip(hint).on_click(() => run(command, {})).child(label);
-  }
-
-  // The ▾ popup: "auto" by the sun, then Velín's themes.
-  themeMenu(t) {
-    const c = choice();
-    const p = props();
-    const row = (value, label, detail) => h_flex().id(`tm-${value}`).h(28).px(10).gap(8).items_center().rounded(5).cursor_pointer()
-      .text_size(12.5).text_color(t.foreground).hover((st) => st.bg(t.hover))
-      .on_click(() => { closeOverlay(p.overlay); choose(value); })
-      .child(div().w(12).text_color(t.accent).child(value === c ? "✓" : ""))
-      .child(div().flex_1().truncate().child(label))
-      .child(div().flex_none().text_size(10.5).text_color(t.dim).child(detail));
-    return v_flex().id("theme-menu-root").size_full().p(6).gap(1).bg(t.popover)
-      .child(div().px(10).py(4).text_size(10.5).font_semibold().text_color(t.dim).child("MOTIV"))
-      .child(row(AUTO, "Automaticky podle slunce", `teď: ${LABEL[slotNow()]}`))
-      .children(CYCLE.map((n) => row(n, LABEL[n], DETAIL[n])));
   }
 
   render(cx) {
     const t = theme();
     // a setting changed the look (wallpaper, terminal opacity, place of the sun): show it at once
     const want = JSON.stringify(look());
-    if (!props()?.menu && !checking() && this.look !== undefined && this.look !== want) cx.spawn(async () => apply());
+    if (!checking() && this.look !== undefined && this.look !== want) cx.spawn(async () => apply());
     this.look = want;
-    if (props()?.menu === "theme") return this.themeMenu(t);
     const list = spaces();
     const key = paletteKey();
     return h_flex().id("root").size_full().px(8).gap(4).items_center().bg(glass(t.chrome)).border_b(1).border_color(t.border)
@@ -144,10 +104,6 @@ export default class Projects extends View {
         }))
         .child(svg("mods/workspace-chrome/plus.svg").size(14)))
       .child(div().flex_1())
-      .child(this.themeButton(t))
-      .child(this.smallButton(t, "zoom-out", "A−", "Menší písmo", "app.zoom_out"))
-      .child(this.smallButton(t, "zoom-in", "A+", "Větší písmo", "app.zoom_in"))
-      .child(div().w(6))
       .child(this.toggle(t, "sessions", "panel-left", "Seznam sezení"))
       .child(this.toggle(t, "side", "panel-right", "Boční panel"))
       .child(div().id("palette").flex_none().px(8).text_size(11.5).text_color(t.dim).cursor_pointer()

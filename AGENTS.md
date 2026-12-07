@@ -22,8 +22,9 @@ Postup pro práci na modu: skill `.claude/skills/velin-herdr-mod/SKILL.md`.
 ```
 layouts/velin.json      layout: projekty nahoře, sezení vlevo, terminál uprostřed, boční panel vpravo;
                         volba layoutu jen mezera; ostatní je v dialogu Nastavení Velínu
-mods/velin-projects/    horní lišta: projekty (spaces), motiv (shared/theme.js, auto podle slunce), A− A+, ⚙
-mods/velin-settings/    dialog Nastavení Velínu (vzhled, robot, programy); ukládá shared/settings.js
+mods/velin-projects/    horní lišta: projekty (spaces), panely, paleta, ⚙; uplatní motiv (shared/theme.js, auto podle slunce)
+mods/velin-centre/      záložky nad středem: Chat, SPAI Kanban, Agenti (přepínají stack center)
+mods/velin-settings/    dialog Nastavení Velínu (motiv, vzhled, robot, programy); ukládá shared/settings.js
 mods/velin-sessions/    seznam sezení (Velín SessionList)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
 mods/velin-side/        boční panel: features/avatar (robot), features/sidepanel (kontext, limity,
@@ -42,6 +43,8 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 
 - Mod s více částmi má `features/<slice>/`; slice nesahá do jiného slicu, čistá pravidla jsou v `model/`,
   `main.js` jen skládá (wiring). Komentáře v kódu anglicky, texty v UI česky (slova Velínu).
+- Využij volnost layoutu: ovládání patří tam, kde se věc mění (záložky nad středem, ne tlačítka v seznamu),
+  a co Herdr umí sám (přiblížení, paleta příkazů, Nastavení Herdru), se neduplikuje.
 - Kód pro více modů patří do `shared/` v kořeni repa, ne do jednoho modu: Herdr nedovolí importovat
   mimo složku modu.
 
