@@ -15,7 +15,7 @@ import { showCentre } from "./shared/layout.js";
 import { ROLES, roleColour, mix } from "./shared/roles.js";
 import { section, row, toggle, choices, button, field } from "./shared/ui.js";
 import { Store } from "./features/store.js";
-import { PALETTE, ICONS, ROBOTS, MODELS, EFFORTS, MODES, SOURCE, PROMPT_SOURCE, why, list } from "./model/form.js";
+import { PALETTE, ICONS, ROBOTS, MODELS, EFFORTS, MODES, SOURCE, PROMPT_SOURCE, HOOK_HELP, HOOK_UNKNOWN, why, list } from "./model/form.js";
 
 const MOD = "velin-agents";
 
@@ -240,10 +240,10 @@ export default class Agents extends View {
         field(t, Input.new(this.allowed).text_size(12).text_color(t.foreground)), false, true),
       row(t, "f-denied", "Zakázané", this.hint(r, "disallowedTools", "Enter uloží"),
         field(t, Input.new(this.denied).text_size(12).text_color(t.foreground)), false, true),
-      row(t, "f-hooks", "Hooky", this.hint(r, "hooks", "stráže před každým nástrojem"),
+      row(t, "f-hooks", "Hooky", this.hint(r, "hooks", "stráže před každým nástrojem; co hlídají, řekne bublina nad jménem"),
         h_flex().flex_wrap().gap(6).children(hooks.map((h) => {
           const has = (role.hooks ?? []).includes(h);
-          return h_flex().id(`h-${h}`).gap(6).items_center()
+          return h_flex().id(`h-${h}`).gap(6).items_center().tooltip(HOOK_HELP[h] ?? HOOK_UNKNOWN)
             .child(toggle(t, `hk-${h}`, has, (_e, cx) => this.set(cx, "hooks", has ? role.hooks.filter((x) => x !== h) : [...(role.hooks ?? []), h])))
             .child(div().text_size(11.5).text_color(t.muted).child(h));
         })), false, true),

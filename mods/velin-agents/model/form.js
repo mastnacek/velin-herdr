@@ -34,3 +34,12 @@ export function why(action, row, newId = "", ids = []) {
 
 /** a comma list as typed -> the array of a field */
 export const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
+
+// What each hook guards (Velín's RoleHelp, hook:<name>); a name not in the table: HOOK_UNKNOWN.
+export const HOOK_HELP = {
+  "agent-no-spawn": "Matcher Bash|PowerShell. Blokuje spouštění dalších agentů (claude, agy, pi, codex… nebo velin agent start|send|stop|end) rolí, která není uživatel ani orchestrátor. Zmínka jako argument projde.",
+  "orchestrator-only-git": "Matcher Bash|PowerShell. Blokuje git commit a git push ve všech rolích kromě orchestrátora (a vlastního sezení uživatele).",
+  "kolega-guard": "Matcher .* (každý nástroj). Role kolega jen čte logy sezení z ~/.claude/projects a ~/.pi/agent/sessions; cokoli jiného (Write, Edit, WebFetch, mcp__*…) se blokuje. Blokuje i chyba hooku.",
+  "reviewer-guard": "Matcher .* (každý nástroj). Recenzent jen čte: Read/Grep/Glob, git a textové příkazy jen pro čtení a nejvýš jeden cílený test; Write, Edit, Agent, WebFetch, mcp__*… se blokuje. Blokuje i chyba hooku.",
+};
+export const HOOK_UNKNOWN = "Hook s tímto jménem není v katalogu Velínu: role si jméno drží, ale spuštění selže, dokud hook neexistuje.";
