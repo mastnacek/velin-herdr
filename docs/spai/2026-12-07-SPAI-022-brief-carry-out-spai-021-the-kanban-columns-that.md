@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-021, the Kanban columns that fit and collapse"
 timestamp: 2026-12-07 18:55:13
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-021, sloupce Kanban, které pasují a sbalují se"
+done_evidence: "7a8f99a merge of agent/spai-021 (review Approve, live: empty columns collapse, others share the width, install errors empty)"
 ---
 
 # SPAI-022: Brief: carry out SPAI-021, the Kanban columns that fit and collapse
 
-. Brief: carry out SPAI-021, the Kanban columns that fit and collapse @velin-herdr :agent:coder:
+x Brief: carry out SPAI-021, the Kanban columns that fit and collapse @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-021: the columns of the SPAI Kanban share the width of the tab and a column without cards collapses to a narrow strip.
 BRIEF (coder)
@@ -33,3 +34,6 @@ STEPS:
 5. README.md: if the Kanban row names fixed columns, say that the columns share the width and an empty one collapses.
 REPORT: changed files, the gate output, what you could not check (say plainly that the look and the clicks were not tried), what you did about CHARS, anything done differently and why. Do not commit; propose the commit: feat(kanban): flexible columns, empty columns collapse.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 19:30 (spai) done: 7a8f99a merge of agent/spai-021 (review Approve, live: empty columns collapse, others share the width, install errors empty)

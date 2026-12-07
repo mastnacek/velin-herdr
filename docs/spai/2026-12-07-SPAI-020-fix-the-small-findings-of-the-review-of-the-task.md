@@ -22,3 +22,4 @@ F1 bodyOf/parseHead read a hand-written first line such as `# Overview` or `- it
 
 ## Log
 - 2026-12-07 18:46 (claude-code) Also: in mods/velin-sessions/main.js the line break between the Kolega hover and the next .when(fillPct ...) was lost (one long line); put it back when the file is touched again.
+- 2026-12-07 19:30 (claude-code) Review of SPAI-021, F1 (Minor): collapsing the column that holds the open card leaves the detail pane open for a card that is no longer visible; close the detail in fold() when it collapses the column of the selected card, or accept it.
