@@ -17,6 +17,8 @@ import { showCentre } from "./shared/layout.js";
 export default class Kanban extends View {
   init(_props, cx) {
     this.userOnly = false;
+    // the person's own fold choices per column key (true folded, false open); untouched columns have none
+    try { this.collapsed = JSON.parse(localStorage.getItem("collapsed") ?? "{}"); } catch { this.collapsed = {}; }
     this.selected = null; // the open card (an entry of the list)
     this.doc = null; // its prepared text
     this.focus = cx.focus_handle();
@@ -66,6 +68,12 @@ export default class Kanban extends View {
     this.cx.notify();
   }
 
+  fold(key, value) {
+    this.collapsed = { ...this.collapsed, [key]: value };
+    localStorage.setItem("collapsed", JSON.stringify(this.collapsed));
+    this.cx.notify();
+  }
+
   close() {
     this.selected = null;
     this.doc = null;
@@ -97,6 +105,7 @@ export default class Kanban extends View {
       .child(h_flex().flex_1().min_h(0).gap(0)
         .child(columnsView(t, {
           cols, cs: this.loader.cs, selected: this.selected, pick: (i) => this.pick(i),
+          collapsed: this.collapsed, toggle: (key, value) => this.fold(key, value),
           empty: this.loader.items.length ? empty && count === 0 ? empty : "" : empty,
         }))
         .when(Boolean(this.selected), (el) => el.child(div().flex_none().h_full().p(8).pl(0).child(detail(t, {
