@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../shared/tasks.js", import.meta.url), "utf8")
   .replace(/^import .*$/m, "").replace(/export /g, "");
-const { taskOf, finished, lastLog } = new Function(`${src};return { taskOf, finished, lastLog }`)();
+const { taskOf, finished, lastLog, taskTone, sameFolder } = new Function(`${src};return { taskOf, finished, lastLog, taskTone, sameFolder }`)();
 
 assert.deepEqual(taskOf({ "velin.task": "SPAI-012", "velin.project": "D:/x" }), { id: "SPAI-012", project: "D:/x" });
 assert.equal(taskOf({ "velin.role": "coder" }), null, "label absent");
@@ -23,4 +23,16 @@ assert.deepEqual(lastLog(["a", "b", "c", "d", "e"]), ["c", "d", "e"], "more than
 assert.deepEqual(lastLog(["a", "b", "c"], 1), ["c"]);
 assert.deepEqual(lastLog(null), []);
 assert.deepEqual(lastLog("abc"), [], "not an array");
+const th = { muted: "m", accent: "a", velin_warn: "w", blocked: "b", velin_ok: "o", done: "d", dim: "x" };
+for (const [s, c] of Object.entries({ todo: "m", working: "a", waiting: "w", done: "o", cancelled: "x", idea: "m", note: "m", unknown: "m" })) {
+  assert.equal(taskTone(th, s), c, s);
+}
+assert.equal(taskTone({ ...th, velin_warn: undefined, velin_ok: undefined }, "waiting"), "b", "fallback of waiting");
+assert.equal(taskTone({ ...th, velin_warn: undefined, velin_ok: undefined }, "done"), "d", "fallback of done");
+
+assert.ok(sameFolder("D:\\x\\Repo\\", "d:/x/repo"), "slashes, case, trailing slash");
+assert.ok(sameFolder("/a/b", "/a/b/"));
+assert.ok(!sameFolder("/a/b", "/a/c"));
+assert.ok(!sameFolder("/a/b", "/a/b/c"), "a subfolder is another folder");
+assert.ok(!sameFolder(null, null) && !sameFolder("", undefined), "no folder matches nothing");
 console.log("tasks model ok");

@@ -5,6 +5,7 @@ import { div } from "gpui-kit";
 import { Input } from "gpui-base";
 import { v_flex, h_flex } from "gpui-base";
 import { columnTitle, shownTitle, isUser, wrap, isCollapsed } from "../../model/board.js";
+import { finished, taskTone } from "../../shared/tasks.js";
 
 const COL_W = 236; // the width a column grows to is COL_W + 110; the minimum is 170
 const CHARS = 29; // title characters per line, 12.5 px; a card title is cut to 3 lines, so a narrower column only cuts more
@@ -51,7 +52,7 @@ export function bar(t, ctx) {
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.velin_warn ?? t.blocked).child(error ?? "")));
 }
 
-function card(t, item, key, color, selected, cs, pick) {
+function card(t, item, key, color, selected, cs, pick, workers, show) {
   const lines = wrap(shownTitle(item, cs), CHARS, 3);
   return h_flex().id(`c-${item.id}`).w_full().flex_none().rounded(8).overflow_hidden().cursor_pointer()
     .bg(selected ? t.selected : t.surface).border(1).border_color(selected ? t.accent : t.border)
@@ -63,11 +64,18 @@ function card(t, item, key, color, selected, cs, pick) {
         .child(div().flex_1().min_w(0).truncate().text_size(12).font_semibold().text_color(t.foreground).child(item.id))
         .when(isUser(item), (el) => el.child(div().flex_none().text_size(11).font_semibold().text_color(t.accent).child(":user:"))))
       .child(v_flex().children(lines.map((l) => div().truncate().text_size(12.5).text_color(t.foreground).child(l))))
-      .when(item.tags.length > 0, (el) => el.child(div().truncate().text_size(11).text_color(t.muted).child(item.tags.join(" ")))));
+      .when(item.tags.length > 0, (el) => el.child(div().truncate().text_size(11).text_color(t.muted).child(item.tags.join(" "))))
+      // the sessions an agent works on this card with: a badge each, a click shows the session (not the card)
+      .when(workers.length > 0 && !finished(key), (el) => el.child(h_flex().gap(4).flex_wrap()
+        .children(workers.map((w) => div().id(`w-${item.id}-${w.tab}`).max_w_full().truncate().h(16).px(5).rounded(8).flex().items_center()
+          .text_size(10).font_semibold().cursor_pointer().border_1().border_color(taskTone(t, "working")).text_color(taskTone(t, "working"))
+          .hover((s) => s.opacity(0.8)).tooltip("Ukázat sezení")
+          .on_click((_e, cx) => { cx.stop_propagation?.(); show(w.tab); })
+          .child(`⚙ ${w.name}`))))));
 }
 
 export function columnsView(t, ctx) {
-  const { cols, cs, selected, pick, empty, collapsed, toggle } = ctx;
+  const { cols, cs, selected, pick, empty, collapsed, toggle, workers, show } = ctx;
   if (!cols.some(([, items]) => items.length) && empty) {
     return div().flex_1().p(16).text_size(12.5).text_color(t.dim).child(empty);
   }
@@ -91,6 +99,6 @@ export function columnsView(t, ctx) {
           .child(div().id(`fold-${key}`).flex_none().px(4).rounded(4).cursor_pointer().text_size(12).text_color(t.muted)
             .tooltip("Sbalit sloupec").hover((s) => s.bg(t.hover)).on_click(() => toggle(key, true)).child("▾")))
         .child(v_flex().id(`list-${key}`).flex_1().min_h(0).overflow_y_scrollbar().gap(6).px(6).pb(6)
-          .children(items.map((i) => card(t, i, key, color, selected?.id === i.id, cs, pick))));
+          .children(items.map((i) => card(t, i, key, color, selected?.id === i.id, cs, pick, workers?.[i.id.toUpperCase()] ?? [], show))));
     }));
 }

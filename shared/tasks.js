@@ -12,6 +12,58 @@ export function taskOf(labels) {
 /** A finished task needs no line in the session row. */
 export const finished = (status) => status === "done" || status === "cancelled";
 
+/** The colour of a status: theme names only, with a fallback for another theme. */
+export function taskTone(t, status) {
+  return {
+    todo: t.muted,
+    working: t.accent,
+    waiting: t.velin_warn ?? t.blocked,
+    done: t.velin_ok ?? t.done,
+    cancelled: t.dim,
+    idea: t.muted,
+    note: t.muted,
+  }[status] ?? t.muted;
+}
+
+/** The chip with a task id, border and text in the colour of its status (`div` is gpui-kit's, as in git.js). */
+export function taskChip(div, t, id, status) {
+  const tone = taskTone(t, status);
+  return div().flex_none().h(16).px(5).rounded(8).flex().items_center().text_size(10).font_semibold()
+    .border_1().border_color(tone).text_color(tone).child(id);
+}
+
+/** Whether two folder paths name the same folder: slashes, case and a trailing slash do not matter. */
+export function sameFolder(a, b) {
+  const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return norm(a) !== "" && norm(a) === norm(b);
+}
+
+/** The records of tasks shown in rows and headers: `id|project` -> { status, title } | { error }; the caller reloads. */
+export class TaskCache {
+  constructor() { this.map = {}; }
+
+  static key(id, project) { return `${id}|${project ?? ""}`; }
+
+  get(id, project) { return this.map[TaskCache.key(id, project)]; }
+
+  /** Load `list` ({ id, project }): all of them (`all`), or only those not loaded yet; one load at a time per key. */
+  refresh(list, cx, all) {
+    const seen = new Set();
+    for (const { id, project } of list) {
+      const key = TaskCache.key(id, project);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (this.map[key]?.loading || (!all && this.map[key])) continue;
+      this.map[key] = { ...this.map[key], loading: true };
+      cx.spawn(async (cx) => {
+        try { const k = await loadTask(id, project); this.map[key] = { status: k.status, title: k.title }; }
+        catch (e) { this.map[key] = { error: String(e?.message ?? e) }; }
+        cx.notify();
+      });
+    }
+  }
+}
+
 /** The last n entries of a record's log. */
 export const lastLog = (log, n = 3) => (Array.isArray(log) ? log.slice(-n) : []);
 

@@ -5,7 +5,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState } from "gpui-base";
-import { spaces, panes, theme, run, checking } from "herdr";
+import { spaces, panes, agents, terminals, theme, run, checking } from "herdr";
+import { taskOf, sameFolder } from "./shared/tasks.js";
 import { glass } from "./shared/settings.js";
 import { columns, column } from "./model/board.js";
 import { Loader } from "./features/board/loader.js";
@@ -86,6 +87,20 @@ export default class Kanban extends View {
     else showCentre(run, "chat");
   }
 
+  /** the sessions working on tasks of the shown board: card id (upper case) -> [{ name, tab }] */
+  workers() {
+    const root = this.loader.dir.replace(/\/docs\/spai$/, "");
+    const tabs = spaces().flatMap((s) => s.tabs);
+    const map = {};
+    for (const k of terminals()) {
+      const task = taskOf(k.labels);
+      const tab = task && agents().find((a) => a.address === k.address)?.tab;
+      if (!tab || !sameFolder(task.project, root)) continue;
+      (map[task.id.toUpperCase()] ??= []).push({ name: k.name || tabs.find((x) => x.id === tab)?.name || task.id, tab });
+    }
+    return map;
+  }
+
   render(cx) {
     const t = theme();
     const space = spaces().find((s) => s.active);
@@ -105,6 +120,8 @@ export default class Kanban extends View {
       .child(h_flex().flex_1().min_h(0).gap(0)
         .child(columnsView(t, {
           cols, cs: this.loader.cs, selected: this.selected, pick: (i) => this.pick(i),
+          workers: this.workers(),
+          show: (tab) => { run("tab.select", { id: tab }); showCentre(run, "chat"); },
           collapsed: this.collapsed, toggle: (key, value) => this.fold(key, value),
           empty: this.loader.items.length ? empty && count === 0 ? empty : "" : empty,
         }))
