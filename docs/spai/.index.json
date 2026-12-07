@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 17:58:57",
-  "lastId": "SPAI-011",
+  "lastUpdated": "2026-12-07 18:01:37",
+  "lastId": "SPAI-013",
   "records": [
     {
       "id": "SPAI-001",
@@ -167,6 +167,37 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-011-the-approval-hook-velin-agent-hook-approve-is-a.md"
+    },
+    {
+      "id": "SPAI-012",
+      "title": "Take an agent's role from its hc label velin.role (robot, colour)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:00:42",
+      "tags": [
+        "ui",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-012-take-an-agents-role-from-its-hc-label-velinrole.md"
+    },
+    {
+      "id": "SPAI-013",
+      "title": "Brief: carry out SPAI-009 and SPAI-012",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:01:37",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-013-brief-carry-out-spai-009-and-spai-012.md"
     }
   ]
 }
