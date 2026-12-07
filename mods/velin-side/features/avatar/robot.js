@@ -1,5 +1,5 @@
 // Slice avatar (Velín's features/avatar, RobotAvatar): the robot ("Kolega") that lives by the
-// agent's state, played from Velín's sprite sheets (sheets/, made by tools/robot.sh): the default
+// agent's state, played from Velín's sprite sheets (sheets/, made by tools/robot.mjs): the default
 // robot or a role's own (coder, tester, reviewer, advisor, kolega).
 //
 // Sequences: idle, event, read, think, blocked, done, error, sleep (loops), wake and ride (once, then

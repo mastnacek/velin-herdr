@@ -36,8 +36,8 @@ agent/                  velin-agent.mjs (Node): vrstvy rolí Velínu, `launch <r
                         `roles`, `prompt`, šablony hc; control-prompt.md pro orchestrátora
 shared/                 kód a ikony pro všechny mody (settings.js, theme.js, git.js, roles.js, layout.js, icons/); install.sh je kopíruje
                         do shared/ každého modu
-themes/velin-*.json     motivy, generuje tools/themes.py z palet Velínu (needitovat ručně)
-tools/                  themes.py, contrast.py, robot.sh, palette.py, herdr-docs.sh
+themes/velin-*.json     motivy, generuje tools/themes.mjs z palet Velínu (needitovat ručně)
+tools/                  themes.mjs, contrast.mjs, robot.mjs, palette.mjs (Node), herdr-docs.sh
 claude/                 statusline a hook pro Claude Code (zdroj dat bočního panelu)
 ```
 
@@ -59,7 +59,7 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
   pro edit/read/search/run/other, `velin_role_<role>`, `velin_spark` jako druhý akcent). Nikdy hex v modu.
   Vždy s náhradou pro cizí motiv: `t.velin_warn ?? t.blocked`.
 - **Přehledné a barevné, ne pouťová atrakce.** Barva jen tam, kde něco znamená (stav, druh, role, akce);
-  plochy v barvách motivu. Po změně motivů `python3 tools/themes.py && python3 tools/contrast.py` musí
+  plochy v barvách motivu. Po změně motivů `node tools/themes.mjs && node tools/contrast.mjs` musí
   skončit „0 pairs below their minimum“.
 - **Animuj nativně** (`.frames`, `.spin`, `.loop`, `.transition`). Časovač, který překresluje, jen když je
   potřeba a okno je vidět (robot: volba „Plynulý robot“, `window()?.visible`, skrytý panel).
@@ -106,5 +106,5 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 ./install.sh --no-switch                      # zkopíruje a spustí herdr-app check na každý mod
 herdr-app status | jq -c .errors              # musí být []
 herdr-app shot /tmp/…/okno.png                # snímek okna (dvakrát, viz výše)
-python3 tools/contrast.py                     # po změně barev
+node tools/contrast.mjs                       # po změně barev
 ```

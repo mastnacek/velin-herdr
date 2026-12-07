@@ -27,7 +27,7 @@ záludnosti: `AGENTS.md` v kořeni repa. API Herdru: `docs/herdr/`.
 - Kam: mod podle obrazovky (`mods/velin-*`); uvnitř `features/<slice>/` (+ `model/` pro čistá pravidla),
   `shared/` pro pomocníky modu, `main.js` jen skládá. Kód pro více modů do `shared/` v kořeni repa.
 - Barvy jen přes `theme()` s náhradou: `t.velin_warn ?? t.blocked`. Nová barevná role = změna
-  `tools/themes.py` (ne ručně v `themes/*.json`), pak `python3 tools/themes.py`.
+  `tools/themes.mjs` (ne ručně v `themes/*.json`), pak `node tools/themes.mjs`.
 - Barva jen tam, kde nese význam (stav, druh nástroje, role, akce). Plochy v barvách motivu.
 - Volba pro uživatele = `options` v `layouts/velin.json` (switch / choice, popis česky), mod ji čte
   `layoutOptions().<klíč>`; vzhled uzlů mění `set`.
@@ -38,7 +38,7 @@ záludnosti: `AGENTS.md` v kořeni repa. API Herdru: `docs/herdr/`.
 ```sh
 ./install.sh --no-switch            # check každého modu; chyba = mod se nenačetl
 herdr-app status | jq -c .errors    # []
-python3 tools/contrast.py           # po změně barev: 0 pairs below their minimum
+node tools/contrast.mjs             # po změně barev: 0 pairs below their minimum
 herdr-app shot "$SCRATCH/a.png"; sleep 1; herdr-app shot "$SCRATCH/a.png"   # podívej se na výsledek
 ```
 
