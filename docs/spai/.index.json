@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 19:44:11",
+  "lastUpdated": "2026-12-07 20:10:55",
   "lastId": "SPAI-024",
   "records": [
     {
@@ -343,8 +343,8 @@
       "id": "SPAI-023",
       "title": "Show clearly on which SPAI task an agent works: a chip in its row, in the pane header and a session badge on the Kanban card",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 19:43:54",
       "tags": [
         "ui",
@@ -359,8 +359,8 @@
       "id": "SPAI-024",
       "title": "Brief: carry out the SPAI task chips (row, pane header, Kanban badge)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 19:44:11",
       "tags": [
         "agent",

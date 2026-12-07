@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out the SPAI task chips (row, pane header, Kanban badge)"
 timestamp: 2026-12-07 19:44:11
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis: proveďte úkoly SPAI pro čipy (řádek, záhlaví panelu, Kanban štítek)"
+done_evidence: "bb6d552 merge of agent/task-chip (review Needs fixes then fixed: badge colour, header shrink, hidden-window timers; live: chip in row and header, Kanban badges, install errors empty)"
 ---
 
 # SPAI-024: Brief: carry out the SPAI task chips (row, pane header, Kanban badge)
 
-. Brief: carry out the SPAI task chips (row, pane header, Kanban badge) @velin-herdr :agent:coder:
+x Brief: carry out the SPAI task chips (row, pane header, Kanban badge) @velin-herdr :agent:coder:
 
 Brief of the coder for the SPAI task that makes the task of an agent unmistakable: a chip in the session row, a chip in the pane header, a badge on the Kanban card. SPAI-021 (the Kanban columns) is already merged: work on top of main.
 BRIEF (coder)
@@ -34,3 +35,6 @@ STEPS:
 6. README.md: update the rows of the session list, the pane header and the Kanban in the style of the others.
 REPORT: changed files, the gate output, what you could not check (say plainly that the look and the clicks were not tried), anything done differently and why. Do not commit; propose the commit: feat(task): the task of an agent in its row, in the pane header and on the Kanban card.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 20:10 (spai) done: bb6d552 merge of agent/task-chip (review Needs fixes then fixed: badge colour, header shrink, hidden-window timers; live: chip in row and header, Kanban badges, install errors empty)
