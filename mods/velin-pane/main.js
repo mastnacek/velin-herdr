@@ -91,7 +91,11 @@ export default class VelinPane extends View {
         .bg(t[color] + "26").text_size(10.5).font_semibold().text_color(t[color])
         .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t.velin_spark ?? t[color]).spin(900)))
         .child(word)))
-      .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(folder(p.cwd)))
+      // the folder the program runs in: a folder icon, the path (~ for home), the whole path in the tooltip
+      .child(h_flex().id(`vp-cwd-${pane}`).flex_1().min_w(0).gap(5).items_center().text_color(t.muted)
+        .when(Boolean(p.cwd), (el) => el.tooltip(`Složka: ${p.cwd}`)
+          .child(svg("mods/workspace-chrome/folder.svg").size(12).flex_none().text_color(t.dim)))
+        .child(div().min_w(0).truncate().child(folder(p.cwd))))
       .when(Boolean(g), (el) => el.child(chip(div, t, g)))
       .when(!g && Boolean(p.branch), (el) => el.child(h_flex().flex_none().gap(4).items_center().text_size(11).text_color(t.muted)
         .child(svg("mods/workspace-chrome/git-branch.svg").size(11))

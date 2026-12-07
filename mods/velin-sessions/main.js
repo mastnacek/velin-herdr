@@ -227,18 +227,21 @@ export default class Sessions extends View {
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
           .when(status !== "working", (e) => e.opacity(0.55))))
       .child(main)
-      .when(open && Boolean(agent), (el) => el.child(this.details(t, s, fillPct, fillColor)));
+      .when(open && Boolean(agent), (el) => el.child(this.details(t, s, fillPct, pane?.cwd)));
   }
 
-  /** the folded part of a session: model and effort, context in tokens, cost and lines */
-  details(t, s, fillPct, fillColor) {
+  /** the folded part of a session: folder, model and effort, context in tokens, cost and lines */
+  details(t, s, fillPct, cwd) {
     const line = (label, value, tip) => h_flex().min_w(0).gap(8).text_size(11)
       .when(Boolean(tip), (el) => el.id(`d-${label}`).tooltip(tip))
       .child(div().flex_none().w(46).text_color(t.dim).child(label))
       .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(value));
     const cw = s?.context_window;
     const cost = s?.cost;
+    const h = home();
+    const where = cwd === h ? "~" : cwd?.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
     const rows = [
+      cwd ? line("složka", where, cwd) : null,
       s?.model?.display_name ? line("model", [s.model.display_name, s.effort?.level ? `effort ${EFFORT[s.effort.level] ?? s.effort.level}` : null].filter(Boolean).join(" · ")) : null,
       cw?.total_input_tokens != null ? line("kontext", `${kilo(cw.total_input_tokens)} / ${kilo(cw.context_window_size)} tokenů`,
         `Tokeny z celého okna. ${fillPct != null ? `${Math.round(fillPct)} % nahoře je` : "Procento je"} z okna automatického zhuštění, jako /context v Claude Code.`) : null,
