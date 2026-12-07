@@ -23,6 +23,7 @@ export const DEFAULTS = {
   terminalOpacity: 0.78, // with the wallpaper: how much the theme's background covers it behind the terminal
   robot: true, // smooth robot (frame timer)
   robotSleep: 5, // minutes of quiet before the robot falls asleep (0 = never)
+  focusOnApproval: true, // show the terminal of an agent or the orchestrator that waits for approval
   place: "praha",
   lat: 50.08,
   lon: 14.42,

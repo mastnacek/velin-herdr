@@ -18,6 +18,16 @@ export const stateOf = (t) => (typeof t.status === "object" && t.status ? t.stat
 export const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 export const inside = (dir, root) => { const d = norm(dir), r = norm(root); return d === r || d.startsWith(`${r}/`); };
 
+/** Show the pane of a terminal in Herdr, when the setting focusOnApproval is not false. Never throws: a convenience. */
+export function focusTerminal(address) {
+  try {
+    if (!address) return;
+    const app = process.env.HERDR_APP_HOME || join(homedir(), ".config", "herdr-app");
+    if (readJson(join(app, "velin", "settings.json"))?.focusOnApproval === false) return;
+    spawnSync("herdr-app", ["do", "pane.focus", "--terminal", address], { encoding: "utf8", windowsHide: true });
+  } catch {}
+}
+
 /** The live terminals, or null when hc cannot be asked (then conclude nothing). */
 export function terminals() {
   const r = hc(["ls", "--json"]);

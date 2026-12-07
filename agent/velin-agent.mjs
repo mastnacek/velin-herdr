@@ -26,6 +26,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { focusTerminal } from "./watch-lib.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -661,6 +662,7 @@ function approveHook() {
     }
     return `${id}: (záznam se nepodařilo načíst)`;
   });
+  focusTerminal(process.env.HC_TERMINAL_ID); // show the terminal that waits for the person
   process.stdout.write(JSON.stringify({ hookSpecificOutput: {
     hookEventName: "PreToolUse", permissionDecision: "ask",
     permissionDecisionReason: `${what}. Schvaluje člověk.${briefs.length ? `\n${briefs.join("\n")}` : ""}`,

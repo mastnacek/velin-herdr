@@ -7,7 +7,7 @@
 // the parent as ONE message, only while the parent is idle: a working parent gets them after its turn,
 // together. The end of a child is already noted by hc itself (`<hc>NAME exited ...</hc>`).
 
-import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine } from "./watch-lib.mjs";
+import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine, focusTerminal } from "./watch-lib.mjs";
 
 const PARENT = process.argv[2];
 if (!PARENT) { console.error("parent-watch <parent-terminal>"); process.exit(2); }
@@ -41,6 +41,7 @@ for (let gone = 0;;) {
         } else if (state === "blocked" && c.state !== "blocked") {
           const msg = typeof t.status === "object" && t.status?.msg ? t.status.msg : "čeká na schválení";
           lines.push(`BLOCKED ${c.name}: ${msg}`); last = now;
+          focusTerminal(t.address);
         }
       }
       c.state = state;
