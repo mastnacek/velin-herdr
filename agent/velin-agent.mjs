@@ -33,7 +33,10 @@ const USER_FILE = join(VELIN_HOME, "roles.json");
 const USER_PROMPTS = join(VELIN_HOME, "roles", "prompts");
 const APP = process.env.HERDR_APP_HOME || join(HOME, ".config", "herdr-app");
 const CACHE = join(HOME, ".cache", "velin-herdr");
-const TEMPLATES = join(process.env.XDG_CONFIG_HOME || join(HOME, ".config"), "herdr-core", "templates");
+// On Windows herdr-core reads templates from %APPDATA%\herdr-core\templates (next to its config.toml), not ~/.config.
+const TEMPLATES = process.platform === "win32" && process.env.APPDATA
+  ? join(process.env.APPDATA, "herdr-core", "templates")
+  : join(process.env.XDG_CONFIG_HOME || join(HOME, ".config"), "herdr-core", "templates");
 const ME = realpathSync(fileURLToPath(import.meta.url));
 const HERE = dirname(ME);
 const ROLES_DIR_TOKEN = "{ROLES_DIR}";
