@@ -21,6 +21,7 @@ import { Avatar } from "./features/avatar/robot.js";
 import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
 import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
+import { taskOf, finished, loadTask } from "./shared/tasks.js";
 
 const MOD = "velin-sessions";
 // Velín's kinds of tool: their icon (Lucide), as in the side panel
@@ -84,13 +85,44 @@ export default class Sessions extends View {
     }
     this.avatar.start(cx);
     // the elapsed time ticks every second, as in Velín; not while the window is not presented
-    cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); });
+    // (it also picks up the task of a new agent within a second: timers live in init, a spawn in render does not run)
+    this.tasks = {}; // the SPAI tasks of the shown space's agents: `id|project` -> { status, title } or { error }
+    cx.timer.every(1000, (cx) => { if (window()?.visible !== false) { this.refreshTasks(cx, false); cx.notify(); } });
     this.readAll(cx);
     // the Kolega's notes of the shown project: the badge `★ n` on its row counts the unopened ones
     this.insights = { project: "", count: 0 };
     this.hovered = null;
     cx.timer.every(8000, (cx) => this.refreshInsights(cx));
     this.refreshInsights(cx);
+    cx.timer.every(15000, (cx) => this.refreshTasks(cx, true));
+    this.refreshTasks(cx, true);
+  }
+
+  /** the task of an agent's terminal; never for the Kolega's row */
+  taskFor(tab, agent) {
+    const labels = terminals().find((k) => k.address === agent.address)?.labels;
+    if (labels?.["velin.role"] === "kolega" || /kolega/i.test(tab.name)) return null;
+    const task = taskOf(labels);
+    return task && { ...task, key: `${task.id}|${task.project ?? ""}` };
+  }
+
+  /** load the tasks of the shown space's agents: all of them (`all`), or only those not loaded yet */
+  refreshTasks(cx, all) {
+    const space = spaces().find((s) => s.active);
+    const seen = new Set();
+    for (const tab of space?.tabs ?? []) {
+      const agent = agents().find((a) => a.tab === tab.id);
+      const task = agent && this.taskFor(tab, agent);
+      if (!task || seen.has(task.key)) continue;
+      seen.add(task.key);
+      if (this.tasks[task.key]?.loading || (!all && this.tasks[task.key])) continue;
+      this.tasks[task.key] = { ...this.tasks[task.key], loading: true };
+      cx.spawn(async (cx) => {
+        try { const k = await loadTask(task.id, task.project); this.tasks[task.key] = { status: k.status, title: k.title }; }
+        catch (e) { this.tasks[task.key] = { error: String(e?.message ?? e) }; }
+        cx.notify();
+      });
+    }
   }
 
   refreshInsights(cx) {
@@ -109,14 +141,15 @@ export default class Sessions extends View {
     });
   }
 
-  /** the popup with the notes, after the pointer rests 400 ms on the Kolega's row (Velín's KolegaHover) */
-  hover(tabId, on, cx) {
+  /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `popup()` gives its overlay, or null */
+  hover(tabId, on, cx, popup) {
     this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
     if (!on || this.shownFor === tabId) { if (!on) this.shownFor = null; return; }
     cx.timer.after(400, () => {
-      if (this.hovered !== tabId || this.shownFor === tabId || !this.insights.project) return;
+      const overlay = this.hovered === tabId && this.shownFor !== tabId ? popup() : null;
+      if (!overlay) return;
       this.shownFor = tabId;
-      openOverlay({ mod: "velin-insights", kind: "popup", props: { project: this.insights.project } });
+      openOverlay({ kind: "popup", ...overlay });
     });
   }
 
@@ -200,6 +233,10 @@ export default class Sessions extends View {
     const title = tab.named ? tab.name : agent?.title || pane?.title || tab.name;
     const label = agent ? terminals().find((k) => k.address === agent.address)?.labels?.["velin.role"] : undefined;
     const role = agent ? roleOf([tab.name, agent.pane_name], first, label) : null;
+    // the SPAI task, until it is finished: `SPAI-012 · title` (the id alone while the title loads)
+    const task = agent ? this.taskFor(tab, agent) : null;
+    const rec = task ? this.tasks?.[task.key] : null;
+    const taskLine = task && !finished(rec?.status) ? rec?.title ? `${task.id} · ${rec.title}` : task.id : null;
     const color = role ? roleColour(t, role) : t.border;
     const sel = tab.active;
     const rowBg = sel ? t.selected : t.chrome; // the theme's own selection, so the row fits the theme
@@ -244,7 +281,12 @@ export default class Sessions extends View {
             .child(svg(KIND_ICON[bot.kind]).size(10).text_color(t[`velin_${bot.kind}`] ?? t.muted))))
           .child(div().flex_1())
           .when(fillPct != null, (el) => el.child(div().flex_none().font_semibold()
-            .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`)))))
+            .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`))))
+        .when(Boolean(taskLine), (el) => el.child(div().id(`task-${tab.id}`).min_w(0).truncate().text_size(10.5).text_color(t.muted)
+          .cursor_pointer().hover((st) => st.text_color(t.foreground)).tooltip("Záznam úkolu")
+          // a click here opens the record, not the session (as the fold button)
+          .on_click((_e, cx) => { cx.stop_propagation?.(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
+          .child(taskLine))))
       .when(role === "kolega" && (this.insights?.count ?? 0) > 0, (el) => el.child(div().id(`ins-${tab.id}`).flex_none().h(18).px(6).rounded(9)
         .bg(t.velin_spark_bg ?? t.raised).text_size(11).font_semibold().text_color(t.velin_spark ?? t.accent)
         .flex().items_center().tooltip("Nepřečtené postřehy kolegy k projektu").child(`★ ${this.insights.count}`)))
@@ -258,8 +300,8 @@ export default class Sessions extends View {
       .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
-      .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx)))
-      .when(fillPct != null && hex(fillColor), (el) => el
+      .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
+        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))

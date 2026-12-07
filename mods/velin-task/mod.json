@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Velín · záznam úkolu",
+  "overlay": { "width": 520, "height": 0.6 },
+  "palette": [{ "title": "Záznam úkolu sezení", "command": "mod.open", "args": { "name": "velin-task" }, "words": "ukol task spai zaznam sezeni" }]
+}

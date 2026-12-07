@@ -26,6 +26,7 @@ mods/velin-projects/    horní lišta: projekty (spaces), panely, paleta, ⚙; u
 mods/velin-centre/      záložky nad středem: Chat, SPAI Kanban, Agenti (přepínají stack center)
 mods/velin-settings/    dialog Nastavení Velínu (motiv, vzhled, robot, programy); ukládá shared/settings.js
 mods/velin-sessions/    seznam sezení (Velín SessionList) s kontextem v čipech; nahoře robot (features/avatar)
+mods/velin-task/        okno se záznamem SPAI úkolu sezení (hover nad řádkem agenta spuštěného s --task; shared/tasks.js)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
 mods/velin-side/        boční panel: features/sidepanel (akce agenta, limity, info, MCP, skilly)
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
