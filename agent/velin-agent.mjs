@@ -21,7 +21,7 @@
 //   templates                          Herdr templates velin-<role> (hc run velin-coder "task")
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, unlinkSync, chmodSync, statSync, realpathSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -517,6 +517,18 @@ function templates() {
   return { ok: true, templates: made };
 }
 
+// Velín starts the Kolega with the first agent of a project; here with the orchestrator, one per
+// project folder ("kolega-<folder>"). Idempotent: a live one is left alone. NO_KOLEGA=1 or a switched-off
+// kolega role skips it. Detached, so the orchestrator's own start does not wait for it.
+function ensureKolega(cwd) {
+  if (process.env.NO_KOLEGA || !process.env.HC_TERMINAL_ID) return;
+  const name = `kolega-${(cwd.split(/[\/]/).filter(Boolean).pop() || "home").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`.slice(0, 32);
+  const live = JSON.parse(hc(["ls", "--json"], false).stdout || "{}").terminals || [];
+  if (live.some((t) => t.name === name && t.state === "live")) return;
+  spawn(process.execPath, [ME, "agent", "start", name, "--role", "kolega", "--cwd", cwd, "--notify", "none"],
+    { detached: true, stdio: "ignore" }).unref();
+}
+
 function main(argv) {
   const args = [...argv];
   const cmd = args.shift();
@@ -527,6 +539,7 @@ function main(argv) {
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
       const p = plan(id, process.cwd(), opt(args, "--model"));
       if (cmd === "argv") out({ ok: true, ...p });
+      if (id === "orchestrator" || catalog().merged.roles?.[id]?.orchestrator) { try { ensureKolega(p.cwd); } catch {} }
       // Node cannot exec: run claude with the terminal and pass its exit code on. Ctrl+C and Ctrl+\ are
       // claude's (the whole process group gets them): with a handler Node does not end and orphan it.
       for (const sig of ["SIGINT", "SIGQUIT", "SIGTSTP"]) process.on(sig, () => {});
