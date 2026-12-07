@@ -62,8 +62,9 @@ export default class Insights extends View {
     return v_flex().id("insights").size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
-        .child(div().flex_1().text_size(13).font_semibold().text_color(t.foreground).child("Postřehy kolegy k tomuto projektu"))
-        .child(div().text_size(11).text_color(t.dim).child("Esc")))
+        .child(div().flex_none().w(28)) // as wide as "Esc": keeps the title in the middle
+        .child(div().flex_1().text_center().text_size(13).font_semibold().text_color(t.foreground).child("Postřehy kolegy k tomuto projektu"))
+        .child(div().flex_none().w(28).text_right().text_size(11).text_color(t.dim).child("Esc")))
       .child(div().flex_1().min_h(0).overflow_y_scrollbar()
         .child(v_flex().w_full().gap(2)
           .when(this.notes === null, (el) => el.child(div().p(8).text_color(t.dim).child("Načítám…")))
