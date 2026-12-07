@@ -26,6 +26,8 @@ const ask = [
   'node "C:/Users/u/.config/herdr-app/velin/agent/velin-agent.mjs" agent send x hello',
   'velin-agent agent st""art x --role coder',
   'velin-""agent agent start x --role coder',
+  ";velin-agent agent start x --role coder",
+  "(velin-agent agent send x hi)",
 ];
 const pass = [
   "velin-agent agent start r --role reviewer",
@@ -43,6 +45,10 @@ const deny = [
   "velin-agent agent end x",
   "node C:/a/velin-agent.mjs agent start x --role coder",
   "hc run velin-coder task",
+  ";velin-agent agent end x",
+  "true&&velin-agent agent end x",
+  "(velin-agent agent end x)",
+  "echo|velin-agent agent stop x",
 ];
 const allow = [
   "git -C D:/x/velin-herdr log --grep 'agent end'",

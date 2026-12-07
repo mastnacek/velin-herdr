@@ -599,7 +599,7 @@ const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0
 // Shared by both hooks: `velin` counts only as the program word (velin, velin-agent, velin-agent.mjs, velin.cmd,
 // also at the end of a path) that is followed by the `agent` subcommand. Not as a part of another word
 // (velin-herdr) and not as a folder in a path (velin/docs).
-const VELIN_PROGRAM = String.raw`(?:^|[\s"'/\\])velin(?:-agent)?(?:\.mjs|\.cmd)?["']?\s+`;
+const VELIN_PROGRAM = String.raw`(?<![\w-])velin(?:-agent)?(?:\.mjs|\.cmd)?["']?\s+`;
 const VELIN_AGENT = new RegExp(`${VELIN_PROGRAM}agent\\b`);
 
 // A small shell tokenizer: words with quotes removed, or null when the line holds anything a regex cannot judge
