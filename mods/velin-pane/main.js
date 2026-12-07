@@ -5,7 +5,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, terminals, props, run, theme, home, hc, openOverlay, checking } from "herdr";
+import { panes, terminals, props, run, theme, home, hc, openOverlay, checking, window } from "herdr";
 import { GitReader, chip } from "./shared/git.js";
 import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
 
@@ -49,6 +49,7 @@ export default class VelinPane extends View {
   }
 
   readTask(cx, all) {
+    if (window()?.visible === false) return;
     const task = this.taskHere();
     if (task) this.tasks.refresh([task], cx, all);
   }
@@ -112,7 +113,7 @@ export default class VelinPane extends View {
         .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t.velin_spark ?? t[color]).spin(900)))
         .child(word)))
       // the SPAI task: its chip and title; a click opens the record (not the pane focus)
-      .when(showTask, (el) => el.child(h_flex().id(`vp-task-${pane}`).flex_none().max_w(320).min_w(0).gap(6).items_center().cursor_pointer()
+      .when(showTask, (el) => el.child(h_flex().id(`vp-task-${pane}`).flex_shrink_1().max_w(320).min_w(0).gap(6).items_center().cursor_pointer()
         .hover((s) => s.opacity(0.8)).tooltip("Záznam úkolu")
         .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
         .child(taskChip(div, t, task.id, rec?.status))

@@ -5,7 +5,7 @@ import { div } from "gpui-kit";
 import { Input } from "gpui-base";
 import { v_flex, h_flex } from "gpui-base";
 import { columnTitle, shownTitle, isUser, wrap, isCollapsed } from "../../model/board.js";
-import { finished } from "../../shared/tasks.js";
+import { finished, taskTone } from "../../shared/tasks.js";
 
 const COL_W = 236; // the width a column grows to is COL_W + 110; the minimum is 170
 const CHARS = 29; // title characters per line, 12.5 px; a card title is cut to 3 lines, so a narrower column only cuts more
@@ -68,7 +68,7 @@ function card(t, item, key, color, selected, cs, pick, workers, show) {
       // the sessions an agent works on this card with: a badge each, a click shows the session (not the card)
       .when(workers.length > 0 && !finished(key), (el) => el.child(h_flex().gap(4).flex_wrap()
         .children(workers.map((w) => div().id(`w-${item.id}-${w.tab}`).max_w_full().truncate().h(16).px(5).rounded(8).flex().items_center()
-          .text_size(10).font_semibold().cursor_pointer().border_1().border_color(t.velin_warn ?? t.blocked).text_color(t.velin_warn ?? t.blocked)
+          .text_size(10).font_semibold().cursor_pointer().border_1().border_color(taskTone(t, "working")).text_color(taskTone(t, "working"))
           .hover((s) => s.opacity(0.8)).tooltip("Ukázat sezení")
           .on_click((_e, cx) => { cx.stop_propagation?.(); show(w.tab); })
           .child(`⚙ ${w.name}`))))));
