@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-016, the SPAI task in the session row"
 timestamp: 2026-12-07 18:11:40
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-016, úkol SPAI v řádku sezení"
+done_evidence: "d6eea3c merge of agent/spai-016 (3 reviews, live: task line, popup with Markdown and chips, Kanban unchanged, install errors empty)"
 ---
 
 # SPAI-017: Brief: carry out SPAI-016, the SPAI task in the session row
 
-. Brief: carry out SPAI-016, the SPAI task in the session row @velin-herdr :agent:coder:
+x Brief: carry out SPAI-016, the SPAI task in the session row @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-016 (the tasks slice of Velín): the row of an agent shows the task it works on, a hover popup shows the record.
 BRIEF (coder)
@@ -33,3 +34,6 @@ STEPS:
 5. README.md: one table row for the popup and the task line (Czech, in the style of the other rows). AGENTS.md: one line `mods/velin-task/ ...` in the structure list.
 REPORT: changed files, the output of the gate, what you could not check (say plainly that the live look and the hover were not tried), anything in the brief you did differently and why. Do not commit; propose the commit: feat(sessions): the SPAI task of an agent in its row and in a hover popup.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 18:46 (spai) done: d6eea3c merge of agent/spai-016 (3 reviews, live: task line, popup with Markdown and chips, Kanban unchanged, install errors empty)

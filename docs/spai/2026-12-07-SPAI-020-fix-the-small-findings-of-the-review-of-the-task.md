@@ -1,0 +1,24 @@
+---
+type: Todo
+title: "Fix the small findings of the review of the task popup (SPAI-016, SPAI-018)"
+timestamp: 2026-12-07 18:45:46
+status: todo
+source: claude-code
+tags: [ui, bug]
+facets:
+  priority: low
+  project: velin-herdr
+  project_path: D:/01_programovani/velin-herdr
+spai_symbol: '.'
+lang: en
+title_cs: "Opravit drobné nálezy z revize popupu úkolu (SPAI-016, SPAI-018)"
+---
+
+# SPAI-020: Fix the small findings of the review of the task popup (SPAI-016, SPAI-018)
+
+. Fix the small findings of the review of the task popup (SPAI-016, SPAI-018) !low @velin-herdr :ui:bug:
+
+F1 bodyOf/parseHead read a hand-written first line such as `# Overview` or `- item` as the SPAI line and drop it; require a SPAI marker (!, @, :tag:) or accept the limit with a comment. F2 a click on a link to a record that does not exist (SPAI-999 named in the text) leaves the popup with only the error and the 2 s timer retries forever; keep the previous record on a failed follow, or add a back link. F3 follow() sets busy=false while an old reload runs, so the next tick may start a second spai show; use a request counter. Also not done: code highlighting in TextView.markdown (the API has no option; only highlight_range).
+
+## Log
+- 2026-12-07 18:46 (claude-code) Also: in mods/velin-sessions/main.js the line break between the Kolega hover and the next .when(fillPct ...) was lost (one long line); put it back when the file is touched again.

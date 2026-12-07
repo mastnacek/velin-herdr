@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 18:11:40",
-  "lastId": "SPAI-017",
+  "lastUpdated": "2026-12-07 18:46:49",
+  "lastId": "SPAI-020",
   "records": [
     {
       "id": "SPAI-001",
       "title": "Move the history, notify and tasks slices of Velín into Herdr",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "working",
+      "symbol": "/",
       "timestamp": "2026-12-07 17:37:00",
       "tags": [
         "migration",
@@ -235,8 +235,8 @@
       "id": "SPAI-016",
       "title": "Show the SPAI task of an agent in its session row, with the record in a hover popup",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 18:11:36",
       "tags": [
         "migration",
@@ -251,8 +251,8 @@
       "id": "SPAI-017",
       "title": "Brief: carry out SPAI-016, the SPAI task in the session row",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 18:11:40",
       "tags": [
         "agent",
@@ -261,6 +261,53 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-017-brief-carry-out-spai-016-the-spai-task-in-the.md"
+    },
+    {
+      "id": "SPAI-018",
+      "title": "Brief: carry out SPAI-016 follow-up, the task popup as Markdown with SPAI colours",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 18:20:55",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-018-brief-carry-out-spai-016-follow-up-the-task-popup.md"
+    },
+    {
+      "id": "SPAI-019",
+      "title": "The task record opens by a click on the task line of an agent card, not on hover",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 18:45:01",
+      "tags": [
+        "agent",
+        "coder",
+        "ui"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-019-the-task-record-opens-by-a-click-on-the-task-line.md"
+    },
+    {
+      "id": "SPAI-020",
+      "title": "Fix the small findings of the review of the task popup (SPAI-016, SPAI-018)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 18:45:46",
+      "tags": [
+        "ui",
+        "bug"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-020-fix-the-small-findings-of-the-review-of-the-task.md"
     }
   ]
 }
