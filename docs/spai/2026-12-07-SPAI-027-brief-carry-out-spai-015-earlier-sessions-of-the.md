@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)"
 timestamp: 2026-12-07 20:27:46
-status: working
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '/'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: proveďte SPAI-015, dřívější sezení složky a obnovení jednoho (bez exportu)"
+done_evidence: "2a155b4 merge of agent/history (review Approve, fixes done; live: the list of 14 sessions, kinds, running marked, resume of an old session opened its history, install errors empty)"
 ---
 
 # SPAI-027: Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)
 
-/ Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export) @velin-herdr :agent:coder:
+x Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export) @velin-herdr :agent:coder:
 
 Brief of the coder for SPAI-015, reduced by the person to history and resuming; the export of a conversation is NOT part of it.
 BRIEF (coder)
@@ -33,3 +34,6 @@ STEPS:
 5. README.md one table row and AGENTS.md one line `mods/velin-history/ ...` in the structure list.
 REPORT: changed files, the gate output, whether reading ~/.claude/projects worked in the mod (say what you know), what you could not check (say plainly that the look and the click were not tried), anything done differently and why. A resumed session has no Velín role (claude --resume is plain Claude Code); say in the report what would be needed to resume it with a role. Do not commit; propose the commit: feat(history): earlier sessions of the folder and resuming one.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 20:54 (spai) done: 2a155b4 merge of agent/history (review Approve, fixes done; live: the list of 14 sessions, kinds, running marked, resume of an old session opened its history, install errors empty)

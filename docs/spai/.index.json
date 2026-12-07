@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 20:36:25",
-  "lastId": "SPAI-028",
+  "lastUpdated": "2026-12-07 20:54:54",
+  "lastId": "SPAI-029",
   "records": [
     {
       "id": "SPAI-001",
       "title": "Move the history, notify and tasks slices of Velín into Herdr",
       "type": "Todo",
-      "status": "working",
-      "symbol": "/",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 17:37:00",
       "tags": [
         "migration",
@@ -219,8 +219,8 @@
       "id": "SPAI-015",
       "title": "Port the history slice: earlier sessions of the folder and the export of a conversation",
       "type": "Todo",
-      "status": "working",
-      "symbol": "/",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 18:09:56",
       "tags": [
         "migration",
@@ -404,8 +404,8 @@
       "id": "SPAI-027",
       "title": "Brief: carry out SPAI-015, earlier sessions of the folder and resuming one (no export)",
       "type": "Todo",
-      "status": "working",
-      "symbol": "/",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 20:27:46",
       "tags": [
         "agent",
@@ -419,8 +419,8 @@
       "id": "SPAI-028",
       "title": "Brief: make the history popup colourful and clear (follow-up of SPAI-027)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 20:36:25",
       "tags": [
         "agent",
@@ -429,6 +429,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-028-brief-make-the-history-popup-colourful-and-clear.md"
+    },
+    {
+      "id": "SPAI-029",
+      "title": "Brief: real syntax highlighting of SPAI records in the task popup and the Kanban detail",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 20:41:46",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-029-brief-real-syntax-highlighting-of-spai-records-in.md"
     }
   ]
 }

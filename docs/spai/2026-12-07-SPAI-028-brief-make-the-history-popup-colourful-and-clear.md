@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: make the history popup colourful and clear (follow-up of SPAI-027)"
 timestamp: 2026-12-07 20:36:25
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručně: udělejte vyskakovací okno historie barevné a přehledné (návaznost na SPAI-027)"
+done_evidence: "2a155b4 merge of agent/history (review Approve, fixes done; live: the list of 14 sessions, kinds, running marked, resume of an old session opened its history, install errors empty)"
 ---
 
 # SPAI-028: Brief: make the history popup colourful and clear (follow-up of SPAI-027)
 
-. Brief: make the history popup colourful and clear (follow-up of SPAI-027) @velin-herdr :agent:coder:
+x Brief: make the history popup colourful and clear (follow-up of SPAI-027) @velin-herdr :agent:coder:
 
 Follow-up of SPAI-027 for the person's wish: the list of earlier sessions must be more colourful and beautiful, and easy to read at a glance.
 BRIEF (coder)
@@ -30,3 +31,6 @@ STEPS:
 3. README.md: the row of the popup mentions the kinds, the day headings and the size colours.
 REPORT: changed files, the gate output, what you could not check (say plainly that the look was not tried), anything done differently and why. Do not commit; propose the commit: feat(history): a colourful list with kinds, day headings and size colours.
 DONE when the gate passes and every step is done.
+
+## Log
+- 2026-12-07 20:54 (spai) done: 2a155b4 merge of agent/history (review Approve, fixes done; live: the list of 14 sessions, kinds, running marked, resume of an old session opened its history, install errors empty)
