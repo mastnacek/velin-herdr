@@ -20,6 +20,7 @@ import { glass, settings } from "./shared/settings.js";
 import { Avatar } from "./features/avatar/robot.js";
 import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
+import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
 
 const MOD = "velin-sessions";
 // Velín's kinds of tool: their icon (Lucide), as in the side panel
@@ -85,6 +86,38 @@ export default class Sessions extends View {
     // the elapsed time ticks every second, as in Velín; not while the window is not presented
     cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); });
     this.readAll(cx);
+    // the Kolega's notes of the shown project: the badge `★ n` on its row counts the unopened ones
+    this.insights = { project: "", count: 0 };
+    this.hovered = null;
+    cx.timer.every(8000, (cx) => this.refreshInsights(cx));
+    this.refreshInsights(cx);
+  }
+
+  refreshInsights(cx) {
+    const space = spaces().find((s) => s.active);
+    const project = projectOf(space, panes());
+    if (!project || !(space?.tabs ?? []).some((t) => /kolega/i.test(t.name))) {
+      if (this.insights.count) { this.insights = { project, count: 0 }; cx.notify(); }
+      return;
+    }
+    cx.spawn(async (cx) => {
+      try {
+        const [notes, seen] = await Promise.all([loadNotes(project), loadSeen(project)]);
+        const count = unseen(notes, seen);
+        if (count !== this.insights.count || project !== this.insights.project) { this.insights = { project, count }; cx.notify(); }
+      } catch { /* no spai or no backlog: no badge */ }
+    });
+  }
+
+  /** the popup with the notes, after the pointer rests 400 ms on the Kolega's row (Velín's KolegaHover) */
+  hover(tabId, on, cx) {
+    this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
+    if (!on || this.shownFor === tabId) { if (!on) this.shownFor = null; return; }
+    cx.timer.after(400, () => {
+      if (this.hovered !== tabId || this.shownFor === tabId || !this.insights.project) return;
+      this.shownFor = tabId;
+      openOverlay({ mod: "velin-insights", kind: "popup", props: { project: this.insights.project } });
+    });
   }
 
   // -- the "+" menu: a new session of a role (Velín's new-session dialog) ----------------------------
@@ -211,6 +244,9 @@ export default class Sessions extends View {
           .child(div().flex_1())
           .when(fillPct != null, (el) => el.child(div().flex_none().font_semibold()
             .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`)))))
+      .when(role === "kolega" && (this.insights?.count ?? 0) > 0, (el) => el.child(div().id(`ins-${tab.id}`).flex_none().h(18).px(6).rounded(9)
+        .bg(t.velin_spark_bg ?? t.raised).text_size(11).font_semibold().text_color(t.velin_spark ?? t.accent)
+        .flex().items_center().tooltip("Nepřečtené postřehy kolegy k projektu").child(`★ ${this.insights.count}`)))
       .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
       .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
         .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
@@ -221,6 +257,7 @@ export default class Sessions extends View {
       .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
+      .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx)))
       .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)

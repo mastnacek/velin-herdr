@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Velín · postřehy kolegy",
+  "overlay": { "width": 520, "height": 0.6 },
+  "palette": [{ "title": "Postřehy kolegy", "command": "mod.open", "args": { "name": "velin-insights" }, "words": "kolega insight postreh spai" }]
+}
