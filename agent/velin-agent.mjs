@@ -595,14 +595,14 @@ const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0
 function tokenize(line) {
   const tokens = [];
   let cur = "", inTok = false, q = null;
-  const expands = (i) => line[i] === "$" && /[A-Za-z_({]/.test(line[i + 1] ?? "");
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
-    if (c === "\\" || c === "`" || expands(i)) return null;
+    if (c === "\\" || c === "`" || c === "$") return null; // any $ outside single quotes changes the words
     if (q === '"') { if (c === '"') q = null; else cur += c; continue; }
     if (c === "'" || c === '"') { q = c; inTok = true; continue; }
-    if (/[;&|<>()\n\r]/.test(c)) return null;
+    if (/[;&|<>(){}*?[\n\r]/.test(c)) return null; // operators, brace and glob expansion
+    if (c === "~" && !inTok) return null; // a token that begins with ~ expands
     if (c === " " || c === "\t") { if (inTok) tokens.push(cur); cur = ""; inTok = false; continue; }
     cur += c; inTok = true;
   }
@@ -612,11 +612,17 @@ function tokenize(line) {
 }
 
 // the reading of a gated line: { what, free } or { what: null } when it cannot be read with certainty
-function judge(line) {
+// `loose`: the line also looks like `agent ... start|send` (so a non-velin command is asked about)
+function judge(line, loose) {
   const t = tokenize(line);
   if (!t) return { what: null, free: false };
-  let i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : /^velin(-agent)?$/.test(t[0] ?? "") ? 1 : -1;
-  if (i < 0 || t[i] !== "agent" || !/^(start|send)$/.test(t[i + 1] ?? "") || !t[i + 2]) return { what: null, free: false };
+  const i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : /(^|[\\/])velin(-agent)?$/.test(t[0] ?? "") ? 1 : -1;
+  if (i < 0) return { what: null, free: !loose }; // git, bash, ...: only the loose pattern asks
+  if (t[i] !== "agent" || !/^(start|send)$/.test(t[i + 1] ?? "")) {
+    if (t[i] !== "agent" || t[i + 1]) return { what: null, free: true }; // list, read, wait, stop, end, roles, ...
+    return { what: null, free: false };
+  }
+  if (!t[i + 2]) return { what: null, free: false };
   const [verb, name] = [t[i + 1], t[i + 2]];
   const what = verb === "start" ? `Spustit agenta ${name}` : `Poslat zprávu agentovi ${name}`;
   if (verb === "start") {
@@ -633,9 +639,10 @@ function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
   const command = String(call?.tool_input?.command ?? "");
-  // gated: the call itself, or anything that looks like it (velin-""agent agent start ...)
-  if (!GATED.test(command) && !/\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command)) return;
-  const j = judge(command);
+  // gated: the line names velin at all, or looks like `agent ... start|send` (st""art, velin-""agent)
+  const loose = /\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command);
+  if (!/\bvelin\b/.test(command) && !loose) return;
+  const j = judge(command, loose);
   if (j.free) return;
   const m = GATED.exec(command);
   const guess = m ? (m[1] === "start" ? `Spustit agenta ${m[2]}` : `Poslat zprávu agentovi ${m[2]}`) : "Spustit agenta nebo poslat zprávu";
