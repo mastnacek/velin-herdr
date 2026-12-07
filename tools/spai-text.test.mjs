@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../shared/spai-text.js", import.meta.url), "utf8").replace(/export /g, "");
-const { split, linkify, LINK, parseHead, bodyOf, hardBreaks } = new Function(`${src};return { split, linkify, LINK, parseHead, bodyOf, hardBreaks }`)();
+const { split, linkify, LINK, parseHead, bodyOf, hardBreaks, highlightRanges } = new Function(`${src};return { split, linkify, LINK, parseHead, bodyOf, hardBreaks, highlightRanges }`)();
 
 // split: a frontmatter, quoted values; no frontmatter = the whole text
 const file = `---\nid: SPAI-001\ntitle_cs: "Čeština \\"ok\\""\nproject: 'it''s'\n---\n/ Title\n\nbody SPAI-002\n`;
@@ -49,4 +49,18 @@ assert.equal(hardBreaks("~~~\na\nb\n~~~"), "~~~\na\nb\n~~~", "tilde fence");
 assert.equal(hardBreaks("one line"), "one line", "no newline");
 assert.equal(hardBreaks("a  \nb"), "a  \nb", "already broken");
 assert.equal(hardBreaks(""), "");
+// highlightRanges
+const hl = (md) => highlightRanges(md).map((r) => [r.kind, md.slice(r.start, r.end)]);
+assert.deepEqual(highlightRanges(""), []);
+assert.deepEqual(hl("GATE: node --check x.js"), [["key", "GATE:"], ["command", "node"], ["flag", "--check"], ["path", "x.js"]]);
+assert.deepEqual(hl("1. edit mods/a/b.js and see SPAI-012"), [["step", "1."], ["path", "mods/a/b.js"], ["id", "SPAI-012"]]);
+assert.deepEqual(hl("WORKDIR=D:/x/y"), [["key", "WORKDIR="], ["path", "D:/x/y"]]);
+assert.deepEqual(hl("do not run `hc run` now, NOT VERIFIED"), [["deny", "do not"], ["command", "`hc run`"], ["warn", "NOT VERIFIED"]]);
+assert.deepEqual(hl("a\n```\nGATE: node x.js\n```\nspai add --task"), [["command", "spai"], ["flag", "--task"]].map((x) => x), "nothing in a fence");
+assert.deepEqual(hl("see [SPAI-002](spai-id:SPAI-002)").map((x) => x[0]), ["id", "id"]);
+assert.deepEqual(hl("přidělení"), [], "no match inside a word");
+const sample = "BRIEF\nSTEPS:\n1. `git diff` ./install.sh ~/x\nnikdy node\n```\nnode --x\n```\n--role";
+const rs = highlightRanges(sample);
+for (let i = 1; i < rs.length; i++) assert.ok(rs[i].start >= rs[i - 1].end, "no overlap, ascending");
+assert.ok(rs.every((r) => r.end > r.start && !sample.slice(r.start, r.end).includes("--x")), "empty or fenced range");
 console.log("spai-text ok");

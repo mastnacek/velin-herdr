@@ -66,6 +66,53 @@ export function hardBreaks(md) {
   }).join("\n");
 }
 
+const KEY = /^[ \t]*((?:BRIEF|WORKDIR|ALLOWED_PATHS|SCRATCH|GATE|HARD_CONSTRAINTS|CONTEXT|STEPS|REPORT|DONE|ČÁST A)[:=])/;
+const STEP = /^[ \t]*(\d+\.)(?=\s)/;
+// order matters: the first match at a position wins
+const TOKENS = [
+  ["command", /`[^`\n]+`/y],
+  ["id", /\bSPAI-\d+\b/iy],
+  ["flag", /--[A-Za-z][\w-]*/y],
+  ["warn", /(?:NOT VERIFIED|STOP|DONE|HOTOVO|TODO)\b/y],
+  ["deny", /(?:NOT|never|do not|must not|nesmíte|nikdy|žádné|žádní)(?![\p{L}\d_])/iuy],
+  ["command", /(?:node|npm|git|hc|spai|velin-agent|herdr-app|magick)(?![\w./-])/y],
+  ["path", /(?:~|\.\/|(?:[A-Za-z]:)?[\w.~-]*[\\/])[^\s`,;)(\]\[]*|[\w-]+\.(?:js|mjs|json|md|sh|yml|toml|txt)\b/y],
+];
+
+/**
+ * Ranges [{ start, end, kind }] of a record Markdown source worth colouring: key, step, path, command, flag, id,
+ * deny, warn. Offsets are UTF-16 into `md`, ascending, never overlapping, never inside a fenced code block.
+ */
+export function highlightRanges(md) {
+  const out = [];
+  let fence = false;
+  let base = 0;
+  for (const line of String(md ?? "").split("\n")) {
+    const start = base;
+    base += line.length + 1;
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; continue; }
+    if (fence) continue;
+    let from = 0;
+    const lead = KEY.exec(line) ?? STEP.exec(line);
+    if (lead) {
+      const at = line.indexOf(lead[1]);
+      out.push({ start: start + at, end: start + at + lead[1].length, kind: KEY.test(line) ? "key" : "step" });
+      from = at + lead[1].length;
+    }
+    for (let i = from; i < line.length;) {
+      if (i > 0 && /[\p{L}\d_]/u.test(line[i - 1]) && /[\p{L}\d_]/u.test(line[i])) { i++; continue; }
+      let hit = null;
+      for (const [kind, re] of TOKENS) {
+        re.lastIndex = i;
+        const m = re.exec(line);
+        if (m && m[0]) { hit = { kind, len: m[0].length }; break; }
+      }
+      if (hit) { out.push({ start: start + i, end: start + i + hit.len, kind: hit.kind }); i += hit.len; } else i++;
+    }
+  }
+  return out;
+}
+
 /** The record text without its first SPAI line and the blank line after it; any other text whole. */
 export function bodyOf(text) {
   const s = String(text ?? "");
