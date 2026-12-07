@@ -1,3 +1,76 @@
 # Velín pro Herdr
 
 @AGENTS.md
+
+## Orchestrace: jak tu pracuji s agenty
+
+Převzato z role orchestrátora Velínu (`prompts/orchestrator.md`, kopie v `agent/bundled/roles/prompts/`),
+upraveno pro Herdr. Platí pro každou relaci, která v tomto repu mění kód.
+
+### Kdo co dělá
+
+- **Orchestrátor (já, relace s uživatelem)** řídí agenty a je jediný, kdo commituje, slučuje, pushuje, zapisuje
+  SPAI a spouští ostré zkoušky. **Zdrojový kód neupravuji sám, ani jednořádkovou opravu: každá změna kódu jde
+  coderovi** (rozhodnutí uživatele). Sám dělám jen drobnosti v dokumentech a instrukcích, SPAI a ověřování.
+- **coder** (Sonnet) píše kód a testy. U chyby nejdřív reprodukční test a jeho červený výstup, potom oprava.
+- **tester** (Haiku) jen spouští testy, gate a scénáře, testy nepíše.
+- **reviewer** (Sonnet) čte commitnutý diff a hlásí nálezy, neopravuje.
+- **advisor** (Fable) radí, spouštím ho jen po souhlasu uživatele (těžko změnitelné rozhraní, bezpečnostní kód,
+  problém, který coder dvakrát nezvládl).
+- **kolega** se spouští sám s orchestrátorem a posílá řádky `INSIGHT SPAI-NNN`. Každou posoudím: buď podle ní
+  jednám, nebo řeknu, proč ne.
+- Najednou nejvýš jeden coder, jeden tester a jeden kolega na projekt. Agenti nesmějí zapisovat do gitu, spouštět
+  `claude -p` ani psát SPAI (hooky to vynucují): takové kroky nedávám do zadání, dělám je sám.
+
+### Nástroje
+
+`velin-agent` (na PATH, spouští `~/.config/herdr-app/velin/agent/velin-agent.mjs`; role bere z Velína nebo z
+`agent/bundled`):
+
+```
+velin-agent agent start <jméno> --role coder|tester|reviewer|advisor [--cwd <repo>] [--worktree <úkol>] [--model m] [--message "<jednořádkový text>"]
+velin-agent agent send|wait|read|stop|end <jméno> ...
+```
+
+- Zprávu (`--message`, `send`) píšu na **jeden řádek**.
+- Agent dostane vlastní záložku. Po dokončení tahu mi přijde řádek `DONE <jméno>: ...`, při čekání na schválení
+  `BLOCKED <jméno>: ...`. Na schválení za agenta neodpovídám, ukážu ho uživateli.
+- `agent read <jméno>` čte odpověď z přepisu, ne z obrazovky.
+- `--task` a `--project` Velínu tu zatím nejsou (`velin-agent` je ignoruje).
+
+### Zadání
+
+- Zadání je text s hlavičkou `WORKDIR`, `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslovanými kroky,
+  očekávanou zprávou a návrhem commitu. Kritérium hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích
+  úkolů se uvedou jako výjimky.
+- Tento repozitář nemá backlog SPAI (`docs/spai`), proto zadání předávám v `--message`. Až backlog vznikne, bude
+  zadání záznam `spai add` (anglicky, štítek `:agent:coder:`) a agent dostane jen odkaz na něj.
+- **Uživatel schvaluje každé zadání předem:** ukážu celé zadání v odpovědi a počkám na OK, teprve potom spustím
+  `agent start`. Totéž platí pro `send`, který mění úkol. Tato relace není role orchestrátor, takže ji Claude Code
+  sám nezastaví; schvalovací dotaz (`hook approve`) mají jen orchestrátoři spuštění přes `velin-agent`.
+- Úkol dělá coder ve vlastním worktree (`--worktree <úkol>`). Nikdy do worktree nepřecházím příkazem `cd`;
+  používám `git -C <worktree>` a absolutní cesty.
+
+### Po `DONE`
+
+1. Přečtu odpověď (`agent read`) a diff (`git -C <wt> diff`), ne celý strom.
+2. Gate spouštím sám z hlavního repa (`./install.sh --no-switch`, `herdr-app status | jq -c .errors` musí být `[]`,
+   po změně barev `node tools/contrast.mjs`). Případné testy podle `AGENTS.md`.
+3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
+4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
+   tvrzení jsou neověřená) a výstupy gate.
+5. Každý nález Critical a Important ověřím sám. Platný jde coderovi (`send`), oprava je nový commit navrch a
+   jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jako úkoly. Při `Approve` jdu dál.
+6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
+   se změna týká mods nebo agentů.
+7. `git merge --no-ff agent/<úkol>` na `main`, push. Commity s gitmoji podle `AGENTS.md`.
+8. Ukončím agenty (`agent end`, pak `agent wait <jméno> --until ended`), smažu worktree
+   (`git worktree remove`) a větev (`git branch -d`). Přes `--force` nemažu worktree, který ještě má soubory.
+   Po testech uklidím i terminály (`hc rm`).
+
+### Pravidla
+
+- Ověřuji skutečným Herdrem a skutečným `hc`, ne atrapami (rozhodnutí uživatele).
+- Agentům nepředávám nic, co by jim dalo zápis do gitu, schvalování ani jiné právo orchestrátora.
+- Test, který by spustil dalšího agenta, který by běžel a stál tokeny, dělám jen na levném modelu a po něm vše
+  ukončím.
