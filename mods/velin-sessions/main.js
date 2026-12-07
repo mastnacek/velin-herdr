@@ -22,6 +22,14 @@ import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
 
 const MOD = "velin-sessions";
+// Velín's kinds of tool: their icon (Lucide), as in the side panel
+const KIND_ICON = {
+  edit: "mods/workspace-chrome/square-pen.svg",
+  read: "mods/workspace-chrome/file-text.svg",
+  search: "mods/workspace-chrome/search.svg",
+  run: "mods/workspace-chrome/terminal.svg",
+  other: "mods/velin-sessions/shared/icons/sparkles.svg",
+};
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
 // Velín's SessionRow.stateText; colour: approval warn, working accent, ready ok, else fg2
@@ -59,6 +67,7 @@ export default class Sessions extends View {
     this.raw = {};
     this.hook = {}; // terminal -> the last hook event (tool file)
     this.rawHook = {};
+    try { this.open = JSON.parse(localStorage.getItem("open") ?? "{}"); } catch { this.open = {}; } // tab -> details shown
     this.avatar = new Avatar(() => settings().robot !== false && window()?.visible !== false && !hidden(layout(), "sessions"));
     if (props()?.menu === "new") { this.loadRoles(cx); return; }
     if (checking()) return;
@@ -159,53 +168,89 @@ export default class Sessions extends View {
     const rowBg = sel ? t.selected : t.chrome; // the theme's own selection, so the row fits the theme
     const [word, tone] = STATE[status] ?? [null, "muted"];
     const toneColor = { accent: t.accent, warn: t.velin_warn ?? t.blocked, ok: t.velin_ok ?? t.done, muted: t.muted }[tone];
-    const details = [s?.model?.display_name, s?.effort?.level ? EFFORT[s.effort.level] ?? s.effort.level : null].filter(Boolean);
     // The context fills the row from the left (Claude Code's used_percentage: of the auto-compact window, as
     // /context): in the role's colour, amber from 60 %, red from 80 %; its front edge breathes while the agent works.
-    const ctx = s?.context_window?.used_percentage;
-    const fillPct = ctx == null ? null : Math.max(0, Math.min(100, ctx));
+    const cw = s?.context_window;
+    const fillPct = cw?.used_percentage == null ? null : Math.max(0, Math.min(100, cw.used_percentage));
     const fillColor = fillPct == null ? null : fillPct >= 80 ? t.velin_err ?? t.ansi1 : fillPct >= 60 ? t.velin_warn ?? t.blocked : color;
     const hex = (c) => /^#[0-9a-f]{6}$/i.test(c ?? "");
     const bot = agent ? this.robotOf(t, tab, agent, s, role) : null;
-    return h_flex().id(`s-${tab.id}`).relative().overflow_hidden().w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
+    const open = Boolean(this.open[tab.id]);
+    const stateWord = word?.replace(/^\S+ /, "").toLowerCase();
+
+    // the state as a small mark (the robot shows it too): a spinner while working, else a dot in Velín's tone
+    const mark = status === "working"
+      ? div().flex_none().w(9).font_semibold().text_color(t.velin_spark ?? t.accent).frames(SPIN, 90).child(SPIN[0])
+      : div().flex_none().size(7).rounded(4).bg(toneColor);
+    const main = h_flex().w_full().min_w(0).gap(6).items_center()
+      .child(div().flex_none().w(3).h(agent ? 40 : 32).rounded(2).bg(color))
+      .child(bot ? div().flex_none().child(bot.el)
+        : role ? badge(MOD, t, role, rowBg, 26)
+        : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
+          .children([programIcon(program, 14, t.muted)].filter(Boolean)))
+      .child(v_flex().flex_1().min_w(0).gap(3)
+        .child(h_flex().min_w(0).gap(4).items_center()
+          .child(div().flex_1().min_w(0).truncate().text_size(13).font_semibold().text_color(t.foreground).child(title))
+          .when(Boolean(agent), (el) => el.child(div().id(`fold-${tab.id}`).flex_none().size(16).rounded(4).flex().items_center().justify_center()
+            .text_size(10).text_color(t.dim).hover((st) => st.bg(t.hover).text_color(t.foreground))
+            .tooltip(open ? "Skrýt podrobnosti" : "Podrobnosti")
+            .on_click((_e, cx) => { cx.stop_propagation?.(); this.fold(tab.id, cx); })
+            .child(open ? "▾" : "▸"))))
+        .child(h_flex().id(`st-${tab.id}`).min_w(0).gap(6).items_center().text_size(11)
+          .tooltip(word ? `${word.replace(/^\S+ /, "")}${bot ? ` · robot: ${bot.word}` : ""}` : program?.name ?? "terminál")
+          .child(word ? mark : div())
+          .child(div().flex_none().text_color(role ? color : t.muted).child(role ?? (word ? stateWord : program?.name ?? "terminál")))
+          .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))
+          // the running tool: its kind's icon on the kind's tint (as in the side panel's actions)
+          .when(Boolean(bot?.kind), (el) => el.child(div().id(`kind-${tab.id}`).flex_none().size(16).rounded(4).flex().items_center().justify_center()
+            .bg(t[`velin_${bot.kind}_bg`] ?? t.raised).tooltip(`${KIND_LABEL[bot.kind]} · ${bot.tool}`)
+            .child(svg(KIND_ICON[bot.kind]).size(10).text_color(t[`velin_${bot.kind}`] ?? t.muted))))
+          .child(div().flex_1())
+          .when(fillPct != null, (el) => el.child(div().flex_none().font_semibold()
+            .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`)))))
+      .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
+      .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
+        .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
+        .tooltip("Čeká na vaše schválení").child("!")));
+
+    return v_flex().id(`s-${tab.id}`).relative().overflow_hidden().w_full().min_w(0).pl(4).pr(6).py(4).gap(3).rounded(8)
       .cursor_pointer()
       .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .when(fillPct != null && hex(fillColor), (el) => el
-        .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`)
-          .tooltip(`Kontext ${Math.round(fillPct)} % do zhuštění (jako /context)`
-            + (s?.context_window?.total_input_tokens != null ? ` · ${kilo(s.context_window.total_input_tokens)} tokenů · okno ${kilo(s.context_window.context_window_size)}` : "")))
+        .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
           .when(status !== "working", (e) => e.opacity(0.55))))
-      .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
-      .child(bot ? div().flex_none().tooltip(`${bot.word} · ${role ?? "agent"}`).child(bot.el)
-        : role ? badge(MOD, t, role, rowBg, 26)
-        : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
-          .children([programIcon(program, 14, t.muted)].filter(Boolean)))
-      .child(v_flex().flex_1().min_w(0).gap(1)
-        .child(h_flex().min_w(0).gap(6).items_baseline()
-          .child(div().flex_1().min_w(0).truncate().text_size(13).font_semibold().text_color(t.foreground).child(title))
-          .when(fillPct != null, (el) => el.child(div().flex_none().text_size(11).font_semibold()
-            .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`))))
-        .when(Boolean(role), (el) => el.child(h_flex().min_w(0).text_size(11)
-          .child(div().flex_none().text_color(color).child(role))
-          .child(div().truncate().text_color(t.muted).child(details.length ? ` · ${details.join(" · ")}` : ""))))
-        .child(h_flex().gap(8).text_size(11)
-          // working: a spinner in the second accent instead of Velín's "●"
-          .when(status === "working", (el) => el.child(div().flex_none().w(9).font_semibold().text_color(t.velin_spark ?? t.accent)
-            .frames(SPIN, 90).child(SPIN[0])))
-          .child(div().flex_none().font_semibold().text_color(toneColor)
-            .child(status === "working" ? word.replace(/^● /, "") : word ?? (program?.name ?? "terminál")))
-          .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))
-          .when(Boolean(bot?.kind), (el) => el.child(div().flex_none().px(4).rounded(3).text_size(10).font_semibold()
-            .bg(t[`velin_${bot.kind}_bg`] ?? t.raised).text_color(t[`velin_${bot.kind}`] ?? t.muted)
-            .tooltip(`${KIND_LABEL[bot.kind]} · ${bot.tool}`).child(KIND_LABEL[bot.kind])))))
-      .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
-      .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
-        .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
-        .tooltip("Čeká na vaše schválení").child("!")));
+      .child(main)
+      .when(open && Boolean(agent), (el) => el.child(this.details(t, s, fillPct, fillColor)));
+  }
+
+  /** the folded part of a session: model and effort, context in tokens, cost and lines */
+  details(t, s, fillPct, fillColor) {
+    const line = (label, value, tip) => h_flex().min_w(0).gap(8).text_size(11)
+      .when(Boolean(tip), (el) => el.id(`d-${label}`).tooltip(tip))
+      .child(div().flex_none().w(46).text_color(t.dim).child(label))
+      .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(value));
+    const cw = s?.context_window;
+    const cost = s?.cost;
+    const rows = [
+      s?.model?.display_name ? line("model", [s.model.display_name, s.effort?.level ? `effort ${EFFORT[s.effort.level] ?? s.effort.level}` : null].filter(Boolean).join(" · ")) : null,
+      cw?.total_input_tokens != null ? line("kontext", `${kilo(cw.total_input_tokens)} / ${kilo(cw.context_window_size)} tokenů`,
+        `Tokeny z celého okna. ${fillPct != null ? `${Math.round(fillPct)} % nahoře je` : "Procento je"} z okna automatického zhuštění, jako /context v Claude Code.`) : null,
+      cost?.total_cost_usd != null ? line("cena", `~$${cost.total_cost_usd.toFixed(2)}${cost.total_lines_added || cost.total_lines_removed ? ` · +${cost.total_lines_added ?? 0} −${cost.total_lines_removed ?? 0}` : ""}`,
+        "Cena podle Claude Code; řádky přidané a odebrané v tomto sezení.") : null,
+    ].filter(Boolean);
+    return v_flex().gap(1).pl(9).pt(3).border_t(1).border_color(t.border)
+      .children(rows.length ? rows : [div().text_size(11).text_color(t.dim).child("Podrobnosti přijdou s první odpovědí agenta.")]);
+  }
+
+  fold(id, cx) {
+    this.open[id] = !this.open[id];
+    if (!this.open[id]) delete this.open[id];
+    localStorage.setItem("open", JSON.stringify(this.open));
+    cx.notify();
   }
 
   /** the agent's own robot (Velín's RobotAvatar) for its row, following its state; and the tool it runs */

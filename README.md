@@ -117,7 +117,7 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
 - `herdr-app shot obrazek.png` uloží snímek okna.
 - Motivy: `node tools/themes.mjs` (palety jsou opsané z `cz.velin.shared.core.Palette`).
 - Robot: `node tools/robot.mjs [složka icons Velínu]` zkopíruje sprite sheety Velínu (výchozí i podle rolí)
-  v malé velikosti (70×63 px, celé pixely, jeden pixel listu na pixel obrazovky i při přiblížení) a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
+  v malé velikosti (60×54 px, celé pixely, jeden pixel listu na pixel obrazovky i při přiblížení) a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
   Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
   usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
   (Nastavení Velínu > Robot), viditelném okně a zobrazeném seznamu sezení; vypnuto = dva snímky střídané nativně.

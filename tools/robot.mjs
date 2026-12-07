@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Copies Velín's robot sprite sheets (icons/robot_sheet.* and robot_<role>_sheet.*) into
 // mods/velin-sessions/features/avatar/sheets/, scaled to the size the session list draws them (SCALE, a multiple of 1/8 so a
-// cell stays whole pixels: 80x72 -> 50x45, the small robot in each session's row) and writes
+// cell stays whole pixels: 80x72 -> 60x54, the small robot in each session's row) and writes
 // features/avatar/sheets/sheets.js: each sheet's cell, columns, fps, picture size and sequences, for the avatar slice.
 // Pixel art at a fractional scale: blown up x8 without smoothing, then averaged down (sharp, no uneven pixels).
-// Usage: node tools/robot.mjs [path/to/velin/src/main/resources/icons]   (SCALE=0.625 in the environment changes the size)
+// Usage: node tools/robot.mjs [path/to/velin/src/main/resources/icons]   (SCALE=0.75 in the environment changes the size)
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const icons = process.argv[2] ?? join(root, "..", "velin", "src", "main", "resources", "icons");
 const out = join(root, "mods", "velin-sessions", "features", "avatar", "sheets");
-const scale = Number(process.env.SCALE ?? 0.625);
+const scale = Number(process.env.SCALE ?? 0.75);
 const magick = (...args) => execFileSync("magick", args, { encoding: "utf8" });
 
 try { magick("-version"); } catch { console.error("robot.mjs: needs ImageMagick (magick)"); process.exit(1); }
