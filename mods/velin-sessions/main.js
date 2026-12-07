@@ -6,14 +6,20 @@
 // `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín role
 // (velin-agent launch <role>) or plain Claude Code.
 // SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre), not buttons here as in Velín.
-// Model and effort come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json).
+// Model, effort and context come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json); the
+// context fills the row from the left. Each agent's row has its own small robot (features/avatar, Velín's
+// RobotAvatar) in place of the role badge; it follows the hook file (~/.cache/velin-herdr/tool/<terminal>.json).
+// Robot options are in Nastavení Velínu: smooth robot (10 frames a second) and falls asleep after (minutes).
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, exec, appHome } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, exec, appHome, layout, settings as look } from "herdr";
 import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { showCentre } from "./shared/layout.js";
-import { glass } from "./shared/settings.js";
+import { glass, settings } from "./shared/settings.js";
+import { Avatar } from "./features/avatar/robot.js";
+import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
+import { kilo } from "./shared/format.js";
 
 const MOD = "velin-sessions";
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -35,6 +41,13 @@ function elapsed(ms) {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 }
 
+// A layout node's hidden flag (this column can be hidden from the top bar).
+function hidden(node, id) {
+  if (!node || typeof node !== "object") return false;
+  if (node.id === id) return Boolean(node.hidden);
+  return (node.children ?? []).some((c) => hidden(c, id));
+}
+
 function programIcon(p, size, color) {
   if (!p?.icon) return null;
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
@@ -44,15 +57,22 @@ export default class Sessions extends View {
   init(_props, cx) {
     this.status = {}; // terminal -> statusline JSON
     this.raw = {};
+    this.hook = {}; // terminal -> the last hook event (tool file)
+    this.rawHook = {};
+    this.avatar = new Avatar(() => settings().robot !== false && window()?.visible !== false && !hidden(layout(), "sessions"));
     if (props()?.menu === "new") { this.loadRoles(cx); return; }
     if (checking()) return;
     this.dir = `${home()}/.cache/velin-herdr/status`;
-    cx.spawn(async (cx) => {
-      for (;;) {
-        try { await watchFolder(this.dir); } catch { return; }
-        this.readAll(cx);
-      }
-    });
+    this.toolDir = `${home()}/.cache/velin-herdr/tool`;
+    for (const dir of [this.dir, this.toolDir]) {
+      cx.spawn(async (cx) => {
+        for (;;) {
+          try { await watchFolder(dir); } catch { return; }
+          this.readAll(cx);
+        }
+      });
+    }
+    this.avatar.start(cx);
     // the elapsed time ticks every second, as in Velín; not while the window is not presented
     cx.timer.every(1000, (cx) => { if (window()?.visible !== false) cx.notify(); });
     this.readAll(cx);
@@ -113,8 +133,14 @@ export default class Sessions extends View {
       for (const a of agents()) {
         let text = null;
         try { text = await readTextFile(`${this.dir}/${a.address}.json`); } catch {}
-        if (!text || text === this.raw[a.address]) continue;
-        try { this.status[a.address] = JSON.parse(text); this.raw[a.address] = text; changed = true; } catch {}
+        if (text && text !== this.raw[a.address]) {
+          try { this.status[a.address] = JSON.parse(text); this.raw[a.address] = text; changed = true; } catch {}
+        }
+        let hook = null;
+        try { hook = await readTextFile(`${this.toolDir}/${a.address}.json`); } catch {}
+        if (hook && hook !== this.rawHook[a.address]) {
+          try { this.hook[a.address] = JSON.parse(hook); this.rawHook[a.address] = hook; changed = true; } catch {}
+        }
       }
       if (changed) cx.notify();
     });
@@ -134,17 +160,35 @@ export default class Sessions extends View {
     const [word, tone] = STATE[status] ?? [null, "muted"];
     const toneColor = { accent: t.accent, warn: t.velin_warn ?? t.blocked, ok: t.velin_ok ?? t.done, muted: t.muted }[tone];
     const details = [s?.model?.display_name, s?.effort?.level ? EFFORT[s.effort.level] ?? s.effort.level : null].filter(Boolean);
-    return h_flex().id(`s-${tab.id}`).w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
+    // The context fills the row from the left (Claude Code's used_percentage: of the auto-compact window, as
+    // /context): in the role's colour, amber from 60 %, red from 80 %; its front edge breathes while the agent works.
+    const ctx = s?.context_window?.used_percentage;
+    const fillPct = ctx == null ? null : Math.max(0, Math.min(100, ctx));
+    const fillColor = fillPct == null ? null : fillPct >= 80 ? t.velin_err ?? t.ansi1 : fillPct >= 60 ? t.velin_warn ?? t.blocked : color;
+    const hex = (c) => /^#[0-9a-f]{6}$/i.test(c ?? "");
+    const bot = agent ? this.robotOf(t, tab, agent, s, role) : null;
+    return h_flex().id(`s-${tab.id}`).relative().overflow_hidden().w_full().min_w(0).h(role ? 68 : 48).pl(4).pr(8).gap(8).items_center().rounded(8)
       .cursor_pointer()
       .when(sel, (el) => el.bg(rowBg)) // an unselected row is the list itself
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
+      .when(fillPct != null && hex(fillColor), (el) => el
+        .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`)
+          .tooltip(`Kontext ${Math.round(fillPct)} % do zhuštění (jako /context)`
+            + (s?.context_window?.total_input_tokens != null ? ` · ${kilo(s.context_window.total_input_tokens)} tokenů · okno ${kilo(s.context_window.context_window_size)}` : "")))
+        .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
+          .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
+          .when(status !== "working", (e) => e.opacity(0.55))))
       .child(div().flex_none().w(4).h(role ? 52 : 32).rounded(2).bg(color))
-      .child(role ? badge(MOD, t, role, rowBg, 26)
+      .child(bot ? div().flex_none().tooltip(`${bot.word} · ${role ?? "agent"}`).child(bot.el)
+        : role ? badge(MOD, t, role, rowBg, 26)
         : div().flex_none().size(26).rounded(13).bg(t.raised).flex().items_center().justify_center()
           .children([programIcon(program, 14, t.muted)].filter(Boolean)))
       .child(v_flex().flex_1().min_w(0).gap(1)
-        .child(div().truncate().text_size(13).font_semibold().text_color(t.foreground).child(title))
+        .child(h_flex().min_w(0).gap(6).items_baseline()
+          .child(div().flex_1().min_w(0).truncate().text_size(13).font_semibold().text_color(t.foreground).child(title))
+          .when(fillPct != null, (el) => el.child(div().flex_none().text_size(11).font_semibold()
+            .text_color(fillPct >= 60 ? fillColor : t.muted).child(`◔ ${Math.round(fillPct)} %`))))
         .when(Boolean(role), (el) => el.child(h_flex().min_w(0).text_size(11)
           .child(div().flex_none().text_color(color).child(role))
           .child(div().truncate().text_color(t.muted).child(details.length ? ` · ${details.join(" · ")}` : ""))))
@@ -154,11 +198,26 @@ export default class Sessions extends View {
             .frames(SPIN, 90).child(SPIN[0])))
           .child(div().flex_none().font_semibold().text_color(toneColor)
             .child(status === "working" ? word.replace(/^● /, "") : word ?? (program?.name ?? "terminál")))
-          .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))))
+          .when(Boolean(since) && Boolean(word), (el) => el.child(div().flex_none().text_color(t.dim).child(elapsed(Date.now() - since))))
+          .when(Boolean(bot?.kind), (el) => el.child(div().flex_none().px(4).rounded(3).text_size(10).font_semibold()
+            .bg(t[`velin_${bot.kind}_bg`] ?? t.raised).text_color(t[`velin_${bot.kind}`] ?? t.muted)
+            .tooltip(`${KIND_LABEL[bot.kind]} · ${bot.tool}`).child(KIND_LABEL[bot.kind])))))
       .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
       .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
         .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
         .tooltip("Čeká na vaše schválení").child("!")));
+  }
+
+  /** the agent's own robot (Velín's RobotAvatar) for its row, following its state; and the tool it runs */
+  robotOf(t, tab, agent, s, role) {
+    const term = terminals().find((k) => k.address === agent.address);
+    const conv = conversation(agent, term, this.hook[agent.address], s);
+    const sleep = Number(settings().robotSleep ?? 5);
+    const robot = this.avatar.robot(agent.address, role ?? "", (Number.isFinite(sleep) ? sleep : 5) * 60000);
+    robot.zoom = Number(look()?.zoom) || 1; // drawn one sheet pixel to one screen pixel
+    robot.follow(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
+    const shown = this.avatar.element(t, robot, settings().robot !== false && !checking(), `robot-${tab.id}`);
+    return { el: shown.el, word: shown.word, kind: conv.tool ? toolKind(conv.tool) : null, tool: conv.tool };
   }
 
   helper(t, k, depth) {
@@ -190,6 +249,7 @@ export default class Sessions extends View {
       cx.spawn(async () => { this.reading = false; });
     }
     const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
+    this.avatar.keep(all.map((a) => a.address)); // robots of ended sessions go
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
       .filter((k) => k.parent === address && !allPanes.some((p) => p.terminal === k.address))

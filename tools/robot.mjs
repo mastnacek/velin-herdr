@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Copies Velín's robot sprite sheets (icons/robot_sheet.* and robot_<role>_sheet.*) into
-// mods/velin-side/features/avatar/sheets/, scaled to the size the panel draws them (SCALE, a multiple of 1/8 so a
-// cell stays whole pixels: 80x72 -> 130x117, at the app zoom 1.2 a third smaller than Velín's x2) and writes
+// mods/velin-sessions/features/avatar/sheets/, scaled to the size the session list draws them (SCALE, a multiple of 1/8 so a
+// cell stays whole pixels: 80x72 -> 50x45, the small robot in each session's row) and writes
 // features/avatar/sheets/sheets.js: each sheet's cell, columns, fps, picture size and sequences, for the avatar slice.
 // Pixel art at a fractional scale: blown up x8 without smoothing, then averaged down (sharp, no uneven pixels).
-// Usage: node tools/robot.mjs [path/to/velin/src/main/resources/icons]   (SCALE=1.625 in the environment changes the size)
+// Usage: node tools/robot.mjs [path/to/velin/src/main/resources/icons]   (SCALE=0.625 in the environment changes the size)
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const icons = process.argv[2] ?? join(root, "..", "velin", "src", "main", "resources", "icons");
-const out = join(root, "mods", "velin-side", "features", "avatar", "sheets");
-const scale = Number(process.env.SCALE ?? 1.625);
+const out = join(root, "mods", "velin-sessions", "features", "avatar", "sheets");
+const scale = Number(process.env.SCALE ?? 0.625);
 const magick = (...args) => execFileSync("magick", args, { encoding: "utf8" });
 
 try { magick("-version"); } catch { console.error("robot.mjs: needs ImageMagick (magick)"); process.exit(1); }
@@ -32,7 +32,7 @@ for (const name of names) {
   const m = JSON.parse(readFileSync(meta, "utf8"));
   const role = name === "robot_sheet.png" ? "" : name.slice("robot_".length, -"_sheet.png".length);
   sheets[role] = {
-    image: `mods/velin-side/features/avatar/sheets/${name}`, scale,
+    image: `mods/velin-sessions/features/avatar/sheets/${name}`, scale,
     cell: m.cell, cols: m.cols, fps: m.fps ?? 10,
     rows: Math.round(h / (m.cell[1] * scale)), size: [w, h],
     seq: Object.fromEntries(Object.entries(m.seq).map(([k, v]) => [k, [v[0], v[1], v[2] === "loop"]])),

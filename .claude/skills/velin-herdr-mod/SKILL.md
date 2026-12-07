@@ -1,6 +1,6 @@
 ---
 name: velin-herdr-mod
-description: Change or add a part of the Velín layout for Herdr (velin-herdr): a mod (velin-projects, velin-sessions, velin-pane, velin-side, velin-confirm), the layout, its options or the themes. Use when asked to port something from Velín into Herdr, fix or restyle a panel, add a layout option, or change colours.
+description: Change or add a part of the Velín layout for Herdr (velin-herdr): a mod (velin-projects, velin-sessions, velin-centre, velin-pane, velin-side, velin-confirm), the layout, its options or the themes. Use when asked to port something from Velín into Herdr, fix or restyle a panel, add a layout option, or change colours.
 ---
 
 # Práce na modu Velínu pro Herdr

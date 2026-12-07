@@ -1,13 +1,13 @@
-// Slice sidepanel (Velín's features/sidepanel): the column beside the conversation without the robot.
-// Context ("◔ Kontext 23 %", a bar green < 60 %, amber < 80 %, red; "46k / 200k tokenů"), plan usage
-// (5h / 7d, green < 70 %, amber < 90 %, red, "↻ 2h13m"), info (model, effort, session, cost, lines),
-// MCP servers and skills (foldable). Folder and git are in the session header, as in Velín.
-// Data: the statusline JSON (context, limits, info) and session.js (MCP, skills, from the transcript).
+// Slice sidepanel (Velín's features/sidepanel): the column beside the conversation. The agent's actions
+// (the turn by kind, the newest as a card, a timeline), plan usage (5h / 7d, green < 70 %, amber < 90 %, red,
+// "↻ 2h13m"), info (model, effort, session, cost, lines), MCP servers and skills (foldable). The robot and
+// each session's context are in the session list; folder and git in the session header.
+// Data: session.js (the transcript: actions, info, MCP, skills) and the statusline JSON (limits, exact cost).
 // The slice imports no other slice.
 
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { until, kilo } from "../../shared/format.js";
+import { until } from "../../shared/format.js";
 import { toolKind, KIND_LABEL } from "../../shared/agent.js";
 
 // Velín's roles (themes/velin-*.json), else Herdr's nearest names.
@@ -22,30 +22,6 @@ const MCP_HINT = { ok: "Připojen", auth: "Čeká na přihlášení", pending: "
 function bar(t, percent, color) {
   const p = Math.max(0, Math.min(100, percent ?? 0));
   return div().w_full().h(7).rounded(4).bg(t.border).child(div().h_full().rounded(4).bg(color).w(`${p}%`));
-}
-
-/**
- * context use: hidden before the first message. Claude Code's numbers as they are, never recomputed:
- * - from the statusline, used_percentage counts against the auto-compact window (like /context; ~400K on
- *   current 1M models, /autocompact), so the percent says "do zhuštění" and the tokens show the full window;
- * - from the transcript only (no statusline yet), the auto-compact window isn't known: the percent is of the
- *   full window and says so ("z 1M").
- */
-export function context(t, ctx) {
-  if (!ctx) return null;
-  const compact = ctx.source !== "transcript";
-  const pct = compact ? ctx.used_percentage ?? 0 : (100 * (ctx.total_input_tokens ?? 0)) / (ctx.context_window_size || 1);
-  const color = pct >= 80 ? err(t) : pct >= 60 ? warn(t) : ok(t);
-  const size = kilo(ctx.context_window_size);
-  return v_flex().gap(4)
-    .child(h_flex().id("ctx-head").gap(6).items_baseline()
-      .tooltip(compact
-        ? "Podíl z okna automatického zhuštění, jako /context v Claude Code (velikost nastavuje /autocompact)."
-        : `Podíl z celého okna ${size}. Okno zhuštění přijde se statusline Claude Code.`)
-      .child(div().font_semibold().text_size(13).text_color(color).child(`◔ Kontext ${Math.round(pct)} %`))
-      .child(div().text_color(t.dim).child(compact ? "do zhuštění" : `z ${size}`)))
-    .child(bar(t, pct, color))
-    .child(div().text_color(t.muted).child(`${kilo(ctx.total_input_tokens)} tokenů · okno ${size}`));
 }
 
 function limit(t, label, l) {

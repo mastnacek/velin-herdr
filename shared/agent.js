@@ -46,3 +46,11 @@ export function toolKind(name) {
 
 /** Velín's ToolRules.kindLabel */
 export const KIND_LABEL = { edit: "ÚPRAVA", read: "ČTENÍ", search: "HLEDÁNÍ", run: "PŘÍKAZ", other: "NÁSTROJ" };
+
+/** The agent the window shows: the focused pane's, else the shown tab's (its focused one, else its first). */
+export function shownAgent(all, focusedNow, spaceList) {
+  const byAddress = focusedNow?.agent ? all.find((a) => a.address === focusedNow.agent) : null;
+  if (byAddress && byAddress.tab === focusedNow?.tab) return byAddress;
+  const tab = spaceList.find((s) => s.active)?.tabs.find((t) => t.active);
+  return all.find((a) => a.tab === tab?.id && a.focused) ?? all.find((a) => a.tab === tab?.id) ?? null;
+}

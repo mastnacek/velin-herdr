@@ -25,10 +25,9 @@ layouts/velin.json      layout: projekty nahoře, sezení vlevo, terminál upros
 mods/velin-projects/    horní lišta: projekty (spaces), panely, paleta, ⚙; uplatní motiv (shared/theme.js, auto podle slunce)
 mods/velin-centre/      záložky nad středem: Chat, SPAI Kanban, Agenti (přepínají stack center)
 mods/velin-settings/    dialog Nastavení Velínu (motiv, vzhled, robot, programy); ukládá shared/settings.js
-mods/velin-sessions/    seznam sezení (Velín SessionList)
+mods/velin-sessions/    seznam sezení (Velín SessionList) s kontextem v čipech; nahoře robot (features/avatar)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
-mods/velin-side/        boční panel: features/avatar (robot), features/sidepanel (kontext, limity,
-                        MCP, skilly), shared/ (agent jako Conversation Velínu, formátování)
+mods/velin-side/        boční panel: features/sidepanel (akce agenta, limity, info, MCP, skilly)
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
 mods/velin-agents/      stránka Agenti (Velín features/agents): role, identita, spuštění, prompt
 mods/velin-confirm/     potvrzovací dialog

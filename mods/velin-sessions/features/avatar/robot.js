@@ -182,7 +182,7 @@ const WORDS = {
 };
 
 /**
- * The robot of the shown agent: one Robot per agent (each keeps its own state), and the frame timer.
+ * The robots of the agents: one Robot per agent (each keeps its own state), and the frame timer.
  * Frames run only while wanted() says so (smooth on, the window presented, the panel shown): every
  * frame redraws the whole window. Otherwise a tick returns at once, without a redraw. Off: the wanted
  * sequence's two frames swap natively.
@@ -202,19 +202,25 @@ export class Avatar {
     return r;
   }
 
-  /** starts the frame timer; call once, from init */
+  /** forgets the robots of agents that are gone */
+  keep(addresses) {
+    for (const a of Object.keys(this.robots)) if (!addresses.includes(a)) delete this.robots[a];
+  }
+
+  /** starts the frame timer; call once, from init. Every robot drawn steps (one per session row). */
   start(cx, fps = 10) {
     cx.timer.every(Math.round(1000 / fps), (cx) => {
-      if (!this.current || !this.wanted()) return;
-      this.current.tick();
+      const all = Object.values(this.robots);
+      if (!all.length || !this.wanted()) return;
+      for (const r of all) r.tick();
       cx.notify();
     });
   }
 
   /** the robot and what it does, as an element; smooth = frame stepping, else the native swap */
-  element(t, robot, smooth) {
+  element(t, robot, smooth, id = "robot") {
     const name = smooth ? robot.cur : robot.still();
-    const box = div().id("robot").relative().flex_none().w(robot.width).h(robot.height).cursor_pointer()
+    const box = div().id(id).relative().flex_none().w(robot.width).h(robot.height).cursor_pointer()
       .on_click((_e, cx) => { robot.click(); cx.notify(); });
     if (smooth) return { el: box.child(robot.cell(name, robot.frame)), word: WORDS[name] ?? name, name };
     // Over-range opacities clamp, so each frame is fully on or off for half the period: a crisp swap.

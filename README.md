@@ -3,7 +3,7 @@
 Layout a mody pro desktopovou aplikaci [Herdr](https://herdr.dev), které přenášejí okno
 [Velínu](https://github.com/mastnacek/velin) (chat s orchestrátorem a řízení agentů Claude Code)
 do Herdru. Agenti jsou interaktivní terminály Herdru; Velín k nim přidává svůj pohled:
-projekty, seznam sezení, boční panel s robotem a kanban SPAI.
+projekty, seznam sezení s robotem, boční panel s akcemi agenta a kanban SPAI.
 
 ![Velín](layouts/velin.svg)
 
@@ -12,11 +12,11 @@ projekty, seznam sezení, boční panel s robotem a kanban SPAI.
 | Část | Mod | Co dělá |
 |---|---|---|
 | Projekty (nahoře) | `velin-projects` | jeden projekt = jeden space Herdru; na nezobrazeném projektu `!` na barvě varování (čeká na schválení), tečka v akcentu (tah skončil neviděn), spinner pracuje; `×` zavře projekt po potvrzení (jen když je otevřených víc); `+` otevře složku jako projekt; přepínače levého a pravého panelu, paleta příkazů, ⚙ Nastavení Velínu. Motiv se volí v Nastavení (lišta ho jen uplatní a v režimu Auto hlídá slunce); velikost písma je přiblížení Herdru (Ctrl+= / Ctrl+- / Ctrl+0) |
-| Sezení (vlevo) | `velin-sessions` | jako `SessionList` Velínu: proužek a kulatý odznak v barvě a s ikonou role (Lucide), jméno, role · model · effort, stav `● PRACUJE 2:18` (m:ss), tečka nepřečteného, `!` čeká na schválení; vybraný řádek má barvu výběru motivu; pod sezením pomocníci z `hc run`; `+` nové sezení Claude Code. Roli bere z názvu tabu nebo panelu (coder, tester, reviewer…), první sezení projektu je orchestrátor |
+| Sezení (vlevo) | `velin-sessions` | nahoře robot zobrazeného sezení jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí) se stavem, časem a běžícím nástrojem; pod ním seznam jako `SessionList` Velínu: proužek a kulatý odznak v barvě a s ikonou role (Lucide), jméno, role · model · effort, stav `● PRACUJE 2:18` (m:ss), tečka nepřečteného, `!` čeká na schválení; vybraný řádek má barvu výběru motivu; pod sezením pomocníci z `hc run`; čip sezení se zleva vyplňuje podle kontextu (podíl z okna zhuštění jako `/context`, barva role, od 60 % jantarová, od 80 % červená, hrana pulzuje, když agent pracuje; bublina: tokeny a okno); `+` nové sezení Claude Code. Roli bere z názvu tabu nebo panelu (coder, tester, reviewer…), první sezení projektu je orchestrátor |
 | Záložky (nad středem) | `velin-centre` | Chat · SPAI Kanban · Agenti: přepínají střed (stack `center`); Esc v kanbanu a agentech nebo klik na sezení vrátí chat. Ve Velínu to byla tlačítka pod seznamem sezení |
 | Chat (uprostřed) | Herdr (`tab: active`) | terminál agenta s hlavičkou `pane` |
 | Hlavička sezení | `velin-pane` | program, název, pilulka stavu, složka, git čip jako ve Velínu (`⎇ main ↑1 ↓2 ✔` zeleně, `⎇ main ✎ +1 ~2 ?3` žlutě); Zastavit, Ukončit relaci (s potvrzením `velin-confirm`) |
-| Boční panel (vpravo) | `velin-side` | robot jako ve Velínu (celé animace, brýle při čtení, projížďka, usínání, klik, roboti podle rolí), akce agenta (tah rozdělený podle druhů, nejnovější akce jako karta, časová osa v barvách druhů Velínu: úprava, čtení, hledání, příkaz), kontext, limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
+| Boční panel (vpravo) | `velin-side` | akce agenta (tah rozdělený podle druhů, nejnovější akce jako karta, časová osa v barvách druhů Velínu: úprava, čtení, hledání, příkaz), limity 5h/7d, model, relace, cena, MCP servery (✓ připojen, ○ čeká na přihlášení, ✕ selhal) a skilly (počet, použité); složka a git jsou v hlavičce sezení |
 | SPAI Kanban (uprostřed) | `velin-kanban` | jen ke čtení: sloupce inbox, K udělání, Rozpracováno, Čeká, Hotovo, Zrušeno, Nápady, Poznámky (+ Ostatní, jen když má kartu) z `<projekt>/docs/spai/.index.json`; karta: id, titulek (`title_cs`, max 3 řádky), tagy, `:user:`; filtr textem (každé slovo v id/titulku/stavu/tazích), tagem a `:user:`; klik = detail vpravo (text a log, id jiné karty je odkaz), Esc nebo ✕ zavře; obnova při změně `docs/spai`. Zobrazí ho záložka SPAI Kanban nad středem, Esc v kanbanu nebo klik na sezení vrátí chat. Bez zápisu: stavy a „poslat sezení“ zatím ne |
 | Motivy | `themes/velin-*.json` | day, dawn, dusk, night, classic z palet Velínu se všemi rolemi (viz Motivy); v Nastavení Herdru > Vzhled volba Mezera mezi panely |
 | Agenti | `mods/velin-agents`, `agent/` | stránka Agenti (záložka nad středem): role Velínu (zapnout, přidat, duplikovat, smazat, výchozí), identita, spuštění, prompt s rozdílem; `velin-agent` pro orchestrátora (agenti jako nová sezení) |
@@ -117,10 +117,10 @@ Skript zapisuje jen soubory `velin-*` (`HERDR_APP_HOME` vybere jinou složku Her
 - `herdr-app shot obrazek.png` uloží snímek okna.
 - Motivy: `node tools/themes.mjs` (palety jsou opsané z `cz.velin.shared.core.Palette`).
 - Robot: `node tools/robot.mjs [složka icons Velínu]` zkopíruje sprite sheety Velínu (výchozí i podle rolí)
-  zvětšené 2× bez vyhlazování a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
+  v malé velikosti (70×63 px, celé pixely, jeden pixel listu na pixel obrazovky i při přiblížení) a vygeneruje `features/avatar/sheets/sheets.js` (potřebuje ImageMagick).
   Robot je přepis Velínu (`RobotSequence`, `RobotAvatar`): probuzení, brýle při čtení, projížďka,
   usínání, krátké stavy, klik. Snímky krokuje časovač 10× za sekundu jen při zapnutém „Plynulý robot“
-  (Nastavení Velínu > Robot), viditelném okně a zobrazeném panelu; vypnuto = dva snímky střídané nativně.
+  (Nastavení Velínu > Robot), viditelném okně a zobrazeném seznamu sezení; vypnuto = dva snímky střídané nativně.
   Robot podle role: název tabu nebo panelu obsahuje coder, tester, reviewer, advisor nebo kolega.
 
 ### Struktura (VSA jako Velín)
@@ -129,17 +129,19 @@ Každý mod je obrazovka; mod s více částmi má `features/<slice>/` (slice ne
 čistá pravidla v `model/`), sdílené čisté pomocníky v `shared/` a `main.js` jen skládá (wiring).
 
 ```
-mods/velin-side/
-  main.js                      wiring: zobrazený agent, data, složení slicu
+mods/velin-sessions/
+  main.js                      robot zobrazeného sezení nahoře, seznam sezení s kontextem v čipech
   features/avatar/             robot (Velín features/avatar)
     model/sequence.js          RobotSequence: stav → sekvence, usínání, projížďka
     robot.js                   RobotAvatar: přehrávač, brýle, klik; Avatar: časovač snímků
     sheets/                    sprite sheety + sheets.js (tools/robot.mjs)
-  features/sidepanel/          kontext, limity, info, MCP, skilly (Velín features/sidepanel)
+mods/velin-side/
+  main.js                      wiring: zobrazený agent, data, složení slicu
+  features/sidepanel/          akce, limity, info, MCP, skilly (Velín features/sidepanel)
     sidepanel.js, session.js   panel; sezení terminálu (najde a čte jen nové řádky)
-    model/transcript.js        čistá pravidla: záznamy transkriptu → model, kontext, effort, cena, MCP, skilly
-  shared/agent.js              agent jako Conversation Velínu (stav, čtení, konec tahu)
-  shared/format.js             časy a velikosti
+    model/transcript.js        čistá pravidla: záznamy transkriptu → akce, model, kontext, effort, cena, MCP, skilly
+shared/agent.js                agent jako Conversation Velínu (stav, čtení, konec tahu, zobrazený agent)
+shared/format.js               časy a velikosti
 shared/git.js                  stav gitu (Velín GitStatus, GitChip) pro všechny mody
 shared/roles.js, shared/icons/  role, jejich barvy a Lucide ikony (Velín RoleLook)
 ```

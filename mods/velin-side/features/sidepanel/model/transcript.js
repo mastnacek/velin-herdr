@@ -29,7 +29,8 @@ const short = (text, n = 80) => { const x = String(text ?? "").replace(/\s+/g, "
 
 /** the command itself, shortly: the first segment that isn't a `cd` or an assignment, without env prefixes */
 export function commandOf(command) {
-  const parts = String(command ?? "").split(/\s*(?:&&|\|\||;|\n)\s*/).map((x) => x.trim()).filter(Boolean);
+  // lines are one command (a quoted script spans several): whitespace first, then the chain
+  const parts = String(command ?? "").replace(/\s+/g, " ").split(/\s*(?:&&|\|\||;)\s*/).map((x) => x.trim()).filter(Boolean);
   // skip `cd` and bare assignments (D=/tmp/x; …): the program is what the command does
   const main = parts.find((x) => !/^cd(\s|$)/.test(x) && !/^[A-Za-z_][A-Za-z0-9_]*=\S*$/.test(x)) ?? parts[0] ?? "";
   return short(main.replace(/^(?:[A-Z_][A-Z0-9_]*=\S*\s+)+/, ""), 70);
