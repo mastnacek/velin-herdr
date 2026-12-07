@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 22:49:47",
-  "lastId": "SPAI-033",
+  "lastUpdated": "2026-12-07 22:50:52",
+  "lastId": "SPAI-035",
   "records": [
     {
       "id": "SPAI-001",
@@ -507,6 +507,37 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-033-brief-live-check-of-the-ukazat-schvalovani-setting.md"
+    },
+    {
+      "id": "SPAI-034",
+      "title": "The approval hook asks about commands that only mention velin-herdr",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 22:49:58",
+      "tags": [
+        "bug",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-034-the-approval-hook-asks-about-commands-that-only.md"
+    },
+    {
+      "id": "SPAI-035",
+      "title": "agent start --notify blocked: BLOCKED lines and focus, no DONE lines",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-07 22:50:52",
+      "tags": [
+        "orchestration"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-035-agent-start-notify-blocked-blocked-lines-and-focus.md"
     }
   ]
 }
