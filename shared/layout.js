@@ -28,6 +28,34 @@ export function togglePanel(run, root, child) {
   run("layout.show", { id: "panel" });
 }
 
+/** True when the node exists and is hidden. */
+export function isHidden(tree, id) {
+  return findNode(tree, id)?.hidden === true;
+}
+
+/** The blocks around the centre that full screen hides. */
+export const SIDE_BLOCKS = ["sessions", "side", "panel"];
+
+/** Full screen: the session list and the side panel are both hidden. */
+export function isFullScreen(tree) {
+  return isHidden(tree, "sessions") && isHidden(tree, "side");
+}
+
+/** Hides the side blocks (remembering the shown ones in store) or shows exactly those again.
+ *  store = { get(): string[], set(value) }; only blocks present in the tree are touched. */
+export function toggleFullScreen(run, tree, store) {
+  const has = (id) => !!findNode(tree, id);
+  if (!isFullScreen(tree)) {
+    store.set(SIDE_BLOCKS.filter((id) => has(id) && !isHidden(tree, id)));
+    for (const id of SIDE_BLOCKS) if (has(id)) run("layout.hide", { id });
+    return;
+  }
+  const saved = store.get();
+  const ids = Array.isArray(saved) && saved.length ? saved : ["sessions", "side"];
+  for (const id of ids) if (has(id)) run("layout.show", { id });
+  store.set([]);
+}
+
 /** Shows a child of the centre stack (the chat or the kanban). */
 export function showCentre(run, child) {
   run("layout.select", { stack: "center", child });

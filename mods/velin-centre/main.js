@@ -6,7 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme, run, layout } from "herdr";
-import { activeChild, showCentre, findNode, togglePanel } from "./shared/layout.js";
+import { activeChild, showCentre, findNode, togglePanel, isFullScreen, toggleFullScreen } from "./shared/layout.js";
 import { glass } from "./shared/settings.js";
 
 const TABS = [
@@ -22,6 +22,12 @@ const PANELS = [
 ];
 
 export default class Centre extends View {
+  // Which side blocks were shown before full screen; kept so the restore survives a restart of the mod.
+  store = {
+    get: () => { try { return JSON.parse(localStorage.getItem("fullscreen-restore") ?? "[]"); } catch { return []; } },
+    set: (v) => localStorage.setItem("fullscreen-restore", JSON.stringify(v)),
+  };
+
   render() {
     const t = theme();
     const shown = activeChild(layout(), "center") ?? "chat";
@@ -47,6 +53,16 @@ export default class Centre extends View {
           .tooltip(`${p.hint} · ${on ? "skrýt" : "zobrazit"}`)
           .child(svg(p.icon).size(13).text_color(on ? t.accent : t.dim))
           .child(div().child(p.label));
-      })]);
+      }), (() => {
+        const on = isFullScreen(layout());
+        return h_flex().id("fullscreen").flex_none().h(28).px(10).gap(6).items_center().rounded(6)
+          .border(1).border_color(on ? t.border : t.chrome).when(on, (el) => el.bg(glass(t.surface)).font_semibold())
+          .text_color(on ? t.foreground : t.muted).cursor_pointer()
+          .when(!on, (el) => el.hover((st) => st.bg(t.hover).text_color(t.foreground)))
+          .on_click(() => toggleFullScreen(run, layout(), this.store))
+          .tooltip(on ? "Vrátit boční panely" : "Skrýt boční panely, aby měl střed celé okno")
+          .child(div().text_color(on ? t.accent : t.dim).child("⛶"))
+          .child(div().child(on ? "Zpět" : "Celá obrazovka"));
+      })()]);
   }
 }
