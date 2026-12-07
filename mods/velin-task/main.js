@@ -6,19 +6,8 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, TextView } from "gpui-base";
 import { theme, props, closeOverlay, checking, spaces, agents, terminals } from "herdr";
-import { taskOf, loadTask, lastLog } from "./shared/tasks.js";
+import { taskOf, loadTask, lastLog, taskTone } from "./shared/tasks.js";
 import { parseHead, bodyOf, hardBreaks, linkify, LINK } from "./shared/spai-text.js";
-
-// the colour of a status: theme names only, with a fallback for another theme
-const TONE = (t) => ({
-  todo: t.muted,
-  working: t.accent,
-  waiting: t.velin_warn ?? t.blocked,
-  done: t.velin_ok ?? t.done,
-  cancelled: t.dim,
-  idea: t.muted,
-  note: t.muted,
-});
 
 export default class Task extends View {
   init(_props, cx) {
@@ -71,7 +60,7 @@ export default class Task extends View {
   render(cx) {
     const t = theme();
     const k = this.task;
-    const tone = k ? TONE(t)[k.status] ?? t.muted : t.muted;
+    const tone = k ? taskTone(t, k.status) : t.muted;
     const project = (k?.project || this.ref?.project || "").split(/[\\/]/).filter(Boolean).pop();
     // the SPAI line of the record becomes chips; a record without one is shown whole
     const head = k ? parseHead(String(k.body).split(/\r?\n/, 1)[0]) : null;

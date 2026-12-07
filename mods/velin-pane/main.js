@@ -5,8 +5,9 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, hc, openOverlay, checking } from "herdr";
+import { panes, terminals, props, run, theme, home, hc, openOverlay, checking } from "herdr";
 import { GitReader, chip } from "./shared/git.js";
+import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
 
 const STATE = {
   working: ["Pracuje", "working"],
@@ -34,6 +35,22 @@ export default class VelinPane extends View {
     // Velín's GitChip: at most every 5 s, at once when a turn ends
     cx.timer.every(5000, (cx) => this.readGit(cx, false));
     this.readGit(cx, true);
+    // the SPAI task of the agent: a new label is picked up within a second, the record reloaded every 15 s
+    this.tasks = new TaskCache();
+    cx.timer.every(1000, (cx) => this.readTask(cx, false));
+    cx.timer.every(15000, (cx) => this.readTask(cx, true));
+    this.readTask(cx, true);
+  }
+
+  /** the task named by the labels of this pane's terminal, or null */
+  taskHere() {
+    const p = this.me();
+    return p && taskOf(terminals().find((k) => k.address === p.terminal)?.labels);
+  }
+
+  readTask(cx, all) {
+    const task = this.taskHere();
+    if (task) this.tasks.refresh([task], cx, all);
   }
 
   readGit(cx, force) {
@@ -80,6 +97,9 @@ export default class VelinPane extends View {
       this.lastStatus = p.status;
     }
     const g = this.git.get(p.cwd);
+    const task = this.taskHere();
+    const rec = task ? this.tasks?.get(task.id, task.project) : null;
+    const showTask = Boolean(task) && !finished(rec?.status);
 
     return h_flex().id(`vp-${pane}`).size_full().px(10).gap(8).items_center()
       .bg(t.background).border_b(1).border_color(t.border).text_size(12)
@@ -91,6 +111,12 @@ export default class VelinPane extends View {
         .bg(t[color] + "26").text_size(10.5).font_semibold().text_color(t[color])
         .when(p.status === "working", (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(10).text_color(t.velin_spark ?? t[color]).spin(900)))
         .child(word)))
+      // the SPAI task: its chip and title; a click opens the record (not the pane focus)
+      .when(showTask, (el) => el.child(h_flex().id(`vp-task-${pane}`).flex_none().max_w(320).min_w(0).gap(6).items_center().cursor_pointer()
+        .hover((s) => s.opacity(0.8)).tooltip("Záznam úkolu")
+        .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
+        .child(taskChip(div, t, task.id, rec?.status))
+        .when(Boolean(rec?.title), (e) => e.child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.foreground).child(rec.title)))))
       // the folder the program runs in: a folder icon, the path (~ for home), the whole path in the tooltip
       .child(h_flex().id(`vp-cwd-${pane}`).flex_1().min_w(0).gap(5).items_center().text_color(t.muted)
         .when(Boolean(p.cwd), (el) => el.tooltip(`Složka: ${p.cwd}`)
