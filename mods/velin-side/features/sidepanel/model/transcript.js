@@ -109,8 +109,10 @@ export function apply(st, rec) {
       } else if (a.type === "deferred_tools_delta") {
         for (const n of [...(a.addedNames ?? []), ...(a.readdedNames ?? [])]) st.tools.add(n);
         for (const n of a.removedNames ?? []) st.tools.delete(n);
-        st.failed = a.failedMcpServers ?? [];
-        st.pending = a.pendingMcpServers ?? [];
+        // Claude Code writes plain names (old) or {name, errorCode} objects (new)
+        const names = (list) => (list ?? []).map((s) => s?.name ?? s).filter((s) => typeof s === "string");
+        st.failed = names(a.failedMcpServers);
+        st.pending = names(a.pendingMcpServers);
       } else if (a.type === "mcp_instructions_delta") {
         for (const n of a.addedNames ?? []) st.pretty[key(n)] = n;
       }
