@@ -23,15 +23,20 @@ const magick = (...args) => execFileSync("magick", args, { encoding: "utf8" });
 
 const CELL = [80, 72];
 const COLS = 20;
-const BELT = 52; // rows above this bob; the legs, the book on the floor and the hands stay put
+const BELT = 50; // rows above this bob; the legs, the book on the floor and the hands stay put
 // x ranges of the top row's six poses in the 1376x768 source (y 0-384)
 const POSES = [
   ["idle", [0, 235]], ["think", [235, 480]], ["blocked", [480, 760]],
   ["done", [755, 925]], ["error", [900, 1165]], ["sleep", [1160, 1376]],
 ];
-// Pixels the cut leaves outside the figure, found as separate connected components (the "done" sparkle that
+// The crop ends at source row 378, the soles of the boots, so the feet sit on the bottom line of the cell.
+// One scale for all poses: the body (cap to boots, 299-303 source rows) comes out about 68 rows of the 72.
+const SCALE = "22.4%";
+// Pixels the cut leaves outside the figure, [x, y, w, h] in the cropped source (the "done" sparkle that
 // reaches into the "error" cell, a speck beside "blocked", a speck of red at the foot of "done").
-const CLEAN = { blocked: [[63, 44, 5, 9]], done: [[50, 67, 8, 5]], error: [[13, 33, 8, 9]] };
+const CLEAN = { blocked: [[278, 247, 3, 27]], done: [[149, 364, 22, 18]], error: [[0, 184, 26, 36]] };
+// The error pose's rain cloud (rows above `split`, with its drops) is shrunk and put over the cap, centred on headX.
+const CLOUD = { error: { split: 78, shrink: 0.7, headX: 135 } };
 // sequence: [pose, frames, bob period in frames (0 = no bob)]; the order is the order in the sheet
 const SEQ = [["idle", 40, 20], ["think", 24, 24], ["blocked", 24, 6], ["done", 24, 24], ["error", 24, 12], ["sleep", 32, 32]];
 
@@ -44,16 +49,28 @@ mkdirSync(frames, { recursive: true });
 mkdirSync(posesDir, { recursive: true });
 
 // 1 + 2: the key poses
+const wipe = ([x, y, w, h]) => ["-region", `${w}x${h}+${x}+${y}`, "-channel", "A", "-evaluate", "set", "0", "+channel", "+region"];
 for (const [name, [a, b]] of POSES) {
-  const clear = (CLEAN[name] ?? []).flatMap(([x, y, w, h]) =>
-    ["-region", `${w}x${h}+${x}+${y}`, "-channel", "A", "-evaluate", "set", "0", "+channel", "+region"]);
-  magick(source, "-crop", `${b - a}x384+${a}+0`, "+repage", "-alpha", "set", "-fuzz", "8%", "-fill", "none",
-    "-draw", "color 1,1 floodfill", "-draw", `color ${b - a - 2},1 floodfill`,
-    "-draw", "color 1,382 floodfill", "-draw", `color ${b - a - 2},382 floodfill`,
-    "-filter", "box", "-resize", "18.75%", "-background", "none", "-gravity", "south", "-extent", CELL.join("x"), "+repage",
-    "-colors", "40", "-depth", "8", join(posesDir, `${name}.png`));
-  // cleared in a second call: the -gravity above would move a region
-  if (clear.length) magick(join(posesDir, `${name}.png`), ...clear, join(posesDir, `${name}.png`));
+  const w = b - a;
+  const prep = join(frames, `src-${name}.png`); // the pose on a transparent ground, in source pixels
+  magick(source, "-crop", `${w}x379+${a}+0`, "+repage", "-alpha", "set", "-fuzz", "8%", "-fill", "none",
+    "-draw", "color 1,1 floodfill", "-draw", `color ${w - 2},1 floodfill`,
+    "-draw", "color 1,377 floodfill", "-draw", `color ${w - 2},377 floodfill`,
+    ...(CLEAN[name] ?? []).flatMap(wipe), prep);
+  const cloud = CLOUD[name];
+  const body = join(posesDir, `${name}.png`);
+  magick(prep, ...(cloud ? wipe([0, 0, w, cloud.split]) : []), "-filter", "box", "-resize", SCALE, "-background", "none",
+    "-gravity", "south", "-extent", CELL.join("x"), "+repage", "-depth", "8", body);
+  if (cloud) {
+    // the rain cloud sits above the cap in the source: smaller, over the cap brim, so the body keeps its size
+    const small = join(frames, "cloud.png");
+    magick(prep, "-crop", `${w}x${cloud.split}+0+0`, "+repage", "-trim", "+repage", "-filter", "box",
+      "-resize", `${parseFloat(SCALE) * cloud.shrink}%`, small);
+    const cw = Number(magick("identify", "-format", "%w", small));
+    const x = Math.round((CELL[0] - (w * parseFloat(SCALE)) / 100) / 2 + (cloud.headX * parseFloat(SCALE)) / 100 - cw / 2);
+    magick(body, small, "-gravity", "northwest", "-geometry", `+${x}+0`, "-composite", body);
+  }
+  magick(body, "-colors", "40", "-depth", "8", body);
 }
 
 // 3: frame 0 = the pose, frame 1 = everything above the belt one pixel lower
