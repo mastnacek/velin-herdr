@@ -23,3 +23,6 @@ Open work on the Meiji avatar set (station master SPAI-042/046, carpenter SPAI-0
 - [ ] The potter for the tester: sheet approved (source/potter-sheet.jpg), parts sheet generated (source/potter-parts.jpg), not yet looked at; then key poses, rig and all 14 states.
 - [ ] The remaining figures: reviewer (calligraphy teacher), advisor (temple priest), kolega (fire lookout), other (Meiji postman).
 - [ ] Small: the carpenter's error cloud sits beside the head; tools/avatars.test.mjs does not pin the station master's sheet.
+
+## Log
+- 2026-12-08 11:44 (claude-code) Maintainer figure agreed with the user (2026-12-08): an itinerant knife sharpener, a former sword polisher (togishi) left without work by the 1876 sword ban (haitorei). Older, wiry, calm; dark grey work kimono with a dark blue apron (to differ from the grey-brown potter), a cloth over the hair; low bench with whetstones (toishi), a water bucket, a bundle of blades. States: event/think sharpening strokes with water splashes; read sighting along the edge against the light; think thumb on the edge; blocked holding the blade up; done slicing a sheet of paper; error a chipped blade under a cloud; sleep dozing over the bucket; ride with a whetstone crate on the rack.
