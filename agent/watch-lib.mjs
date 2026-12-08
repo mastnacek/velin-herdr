@@ -19,13 +19,28 @@ export const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "
 export const inside = (dir, root) => { const d = norm(dir), r = norm(root); return d === r || d.startsWith(`${r}/`); };
 
 /** What the parent is told about a child that went from state prev to state now: "done", "blocked" or null.
- *  mode: parent (both), blocked (only BLOCKED), none (nothing). */
+ *  mode: parent (both), blocked (BLOCKED, and DONE unless the parent read the child meanwhile: seenAfter), none (nothing). */
 export function note(mode, prev, now) {
   if (mode === "none") return null;
   if (now === "blocked" && prev !== "blocked") return "blocked";
-  if (mode === "parent" && prev === "working" && (now === "idle" || now === "done")) return "done";
+  if (prev === "working" && (now === "idle" || now === "done")) return "done";
   return null;
 }
+
+/** `agent wait` / `agent read` took the result of a child: remember when (CACHE/seen/<address>). Returns ret. */
+export function markSeen(address, ret) {
+  try {
+    mkdirSync(join(CACHE, "seen"), { recursive: true });
+    writeFileSync(join(CACHE, "seen", `${address}.json`), JSON.stringify({ at: Date.now() }));
+  } catch {}
+  return ret;
+}
+
+/** When the parent last took the result of a child (ms), or 0. */
+export const seenAt = (address) => Number(readJson(join(CACHE, "seen", `${address}.json`))?.at) || 0;
+
+/** True when the result was taken at or after the finish: a queued DONE is then noise. */
+export const seenAfter = (seenMs, finishedMs) => Number(seenMs) >= finishedMs;
 
 /** Show the pane of a terminal in Herdr, when the setting focusOnApproval is not false. Never throws: a convenience. */
 export function focusTerminal(address) {

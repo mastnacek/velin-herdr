@@ -26,7 +26,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { focusTerminal } from "./watch-lib.mjs";
+import { focusTerminal, markSeen, CACHE } from "./watch-lib.mjs";
 import { waitStep } from "./wait.mjs";
 
 const HOME = homedir();
@@ -34,7 +34,6 @@ const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
 const USER_FILE = join(VELIN_HOME, "roles.json");
 const USER_PROMPTS = join(VELIN_HOME, "roles", "prompts");
 const APP = process.env.HERDR_APP_HOME || join(HOME, ".config", "herdr-app");
-const CACHE = join(HOME, ".cache", "velin-herdr");
 // On Windows herdr-core reads templates from %APPDATA%\herdr-core\templates (next to its config.toml), not ~/.config.
 const TEMPLATES = process.platform === "win32" && process.env.APPDATA
   ? join(process.env.APPDATA, "herdr-core", "templates")
@@ -408,7 +407,7 @@ function agent(args) {
       const s = stateOf(t);
       if (s === "working") sawWorking = true;
       const r = waitStep({ name, until, state: s, live: t.state === "live", sawWorking, elapsedMs: Date.now() - start });
-      if (r.done) return r.done;
+      if (r.done) return markSeen(t.address, r.done);
       if (r.fail) throw new Fail(...r.fail);
       if (Date.now() > end) throw new Fail(`${name}: timeout`, "timeout");
       sleep(1000);
@@ -419,7 +418,7 @@ function agent(args) {
     const t = terminal(name);
     const path = (readJson(join(CACHE, "status", `${t.address}.json`)) || {}).transcript_path;
     if (!path) throw new Fail(`${name}: no transcript yet`, "no_transcript");
-    return { ok: true, texts: assistantTexts(path, last) };
+    return markSeen(t.address, { ok: true, texts: assistantTexts(path, last) });
   }
   if (cmd === "stop") { hc(["interrupt", name]); return { ok: true }; }
   if (cmd === "end") {

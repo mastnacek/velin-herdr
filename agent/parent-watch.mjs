@@ -3,11 +3,13 @@
 //   node parent-watch.mjs <parent-terminal>
 // Started by `velin-agent agent start` for the terminal that starts agents. For each live child of that
 // terminal (not one started with --notify none) a finished turn is one line `DONE <name>: <first line of
-// the answer>` (not with --notify blocked) and a block is `BLOCKED <name>: <what it waits for>`. The lines of a burst are typed into
+// the answer>` (with --notify blocked only when the parent did not `agent wait`/`agent read` it after
+// the finish) and a block is `BLOCKED <name>: <what it waits for>`. The lines of a burst are typed into
 // the parent as ONE message, only while the parent is idle: a working parent gets them after its turn,
 // together. The end of a child is already noted by hc itself (`<hc>NAME exited ...</hc>`).
 
-import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine, focusTerminal, note } from "./watch-lib.mjs";
+import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine, focusTerminal } from "./watch-lib.mjs";
+import { note, seenAt, seenAfter } from "./watch-lib.mjs";
 
 const PARENT = process.argv[2];
 if (!PARENT) { console.error("parent-watch <parent-terminal>"); process.exit(2); }
@@ -41,17 +43,20 @@ for (let gone = 0;;) {
       const what = note(c.mode, c.state, state);
       if (what === "done") {
         const answer = lastAnswerLine(statusOf(t.address)?.transcript_path) ?? "(bez textu)";
-        lines.push(`DONE ${c.name}: ${answer}`); last = now;
+        const seen = c.mode === "blocked" ? { address: t.address, at: now - 2 * TICK } : {};
+        lines.push({ text: `DONE ${c.name}: ${answer}`, ...seen }); last = now;
       } else if (what === "blocked") {
         const msg = typeof t.status === "object" && t.status?.msg ? t.status.msg : "čeká na schválení";
-        lines.push(`BLOCKED ${c.name}: ${msg}`); last = now;
+        lines.push({ text: `BLOCKED ${c.name}: ${msg}` }); last = now;
         focusTerminal(t.address);
       }
       c.state = state;
     }
-    const blocked = lines.some((l) => l.startsWith("BLOCKED"));
+    const blocked = lines.some((l) => l.text.startsWith("BLOCKED"));
     if (lines.length && parent && ["idle", "done"].includes(stateOf(parent)) && (blocked || now - last >= QUIET)) {
-      hc(["send", PARENT, lines.join(" | ").replace(/\s+/g, " ")]);
+      // --notify blocked: a DONE of a child the parent read or waited on after it finished is dropped
+      const send = lines.filter((l) => !(l.address && seenAfter(seenAt(l.address), l.at))).map((l) => l.text);
+      if (send.length) hc(["send", PARENT, send.join(" | ").replace(/\s+/g, " ")]);
       lines = [];
     }
   }
