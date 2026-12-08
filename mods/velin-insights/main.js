@@ -1,6 +1,7 @@
 // The Kolega's notes of this project (Velín's InsightsPopup), opened as a popup with props { project }: open notes
 // by status, newest first inside one, `★ SPAI-NNN  title  :tags:  status  date`, the star before a note the person
-// has not opened yet. The resolved ones (done, cancelled) are dimmed in a collapsed "Vyřešené (N)" section below.
+// has not opened yet; the status is a coloured chip. The resolved ones (done, cancelled) wait in a collapsed
+// "Vyřešené" section below (own surface, a count chip), their texts a step quieter.
 // A click opens the note's text under its line and marks it as opened (the badge on the Kolega's row counts the
 // open ones that are left).
 // Velín opens the card in the Kanban; the notes live in the home backlog, which the Kanban of a project does not
@@ -10,6 +11,7 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { theme, props, closeOverlay, checking, spaces, panes } from "herdr";
 import { loadNotes, loadBody, loadSeen, markSeen, projectOf, RESOLVED } from "./shared/insights.js";
+import { statusColor, statusBg } from "./shared/status.js";
 
 const STATUS = {
   todo: "úkol", working: "rozpracováno", waiting: "čeká", inbox: "inbox", idea: "nápad", note: "poznámka",
@@ -55,21 +57,25 @@ export default class Insights extends View {
   render(cx) {
     const t = theme();
     const list = this.notes ?? [], done = list.filter((n) => RESOLVED.includes(n.status));
-    const note =(n) => {
+    // a chip on the plain surface has no edge of its own: it gets a border
+    const chip = (text, fg, bg) => div().flex_none().px(6).h(16).rounded(4).flex().items_center().text_size(10.5)
+      .font_semibold().text_color(fg).bg(bg).when(bg === t.surface, (el) => el.border(1).border_color(t.border)).child(text);
+    const statusChip = (s) => chip(STATUS[s] ?? s, s === "note" ? t.muted : statusColor(t, s), statusBg(t, s));
+    const note = (n) => {
       const open = this.openId === n.id, resolved = RESOLVED.includes(n.status), fresh = !resolved && !this.seen.includes(n.id);
-      const sub = resolved ? t.dim : t.muted;
+      const sub = t.muted;
       const tags = n.tags.filter((x) => x !== "kolega" && x !== "insight").map((x) => `:${x}:`).join("");
       return v_flex().id(`n-${n.id}`).w_full().min_w(0).gap(4).px(8).py(5).rounded(6)
         .cursor_pointer().hover((s) => s.bg(t.hover)).when(open, (el) => el.bg(t.selected))
         .on_click((_e, cx) => this.pick(n, cx))
         .child(h_flex().w_full().min_w(0).gap(6).items_start().text_size(12.5)
           .child(div().flex_none().w(12).text_color(fresh ? t.velin_spark ?? t.accent : t.dim).child(fresh ? "★" : ""))
-          .child(div().flex_none().font_semibold().text_color(resolved ? t.dim : t.accent).child(n.id))
+          .child(div().flex_none().font_semibold().text_color(resolved ? t.muted : t.accent).child(n.id))
           .child(div().flex_1().min_w(0).text_color(resolved ? t.muted : t.foreground).child(n.title)))
-        .child(h_flex().gap(8).pl(18).text_size(10.5).text_color(t.dim)
+        .child(h_flex().gap(8).pl(18).items_center().text_size(10.5).text_color(t.muted)
           .child(div().flex_1().min_w(0).truncate().child(tags))
-          .child(div().flex_none().child(STATUS[n.status] ?? n.status ?? ""))
-          .child(div().flex_none().child(String(n.timestamp).slice(0, 10))))
+          .when(Boolean(n.status), (el) => el.child(statusChip(n.status)))
+          .child(div().flex_none().text_color(t.dim).child(String(n.timestamp).slice(0, 10))))
         .when(open, (el) => el.child(v_flex().gap(3).pl(18).pt(4).text_size(12).text_color(sub)
           .children(this.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))));
     };
@@ -86,11 +92,12 @@ export default class Insights extends View {
           .when(this.notes?.length === 0 && !this.error, (el) => el.child(div().p(8).text_color(t.dim).child("Kolega zatím k tomuto projektu nemá žádný postřeh.")))
           .children(list.filter((n) => !RESOLVED.includes(n.status)).map(note))
           .when(done.length > 0, (el) => el
-            .child(h_flex().id("done-head").items_center().gap(6).px(8).py(5).mt(6).rounded(6).text_size(11.5).text_color(t.muted)
-              .cursor_pointer().hover((s) => s.bg(t.hover))
+            .child(h_flex().id("done-head").items_center().gap(6).px(8).py(6).mt(8).rounded(6).text_size(12)
+              .border_t(1).border_color(t.border).bg(t.surface).cursor_pointer().hover((s) => s.bg(t.hover))
               .on_click((_e, cx) => { this.showDone = !this.showDone; cx.notify(); })
-              .child(div().flex_none().w(12).child(this.showDone ? "▾" : "▸"))
-              .child(div().child(`Vyřešené (${done.length})`)))
+              .child(div().flex_none().w(12).text_color(t.accent).child(this.showDone ? "▾" : "▸"))
+              .child(div().flex_1().font_semibold().text_color(t.foreground).child("Vyřešené"))
+              .child(chip(String(done.length), t.foreground, t.raised ?? t.chrome)))
             .when(this.showDone, (el2) => el2.children(done.map(note))))));
   }
 }

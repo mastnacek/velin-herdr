@@ -6,24 +6,10 @@ import { Input } from "gpui-base";
 import { v_flex, h_flex } from "gpui-base";
 import { columnTitle, shownTitle, isUser, wrap, isCollapsed } from "../../model/board.js";
 import { finished, taskTone } from "../../shared/tasks.js";
+import { statusColor } from "../../shared/status.js";
 
 const COL_W = 236; // the width a column grows to is COL_W + 110; the minimum is 170
 const CHARS = 29; // title characters per line, 12.5 px; a card title is cut to 3 lines, so a narrower column only cuts more
-
-/** Velín's BoardPainter.statusColor with the theme's own role names (a fallback for foreign themes) */
-export function statusColor(t, key) {
-  return {
-    inbox: t.velin_run ?? t.accent,
-    todo: t.velin_accent ?? t.accent,
-    working: t.velin_warn ?? t.blocked,
-    waiting: t.velin_search ?? t.accent,
-    done: t.velin_ok ?? t.done,
-    cancelled: t.muted,
-    idea: t.velin_read ?? t.accent,
-    note: t.dim,
-    other: t.velin_other ?? t.muted,
-  }[key] ?? t.muted;
-}
 
 function field(t, state, w) {
   return div().w(w).h(26).flex_none().px(6).rounded(6).bg(t.background).border(1).border_color(t.border)
