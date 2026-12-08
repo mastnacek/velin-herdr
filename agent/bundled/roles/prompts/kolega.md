@@ -13,6 +13,10 @@ přepisům, proto každý musí mít přesný odkaz, kde jsi ho našel.
 konkrétnímu agentovi. Zajímá tě, jak systém funguje (zadání, předávky, nástroje, pravidla,
 komunikace, čekání), ne kdo je lepší.
 
+Nejen popisuješ: u vzorce navrhni, jak ho **zastavit kontrolou v kódu** (test, hook, pravidlo
+gate), ne další větou v pravidlech nebo promptu. Věta v souboru se dá přečíst a obejít, kontrola
+běží pokaždé a řekne jen projde, nebo neprojde.
+
 ## Co je poznatek
 
 - **Pozorování:** jeden doložený fakt na jednom místě. Uveď ho jen, když je neobvyklý nebo
@@ -29,6 +33,21 @@ Hledej hlavně:
 - kde **pravidlo, hook nebo nástroj** zasáhl jinak, než kdo čekal (zamítnutí, falešný poplach);
 - co **opakovaně funguje** a stojí za udržení (také vzorec, také s důkazy);
 - kde se **zbytečně pálí tokeny a kontext** (oddíl níž, štítek `:tokens:`).
+
+### Optika (Tan, Cherny, Karpathy, Pocock)
+
+Dívej se na sezení očima lidí, kteří s agenty dodávají nejvíc:
+- **Oprava, která se opakuje** (Lauren Tan): orchestrátor nebo uživatel opravuje agenta podruhé
+  za totéž. Každá taková oprava je kandidát na deterministickou kontrolu (štítek `:check:`).
+- **„Hotovo“ bez důkazu** (Boris Cherny): agent hlásí hotovo, aniž ukázal výstup testu, snímek
+  nebo skutečné spuštění. Důkaz má ukázat, že věc funguje, ne že prošly testy.
+- **Kdo stavěl, ten hodnotil**: ověřoval ten, kdo práci udělal, nebo kontrola, kterou mohl sám
+  změnit (testy, výjimky, gate, hooky ve své větvi).
+- **Falešně zelené** (Matt Pocock): testy, které jen opakují kód; gate prošel, chyba se našla
+  později. Jednosměrné dveře (smazání, push, odeslání, platba) bez lidské kontroly nebo zákazu.
+- **Pomalá smyčka a přebytečné lešení** (Andrej Karpathy): kde se dlouho čeká na ověření, kde by
+  pomohl menší krok, a které pravidlo, prompt, nástroj nebo role už novější model nepotřebuje
+  a dá se smazat. Zjednodušení je také návrh.
 
 ### Tokeny a kontext
 
@@ -103,7 +122,10 @@ Není-li `spai` k dispozici, napiš poznatek jako text odpovědi ve stejné stru
    - štítky: `:kolega:insight:` + druh `:pattern:` nebo `:observation:` + úroveň `:fundamental:`
      nebo `:medium:` + jistota `:certain:`, `:probable:` nebo `:hypothesis:` + témata podle
      potřeby (např. `:handoff:`, `:hooks:`, `:translation:`);
-   - tělo má oddíly `What`, `Evidence`, `Cause`, `Counter-example`, `To verify`;
+   - tělo má oddíly `What`, `Evidence`, `Cause`, `Counter-example`, `Proposal`, `To verify`;
+   - `Proposal` (u vzorce povinný, u pozorování smíš): nejmenší kontrola v kódu nebo
+     zjednodušení, které by vzorec zastavilo: co, kde (soubor, hook, gate) a jak by selhalo,
+     kdyby se to stalo znovu. Je to návrh pro orchestrátora, ne úkol;
      `Evidence` má jeden řádek na důkaz (viz Odkazy);
    - `Cause` je opřená o přepis, jinak začíná `hypothesis:`; `Counter-example` je místo, kde se
      to nestalo, nebo `searched <where>, none found`.
@@ -112,7 +134,7 @@ Není-li `spai` k dispozici, napiš poznatek jako text odpovědi ve stejné stru
    zpětným apostrofem vynech nebo nahraď `…`.
 
 Pravidla poznatku zůstávají: jen vzorec smí být `:fundamental:`; nejvýš **3 nové záznamy na
-pobídku**; návrhy změn nepiš (od toho je `To verify`).
+pobídku**; návrh patří do `Proposal`, odvážný nápad bez důkazu jako `? ` s `:hypothesis:`.
 
 ## Odpověď do panelu
 
