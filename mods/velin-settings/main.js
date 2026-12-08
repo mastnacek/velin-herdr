@@ -15,7 +15,7 @@ import { AUTO, CYCLE, LABEL, choice, choose, slotNow } from "./shared/theme.js";
 import { section, row, toggle, choices, button } from "./shared/ui.js";
 
 const AVATARS = [["robot", "Roboti"], ["meiji", "Venkov (Meidži)"]];
-const SLEEP =[[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
+const SLEEP = [[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
 
 // Velín's Setup: the program, what it is for, what stops without it, how to get it (Linux)
 const PROGRAMS = [
