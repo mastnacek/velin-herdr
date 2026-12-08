@@ -14,6 +14,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRig } from "./rig.mjs";
+import { buildCarpenter } from "./carpenter.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const base = join(root, "avatars", "meiji");
@@ -44,6 +45,7 @@ const FIGURES = [
     // The crop ends at source row 378, the soles of the boots, so the feet sit on the bottom line of the cell.
     // The body (cap to boots, 299-303 source rows) comes out about 68 rows of the 72.
     role: "orchestrator", source: "stationmaster-sheet.jpg", rig: "stationmaster-parts.jpg", rows: [0, 379], scale: "22.4%", belt: 50,
+    preview: ["rig-preview.png", "gif-stationmaster"],
     poses: [["idle", [0, 235]], ["think", [235, 480]], ["blocked", [480, 760]],
       ["done", [755, 925]], ["error", [900, 1165]], ["sleep", [1160, 1376]]],
     // the "done" sparkle that reaches into the "error" cell, a speck beside "blocked", a speck of red at the foot of "done"
@@ -53,7 +55,9 @@ const FIGURES = [
   {
     // One row of six poses at source rows 150-574: the soles are at row 572, the headband tuft at 237, so the
     // body (335 rows) at 20.3% is about 68 rows of the 72; the think bubble (top at 222) still fits the cell.
-    role: "coder", source: "carpenter-sheet.jpg", rows: [150, 424], scale: "20.3%", belt: 56,
+    // The carpenter's rig (carpenter.mjs) takes the key poses without the rain cloud (it cuts the cloud from the key sheet itself).
+    role: "coder", source: "carpenter-sheet.jpg", rig: "carpenter-parts.jpg", rig3: "carpenter-parts-v3.jpg",
+    rows: [150, 424], scale: "20.3%", belt: 56, preview: ["carp-preview.png", "gif"],
     poses: [["idle", [0, 235]], ["think", [235, 480]], ["blocked", [480, 715]],
       ["done", [715, 925]], ["error", [895, 1140]], ["sleep", [1140, 1376]]],
     // "done": the plank of "error" reaches in at the feet; "error": the sparkle and the right thumb of "done" lie in its cell
@@ -99,6 +103,7 @@ for (const fig of FIGURES) {
     magick(prep, ...(cloud ? wipe([0, 0, w, cloud.split]) : []), "-filter", "box", "-resize", scale, "-background", "none",
       "-gravity", "south", "-extent", CELL.join("x"), "+repage", "-depth", "8", body);
     if (cloud) {
+      magick(body, join(frames, `${role}-${name}-plain.png`)); // the pose without the cloud, for a rig that draws its own
       // the rain cloud sits above the cap in the source: smaller, over the cap brim, so the body keeps its size
       const small = join(frames, "cloud.png");
       magick(prep, "-crop", `${w}x${cloud.split}+0+0`, "+repage", "-trim", "+repage", "-filter", "box",
@@ -128,7 +133,11 @@ for (const fig of FIGURES) {
   if (fig.rig) {
     // the cut-out rig animates the key poses with parts from the parts sheet (rig.mjs)
     const pose = (n) => join(frames, `${role}-${n}.png`);
-    ({ list, seq } = buildRig({ magick, frames, parts: join(base, "source", fig.rig), sheet: fig.path, pose, cell: CELL, belt }));
+    const common = { magick, frames, parts: join(base, "source", fig.rig), sheet: fig.path, cell: CELL, belt };
+    if (fig.rig3) {
+      const plain = (n) => (existsSync(join(frames, `${role}-${n}-plain.png`)) ? join(frames, `${role}-${n}-plain.png`) : pose(n));
+      ({ list, seq } = buildCarpenter({ ...common, parts3: join(base, "source", fig.rig3), pose: plain }));
+    } else ({ list, seq } = buildRig({ ...common, pose }));
   } else {
     for (const [name, n, period] of SEQ) {
       seq[name] = [list.length, n, "loop"];
@@ -152,7 +161,7 @@ for (const fig of FIGURES) {
 
   // 4: one preview row per sequence, a frame every half bob period (the rig: rows x3 in rig-preview.png + a GIF each)
   if (fig.rig) {
-    const gifs = join(tmp, "gif");
+    const gifs = join(tmp, fig.preview[1]);
     mkdirSync(gifs, { recursive: true });
     const rows = [];
     for (const [name, [first, n]] of Object.entries(seq)) {
@@ -166,7 +175,7 @@ for (const fig of FIGURES) {
       magick("-delay", "10", "-loop", "0", ...shots, join(gifs, `${name}.gif`));
     }
     magick(...rows, "-background", "#fdf6e3", "-gravity", "west", "-append", "+repage", "-filter", "point", "-resize", "300%",
-      join(tmp, "rig-preview.png"));
+      join(tmp, fig.preview[0]));
   }
   if (!fig.rig) for (const [name, n, period] of SEQ) {
     const step = Math.max(1, period / 2);
@@ -180,6 +189,8 @@ for (const fig of FIGURES) {
 }
 
 // the preview: x4 on a light ground
-magick(...previewRows, "-background", "none", "-gravity", "west", "-append", "+repage", "-background", "#fdf6e3", "-flatten",
-  "-filter", "point", "-resize", "400%", join(tmp, "meiji-preview.png"));
+if (previewRows.length) {
+  magick(...previewRows, "-background", "none", "-gravity", "west", "-append", "+repage", "-background", "#fdf6e3", "-flatten",
+    "-filter", "point", "-resize", "400%", join(tmp, "meiji-preview.png"));
+}
 rmSync(frames, { recursive: true, force: true });

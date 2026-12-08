@@ -39,9 +39,9 @@ const POSES = {
 const FACE_Y = 20; // spectacles centre below the cap top
 const WIPE_TO = 31; // the head wipe ends above the collar
 
-const off = (x, y) => `${x < 0 ? "-" : "+"}${Math.abs(x)}${y < 0 ? "-" : "+"}${Math.abs(y)}`;
-const ease = (t) => t * t * (3 - 2 * t);
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const off = (x, y) => `${x < 0 ? "-" : "+"}${Math.abs(x)}${y < 0 ? "-" : "+"}${Math.abs(y)}`;
+export const ease = (t) => t * t * (3 - 2 * t);
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function buildRig({ magick, frames, parts, sheet, pose, cell, belt }) {
   const mk = (name, box, scale, key) => {
