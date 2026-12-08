@@ -24,6 +24,7 @@ const msg = 'velin-agent agent start x --role coder --message "Read SPAI-1\nand 
 assert.match(bash("one-line", msg), /one line/);
 assert.match(bash("one-line", msg, "coder"), /one line/, "every role");
 assert.match(bash("one-line", "velin-agent agent send x 'a\nb'"), /one line/);
+assert.match(run("one-line", "PowerShell", { command: msg }), /one line/, "PowerShell tool");
 assert.equal(bash("one-line", 'velin-agent agent start x --role coder --message "Read SPAI-1 and go"'), "");
 assert.equal(bash("one-line", 'velin-agent agent send x "hi"\nvelin-agent agent read x'), "", "newline between commands");
 assert.equal(bash("one-line", "git commit -m 'a\nb'"), "", "other commands may be multi-line");
@@ -56,10 +57,14 @@ assert.equal(edit("generated-themes", `${root}/tools/themes.mjs`), "");
 
 // 5. no-cd-worktree (orchestrator only)
 for (const c of ["cd D:/x/.claude/worktrees/t", "cd .claude\\worktrees\\t && ls", 'cd "D:/x/.claude/worktrees/t"',
-  "ls; pushd .claude/worktrees/t", "Set-Location D:\\x\\.claude\\worktrees\\t"]) {
+  "ls; pushd .claude/worktrees/t", "Set-Location D:\\x\\.claude\\worktrees\\t", "sl .claude\\worktrees\\t",
+  "Set-Location -Path D:\\x\\.claude\\worktrees\\t", 'Set-Location -LiteralPath "D:\\x\\.claude\\worktrees\\t"',
+  "cd -Path .claude/worktrees/t; git status", "Push-Location .claude\\worktrees\\t", "pushd -LiteralPath '.claude\\worktrees\\t'"]) {
   assert.match(bash("no-cd-worktree", c), /git -C/, `deny: ${c}`);
 }
+assert.match(run("no-cd-worktree", "PowerShell", { command: "Set-Location -Path .claude\\worktrees\\t" }), /git -C/);
 assert.equal(bash("no-cd-worktree", "cd .claude/worktrees/t", "coder"), "", "coder may cd into its worktree");
+assert.equal(bash("no-cd-worktree", "Set-Location -Path D:\\x\\mods; ls .claude\\worktrees"), "");
 assert.equal(bash("no-cd-worktree", "git -C D:/x/.claude/worktrees/t status"), "");
 assert.equal(bash("no-cd-worktree", "cd D:/x/mods && ls .claude/worktrees"), "");
 assert.equal(bash("no-cd-worktree", "ls .claude/worktrees"), "");

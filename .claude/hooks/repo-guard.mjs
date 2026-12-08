@@ -62,7 +62,7 @@ const checks = {
   },
   "no-cd-worktree"(input) {
     if (!orchestrator) return;
-    if (/(?:^|[;&|(\s])(?:cd|pushd|set-location|sl)\s+(?:-\w+\s+)?["']?[^;&|\n]*\.claude[\\/]+worktrees/i.test(input.command ?? "")) {
+    if (/(?:^|[;&|(\s])(?:cd|chdir|pushd|push-location|set-location|sl)\s+(?:-\w+\s+)?["']?[^;&|\n]*\.claude[\\/]+worktrees/i.test(input.command ?? "")) {
       deny("Do not cd into a worktree: use git -C <worktree> and absolute paths.");
     }
   },
