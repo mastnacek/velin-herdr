@@ -8,5 +8,3 @@
 # scratch of the agents and of tools/hooks.test.mjs
 .claude/tmp/
 
-# Meiji avatars: attempts, previews and GIFs (regenerated, kept locally)
-avatars/meiji/wip/
