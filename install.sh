@@ -32,7 +32,7 @@ cp "$REPO"/themes/velin-*.json "$HOME_DIR/themes/"
 # velin-agent: Velín's roles and `velin agent ...` on hc (agent/velin-agent.mjs, Node), on PATH, and the
 # templates velin-<role> for `hc run velin-coder "task"`.
 mkdir -p "$HOME_DIR/velin/agent" "$HOME/.local/bin"
-cp "$REPO"/agent/velin-agent.mjs "$REPO"/agent/kolega-watch.mjs "$REPO"/agent/parent-watch.mjs "$REPO"/agent/watch-lib.mjs "$REPO"/agent/history.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
+cp "$REPO"/agent/*.mjs "$REPO"/agent/control-prompt.md "$HOME_DIR/velin/agent/"
 rm -f "$HOME_DIR/velin/agent/velin_agent.py"
 # Velín's role files (roles.json, prompts, hooks, scripts): used when no Velín repo is set (setting velinRepo)
 rm -rf "$HOME_DIR/velin/agent/bundled" && cp -R "$REPO/agent/bundled" "$HOME_DIR/velin/agent/bundled"
@@ -45,7 +45,7 @@ chmod +x "$HOME/.local/bin/velin-agent"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) # PowerShell and cmd need an extension they know
   printf '@echo off\r\nnode "%s" %%*\r\n' "$(cygpath -w "$HOME_DIR/velin/agent/velin-agent.mjs")" > "$HOME/.local/bin/velin-agent.cmd";;
 esac
-"$HOME_DIR/velin/agent/velin-agent.mjs" templates >/dev/null || echo "install.sh: velin-agent templates failed (is Velín's repo at velinRepo?)" >&2
+"$HOME_DIR/velin/agent/velin-agent.mjs" templates >/dev/null || { echo "install.sh: velin-agent templates failed (see the error above; is Velín's repo at velinRepo?)" >&2; exit 1; }
 
 # Velín's own settings (the Nastavení dialog) live in velin/settings.json; the folder must exist.
 mkdir -p "$HOME_DIR/velin"
