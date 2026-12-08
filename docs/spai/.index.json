@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 08:01:48",
-  "lastId": "SPAI-039",
+  "lastUpdated": "2026-12-08 08:12:51",
+  "lastId": "SPAI-040",
   "records": [
     {
       "id": "SPAI-001",
@@ -598,6 +598,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-039-brief-agent-start-notify-blocked-blocked-lines-and.md"
+    },
+    {
+      "id": "SPAI-040",
+      "title": "Brief: legible dim terminal text and centre tabs in the light themes with the wallpaper",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 08:07:42",
+      "tags": [
+        "agent",
+        "coder",
+        "ui"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-040-brief-legible-dim-terminal-text-and-centre-tabs-in.md"
     }
   ]
 }
