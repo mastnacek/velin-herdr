@@ -76,7 +76,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
    jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jako úkoly. Při `Approve` jdu dál.
 6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
    se změna týká mods nebo agentů.
-7. `git merge --no-ff agent/<úkol>` na `main`, push. Commity s gitmoji podle `AGENTS.md`.
+7. `git merge --no-ff agent/<úkol> -m "🔀 merge: … (SPAI-NNN)"` na `main`, push. Commity s gitmoji podle `AGENTS.md`
+   (hook `commit-msg` odmítne výchozí „Merge branch …“).
 8. Ukončím agenty (`agent end`, pak `agent wait <jméno> --until ended`), smažu worktree
    (`git worktree remove`) a větev (`git branch -d`). Přes `--force` nemažu worktree, který ještě má soubory.
    Po testech uklidím i terminály (`hc rm`).

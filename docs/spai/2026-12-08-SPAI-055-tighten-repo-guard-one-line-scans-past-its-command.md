@@ -1,0 +1,24 @@
+---
+type: Todo
+title: "Tighten repo-guard: one-line scans past its command, no-code-edit allows main-checkout paths from a worktree session"
+timestamp: 2026-12-08 14:22:22
+status: todo
+source: claude-code
+tags: [orchestration, hooks]
+facets:
+  priority: low
+  project: velin-herdr
+  project_path: D:/01_programovani/velin-herdr
+spai_symbol: '.'
+lang: en
+title_cs: "Zpřísnit repo-guard: jednořádkové skeny procházejí za svůj příkaz, no-code-edit umožňuje cesty main-checkout ze sezení worktree"
+---
+
+# SPAI-055: Tighten repo-guard: one-line scans past its command, no-code-edit allows main-checkout paths from a worktree session
+
+. Tighten repo-guard: one-line scans past its command, no-code-edit allows main-checkout paths from a worktree session !low @velin-herdr :orchestration:hooks:
+
+Minor review findings of SPAI-054 (.claude/hooks/repo-guard.mjs):
+- F1 one-line scans from the velin-agent match to the end of the command, so a later quoted multi-line argument (e.g. && git commit -m with a newline) is denied falsely. Stop at the first unquoted ; & or |.
+- F3 relative() returns empty for paths outside CLAUDE_PROJECT_DIR, so a session started in a worktree may edit the main checkout's mods/ by absolute path. Also strip the main checkout root.
+- no-cd-worktree misses -Path:value and more than one switch before the path.

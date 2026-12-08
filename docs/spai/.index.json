@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 13:57:08",
-  "lastId": "SPAI-053",
+  "lastUpdated": "2026-12-08 14:22:37",
+  "lastId": "SPAI-055",
   "records": [
     {
       "id": "SPAI-001",
@@ -832,6 +832,39 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-053-sessions-list-stop-badging-the-first-session-of-a.md"
+    },
+    {
+      "id": "SPAI-054",
+      "title": "Enforce seven repo rules with Claude Code and git hooks",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 14:03:51",
+      "tags": [
+        "agent",
+        "coder",
+        "orchestration",
+        "hooks"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-054-enforce-seven-repo-rules-with-claude-code-and-git.md"
+    },
+    {
+      "id": "SPAI-055",
+      "title": "Tighten repo-guard: one-line scans past its command, no-code-edit allows main-checkout paths from a worktree session",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 14:22:22",
+      "tags": [
+        "orchestration",
+        "hooks"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-055-tighten-repo-guard-one-line-scans-past-its-command.md"
     }
   ]
 }
