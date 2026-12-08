@@ -2,20 +2,21 @@
 type: Todo
 title: "Brief: the Kolega's notes popup sorted by status, resolved notes in a collapsible section"
 timestamp: 2026-12-08 11:57:41
-status: working
+status: done
 source: claude-code
 tags: [agent, coder, ui]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '/'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis: vyskakovací okno s poznámkami Kolega seřazené podle stavu, vyřešené poznámky ve sbalitelné sekci"
+done_evidence: "1730080 (67223c5, c3f2ae4), check.sh green, install 12x check passed, errors []"
 ---
 
 # SPAI-051: Brief: the Kolega's notes popup sorted by status, resolved notes in a collapsible section
 
-/ Brief: the Kolega's notes popup sorted by status, resolved notes in a collapsible section @velin-herdr :agent:coder:ui:
+x Brief: the Kolega's notes popup sorted by status, resolved notes in a collapsible section @velin-herdr :agent:coder:ui:
 
 WORKDIR=D:/01_programovani/velin-herdr/.claude/worktrees/insights-status
 ALLOWED_PATHS=shared/insights.js, mods/velin-insights/main.js, tools/insights.test.mjs
@@ -36,3 +37,4 @@ Commit proposal: ✨ feat(insights): notes sorted by status, resolved ones in a 
 
 ## Log
 - 2026-12-08 12:07 (claude-code) Round 2 (user feedback on the live popup): the resolved section and the meta rows blend into the text. ALLOWED_PATHS add mods/velin-kanban/features/board/view.js and shared/ (new file allowed). 1) Move statusColor(t, key) from mods/velin-kanban/features/board/view.js to shared/ (e.g. shared/status.js) and import it in both mods; Kanban behaviour unchanged. 2) Status in each note's meta row becomes a small coloured chip: text in statusColor, background its _bg tone or t.surface, rounded, padding. 3) The Vyřešené header: a separator line above (t.border), its own surface (t.surface or t.chrome), font_semibold in t.foreground, chevron in t.accent, count as a chip; hover t.hover. 4) Readability: tags row in t.muted (not t.dim); resolved notes keep the title readable in t.muted and the id in t.muted, only the date stays t.dim. New rule in AGENTS.md (Přehledné a barevné): controls and sections must stand out at first sight; follow it. 5) Gate as before; tools/arch.test.mjs must stay green (no hex). Report as before; one commit on top: 💄 style(insights): status chips and a clear resolved section.
+- 2026-12-08 12:27 (spai) done: 1730080 (67223c5, c3f2ae4), check.sh green, install 12x check passed, errors []
