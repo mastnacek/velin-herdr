@@ -706,11 +706,11 @@ function main(argv) {
     if (cmd === "launch" || cmd === "argv") {
       const id = args.shift();
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
-      const repo = opt(args, "--repo");
+      const repo = opt(args, "--repo"), me = process.env.HC_TERMINAL_ID;
       if (flag(args, "--no-kolega")) process.env.NO_KOLEGA = "1";
       if (repo) process.env.VELIN_REPO = repo; // the starter's Velín repo (the setting still wins)
       const p = plan(id, process.cwd(), opt(args, "--model"));
-      if (cmd === "argv") out({ ok: true, ...p });
+      if (cmd === "argv") out({ ok: true, ...p }); else if (me) hc(["label", me, `velin.role=${id}`], false); // the list badges by it
       if (id === "orchestrator" || catalog().merged.roles?.[id]?.orchestrator) { try { ensureKolega(p.cwd); } catch {} }
       // Node cannot exec: run claude with the terminal and pass its exit code on. Ctrl+C and Ctrl+\ are
       // claude's (the whole process group gets them): with a handler Node does not end and orphan it.

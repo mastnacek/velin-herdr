@@ -220,7 +220,7 @@ export default class Sessions extends View {
     });
   }
 
-  row(t, tab, agent, pane, first) {
+  row(t, tab, agent, pane) {
     const s = agent ? this.status[agent.address] : null;
     const herdr = agent?.status ?? tab.status;
     const status = agent && !s && herdr === "idle" ? "starting" : herdr;
@@ -228,7 +228,7 @@ export default class Sessions extends View {
     const since = status === "working" ? tab.working_since ?? agent?.since : agent?.since ?? tab.changed_at;
     const title = tab.named ? tab.name : agent?.title || pane?.title || tab.name;
     const label = agent ? terminals().find((k) => k.address === agent.address)?.labels?.["velin.role"] : undefined;
-    const role = agent ? roleOf([tab.name, agent.pane_name], first, label) : null;
+    const role = agent ? roleOf([tab.name, agent.pane_name], label) : null;
     // the SPAI task, until it is finished: a chip with its id and the title (the id alone while the title loads)
     const task = agent ? this.taskFor(tab, agent) : null;
     const rec = task ? this.tasks.get(task.id, task.project) : null;
@@ -376,7 +376,6 @@ export default class Sessions extends View {
       this.readAll(cx);
       cx.spawn(async () => { this.reading = false; });
     }
-    const firstAgentTab = tabs.find((tab) => all.some((a) => a.tab === tab.id))?.id;
     this.avatar.keep(all.map((a) => a.address)); // robots of ended sessions go
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
@@ -396,7 +395,7 @@ export default class Sessions extends View {
         .children(tabs.flatMap((tab) => {
           const agent = all.find((a) => a.tab === tab.id);
           const pane = allPanes.find((p) => p.tab === tab.id);
-          return [this.row(t, tab, agent, pane, tab.id === firstAgentTab), ...(agent ? helpersOf(agent.address) : [])];
+          return [this.row(t, tab, agent, pane), ...(agent ? helpersOf(agent.address) : [])];
         })));
   }
 }
