@@ -4,3 +4,6 @@
 
 # agent worktrees (git worktree add) are never part of the repo
 .claude/worktrees/
+
+# scratch of the agents and of tools/hooks.test.mjs
+.claude/tmp/

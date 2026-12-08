@@ -105,6 +105,10 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 ## Ověření změny
 
 ```sh
+bash tools/check.sh                           # syntaxe, všechny tools/*.test.mjs a pravidla kódu (tools/arch.test.mjs:
+                                              # VSA, 400 řádků, 140 znaků, žádný hex v modech, gpui-base);
+                                              # výjimky s počtem v tools/arch-exceptions.txt, smějí jen klesat;
+                                              # pre-commit hook: git config core.hooksPath .githooks
 ./install.sh --no-switch                      # zkopíruje a spustí herdr-app check na každý mod
 herdr-app status | jq -c .errors              # musí být []
 herdr-app shot "$TEMP/claude/…/okno.png"      # snímek okna (dvakrát, viz výše); jen ze složky %TEMP%\claude\

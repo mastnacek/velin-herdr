@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-07 22:59:54",
-  "lastId": "SPAI-036",
+  "lastUpdated": "2026-12-08 07:24:44",
+  "lastId": "SPAI-037",
   "records": [
     {
       "id": "SPAI-001",
@@ -553,6 +553,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-07-SPAI-036-brief-the-approval-and-no-spawn-hooks-must-not.md"
+    },
+    {
+      "id": "SPAI-037",
+      "title": "Brief: code checks for Velín's rules (VSA, file and line length, theme colours) with a pre-commit hook",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-07 23:01:28",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-07-SPAI-037-brief-code-checks-for-velins-rules-vsa-file-and.md"
     }
   ]
 }

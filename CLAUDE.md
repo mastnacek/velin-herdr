@@ -62,7 +62,7 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 ### Po `DONE`
 
 1. Přečtu odpověď (`agent read`) a diff (`git -C <wt> diff`), ne celý strom.
-2. Gate spouštím sám z hlavního repa (`./install.sh --no-switch`, `herdr-app status | jq -c .errors` musí být `[]`,
+2. Gate spouštím sám z hlavního repa (`bash tools/check.sh`, `./install.sh --no-switch`, `herdr-app status | jq -c .errors` musí být `[]`,
    po změně barev `node tools/contrast.mjs`). Případné testy podle `AGENTS.md`.
 3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
