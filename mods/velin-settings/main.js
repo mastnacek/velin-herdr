@@ -14,7 +14,8 @@ import { settings, save, file, PLACES, OPACITY } from "./shared/settings.js";
 import { AUTO, CYCLE, LABEL, choice, choose, slotNow } from "./shared/theme.js";
 import { section, row, toggle, choices, button } from "./shared/ui.js";
 
-const SLEEP = [[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
+const AVATARS = [["robot", "Roboti"], ["meiji", "Venkov (Meidži)"]];
+const SLEEP =[[0, "nikdy"], [5, "5 min"], [15, "15 min"], [30, "30 min"]];
 
 // Velín's Setup: the program, what it is for, what stops without it, how to get it (Linux)
 const PROGRAMS = [
@@ -96,7 +97,9 @@ export default class Settings extends View {
       row(t, "r-smooth", "Plynulý robot", "Animace po snímcích; vypnuto = robot jen mění pózy (šetří procesor).",
         toggle(t, "smooth", s.robot, (_e, cx) => cx.spawn(async () => save({ robot: !s.robot })))),
       row(t, "r-sleep", "Robot usne po", "Když se v sezení nic neděje.",
-        choices(t, "sleep", SLEEP, s.robotSleep, (v) => save({ robotSleep: v })), true, true)]);
+        choices(t, "sleep", SLEEP, s.robotSleep, (v) => save({ robotSleep: v })), true, true),
+      row(t, "r-avatars", "Postavy", "Vzhled postav v seznamu sezení; role bez postavy v sadě zůstane robotem.",
+        choices(t, "avatars", AVATARS, s.avatars, (v) => save({ avatars: v })), true, true)]);
   }
 
   approval(t, s) {

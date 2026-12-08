@@ -1,0 +1,27 @@
+// sheetOf(role, set): a figure of the set wins, a role the set lacks keeps its robot, unknown input the default robot.
+// robot.js imports gpui-kit (a Herdr module): take just the sheetOf function and bind it to the generated sheets.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const sheetsUrl = new URL("../mods/velin-sessions/features/avatar/sheets/sheets.js", import.meta.url).href;
+const fn = readFileSync(new URL("../mods/velin-sessions/features/avatar/robot.js", import.meta.url), "utf8")
+  .match(/export function sheetOf[\s\S]*?\r?\n}\r?\n/)[0];
+const code = `import { SHEETS, SETS } from "${sheetsUrl}";\n${fn}`;
+const { sheetOf } = await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"));
+const { SHEETS, SETS } = await import(sheetsUrl);
+
+assert.equal(sheetOf("orchestrator", "meiji"), SETS.meiji.orchestrator); // the figure
+assert.equal(sheetOf("orchestrator", "robot"), SHEETS[""]); // robot set: the default robot
+assert.equal(sheetOf("orchestrator"), SHEETS[""]); // no set given
+assert.equal(sheetOf("coder", "meiji"), SHEETS.coder); // no figure in the set: its own robot
+assert.equal(sheetOf("", "meiji"), SHEETS[""]);
+assert.equal(sheetOf("nonsense", "meiji"), SHEETS[""]);
+assert.equal(sheetOf("orchestrator", "toString"), SHEETS[""]); // not a key of SETS
+assert.equal(sheetOf("toString", "meiji"), SHEETS[""]); // not a key of the sheets
+
+// the figure has the sequences the avatar asks for; the others fall back to idle (Robot.has)
+const m = SETS.meiji.orchestrator;
+assert.deepEqual(Object.keys(m.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
+assert.deepEqual(m.cell, [80, 72]);
+for (const [first, n] of Object.values(m.seq)) assert.ok(Math.floor((first + n - 1) / m.cols) < m.rows);
+console.log("avatars.test: ok");
