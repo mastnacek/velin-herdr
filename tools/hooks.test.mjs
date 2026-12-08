@@ -28,6 +28,7 @@ const ask = [
   'velin-""agent agent start x --role coder',
   ";velin-agent agent start x --role coder",
   "(velin-agent agent send x hi)",
+  "velin-agent agent\\\nstart x --role coder", // line continuation: backslash and a real newline
 ];
 const pass = [
   "velin-agent agent start r --role reviewer",
@@ -36,6 +37,9 @@ const pass = [
   "git -C D:/01_programovani/velin/docs log --oneline | head -3",
   "cat agent/velin-agent.mjs | grep -n approve",
   "git status",
+  // agent/ in a path after the program word is not the agent subcommand
+  "for f in agent/velin-agent.mjs agent/kolega-watch.mjs; do cmp $f x; done",
+  "diff agent/velin-agent.mjs agent/watch-lib.mjs | head",
 ];
 for (const c of ask) assert.equal(decision(run("approve", c)), "ask", `approve should ask: ${c}`);
 for (const c of pass) assert.equal(run("approve", c), "", `approve should pass: ${c}`);
@@ -54,6 +58,8 @@ const allow = [
   "git -C D:/x/velin-herdr log --grep 'agent end'",
   "grep -rn 'agent start' D:/01_programovani/velin/docs",
   "velin-agent agent list",
+  "for f in agent/velin-agent.mjs agent/kolega-watch.mjs; do cmp $f x; done",
+  "diff agent/velin-agent.mjs agent/watch-lib.mjs | head",
 ];
 for (const c of deny) assert.equal(decision(run("no-spawn", c)), "deny", `no-spawn should deny: ${c}`);
 for (const c of allow) assert.equal(run("no-spawn", c), "", `no-spawn should allow: ${c}`);
