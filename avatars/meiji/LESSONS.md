@@ -9,7 +9,9 @@ figure or rig names this file, and its coder checks each point before reporting.
   props reach into the neighbour's cell.
 - Ask Antigravity to run no command and only report the path of the generated JPG; the orchestrator copies it
   from `~/.gemini/antigravity-cli/brain/<conversation>/` (its PNG conversions only cause approval prompts).
-- Copy every approved source into `avatars/meiji/source/` (the scratchpad does not survive).
+- Copy every approved source into `avatars/meiji/source/` (tracked in git); attempts, previews and GIFs go to
+  `avatars/meiji/wip/<figure>/` (kept locally, ignored by git). Nothing stays only in a scratchpad or temp folder.
+- A coder writes its previews and GIFs to `avatars/meiji/wip/<figure>/`, not to its scratch folder.
 
 ## Cutting the key poses
 
