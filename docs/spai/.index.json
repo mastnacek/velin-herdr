@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 12:27:02",
-  "lastId": "SPAI-051",
+  "lastUpdated": "2026-12-08 13:14:57",
+  "lastId": "SPAI-052",
   "records": [
     {
       "id": "SPAI-001",
@@ -798,6 +798,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-051-brief-the-kolegas-notes-popup-sorted-by-status.md"
+    },
+    {
+      "id": "SPAI-052",
+      "title": "Side panel: parse the new failedMcpServers object format",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 12:45:57",
+      "tags": [
+        "agent",
+        "coder",
+        "side",
+        "bug"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-052-side-panel-parse-the-new-failedmcpservers-object.md"
     }
   ]
 }
