@@ -9,22 +9,25 @@
 // Rules: model/sequence.js. The slice imports no other slice.
 
 import { div, image } from "gpui-kit";
-import { SHEETS } from "./sheets/sheets.js";
+import { SHEETS, SETS } from "./sheets/sheets.js";
 import { choose, fallsAsleep, goesForRide } from "./model/sequence.js";
 
-/** the sheet of a role (robot_<role>_sheet), else the default robot */
-export function sheetOf(role) {
-  return (role && /^[a-z0-9_-]+$/.test(role) && SHEETS[role]) || SHEETS[""];
+/** the sheet of a role in the chosen set (a figure), else its robot (robot_<role>_sheet), else the default robot */
+export function sheetOf(role, set = "robot") {
+  const ok = role && /^[a-z0-9_-]+$/.test(role);
+  const own = Object.hasOwn(SETS, set) && ok && Object.hasOwn(SETS[set], role) && SETS[set][role];
+  return own || (ok && Object.hasOwn(SHEETS, role) && SHEETS[role]) || SHEETS[""];
 }
 
 /** the roles that have their own robot */
 export const ROLES = Object.keys(SHEETS).filter(Boolean);
 
 export class Robot {
-  constructor(role = "", sleepMs = 5 * 60000) {
-    this.sheet = sheetOf(role);
+  constructor(role = "", sleepMs = 5 * 60000, set = "robot") {
+    this.sheet = sheetOf(role, set);
     this.zoom = 1;
     this.role = role;
+    this.set = set;
     this.sleepMs = sleepMs;
     this.cur = "idle";
     this.want = "";
@@ -194,9 +197,9 @@ export class Avatar {
     this.current = null;
   }
 
-  robot(address, role, sleepMs) {
+  robot(address, role, sleepMs, set = "robot") {
     let r = this.robots[address];
-    if (!r || r.role !== role) r = this.robots[address] = new Robot(role, sleepMs);
+    if (!r || r.role !== role || r.set !== set) r = this.robots[address] = new Robot(role, sleepMs, set);
     r.sleepMs = sleepMs;
     this.current = r;
     return r;

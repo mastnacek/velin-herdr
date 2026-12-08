@@ -424,3 +424,55 @@ export const SHEETS = {
   }
  }
 };
+// Other figure sets from avatars/<set>/ (tools/avatars): set -> role -> sheet; a role a set lacks keeps its robot.
+export const SETS = {
+ "meiji": {
+  "orchestrator": {
+   "image": "mods/velin-sessions/features/avatar/sheets/meiji_orchestrator_sheet.png",
+   "scale": 0.75,
+   "cell": [
+    80,
+    72
+   ],
+   "cols": 20,
+   "fps": 10,
+   "rows": 9,
+   "size": [
+    1200,
+    486
+   ],
+   "seq": {
+    "idle": [
+     0,
+     40,
+     true
+    ],
+    "think": [
+     40,
+     24,
+     true
+    ],
+    "blocked": [
+     64,
+     24,
+     true
+    ],
+    "done": [
+     88,
+     24,
+     true
+    ],
+    "error": [
+     112,
+     24,
+     true
+    ],
+    "sleep": [
+     136,
+     32,
+     true
+    ]
+   }
+  }
+ }
+};

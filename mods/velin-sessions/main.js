@@ -341,7 +341,7 @@ export default class Sessions extends View {
     const term = terminals().find((k) => k.address === agent.address);
     const conv = conversation(agent, term, this.hook[agent.address], s);
     const sleep = Number(settings().robotSleep ?? 5);
-    const robot = this.avatar.robot(agent.address, role ?? "", (Number.isFinite(sleep) ? sleep : 5) * 60000);
+    const robot = this.avatar.robot(agent.address, role ?? "", (Number.isFinite(sleep) ? sleep : 5) * 60000, settings().avatars);
     robot.zoom = Number(look()?.zoom) || 1; // drawn one sheet pixel to one screen pixel
     robot.follow(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
     const shown = this.avatar.element(t, robot, settings().robot !== false && !checking(), `robot-${tab.id}`);
