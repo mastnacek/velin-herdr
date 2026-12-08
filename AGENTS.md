@@ -114,6 +114,11 @@ bash tools/check.sh                           # syntaxe, všechny tools/*.test.m
                                               # VSA, 400 řádků, 140 znaků, žádný hex v modech, gpui-base);
                                               # výjimky s počtem v tools/arch-exceptions.txt, smějí jen klesat;
                                               # pre-commit hook: git config core.hooksPath .githooks
+                                              # pre-commit: po změně themes/, themes.mjs, palette.mjs i node tools/contrast.mjs
+                                              # commit-msg: první řádek `<gitmoji> typ(scope): text`
+                                              # .claude/hooks/repo-guard.mjs (PreToolUse, .claude/settings.json): zpráva agentovi
+                                              # na jeden řádek, orchestrátor needituje kód ani cd do worktree, nikdo ručně
+                                              # docs/spai a themes/velin-*.json
 ./install.sh --no-switch                      # zkopíruje a spustí herdr-app check na každý mod
 herdr-app status | jq -c .errors              # musí být []
 herdr-app shot "$TEMP/claude/…/okno.png"      # snímek okna (dvakrát, viz výše); jen ze složky %TEMP%\claude\
