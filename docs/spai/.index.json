@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 11:31:28",
-  "lastId": "SPAI-048",
+  "lastUpdated": "2026-12-08 11:40:15",
+  "lastId": "SPAI-049",
   "records": [
     {
       "id": "SPAI-001",
@@ -744,6 +744,25 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-048-brief-a-cut-out-rig-for-the-carpenter-all-14.md"
+    },
+    {
+      "id": "SPAI-049",
+      "title": "Meiji avatars: finish the animations and the remaining figures",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 11:40:15",
+      "tags": [
+        "ui",
+        "avatar"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-049-meiji-avatars-finish-the-animations-and-the.md",
+      "steps": {
+        "done": 0,
+        "total": 4
+      }
     }
   ]
 }
