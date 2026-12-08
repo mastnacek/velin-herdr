@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { wcag } from "./colour.mjs";
+import { wcag, lum } from "./colour.mjs";
 
 const KINDS = ["edit", "read", "search", "run", "other"];
 const ROLES = ["orchestrator", "coder", "tester", "kolega", "reviewer", "fable", "maintainer", "other"];
@@ -46,6 +46,10 @@ function pairs(c) {
       [`role ${r} on chrome`, c[`velin_role_${r}`], c.chrome, 4.5],
       [`role ${r} on selected row`, c[`velin_role_${r}`], c.selected, 4.5],
     ]),
+    // Programs print text in the ANSI colours on the terminal background. ANSI 8 is their dim text (3:1).
+    // ANSI 0 is skipped in dark themes only: there it is a background twin (bg mixed 15 % to fg), not text.
+    ...c.ansi.map((a, i) => [`terminal ANSI ${i}`, a, c.background, i === 8 ? 3 : 4.5])
+      .filter((_, i) => !(i === 0 && lum(c.background) < 0.5)),
   ];
 }
 
@@ -54,7 +58,7 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "themes");
 let bad = 0;
 for (const f of readdirSync(dir).filter((n) => /^velin-.*\.json$/.test(n)).sort()) {
   const t = JSON.parse(readFileSync(join(dir, f), "utf8"));
-  const c = { ...t.colors, foreground: t.foreground, background: t.background, selection: t.selection };
+  const c = { ...t.colors, foreground: t.foreground, background: t.background, selection: t.selection, ansi: t.ansi };
   const stem = f.replace(/\.json$/, "").padEnd(14);
   for (const [what, fg, bg, need] of pairs(c)) {
     const r = wcag(fg, bg);
