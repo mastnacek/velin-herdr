@@ -2,8 +2,8 @@
 // colour (themes: velin_role_<role>; only the stripe, icon and role word: rows and discs take the
 // theme's own surfaces, so they fit every theme) and its
 // Lucide icon (shared/icons/<icon>.svg, stroke = currentColor, tinted with text_color).
-// Herdr has no roles: a session's role is a role name in its tab or pane name; else the
-// project's first session is the orchestrator and the rest are "other".
+// Herdr has no roles: a session's role is the hc label velin.role or a role name in its tab or
+// pane name; the rest are "other".
 
 import { div, svg } from "gpui-kit";
 
@@ -13,11 +13,11 @@ export const ROLES = {
 };
 
 /** the role of the hc label velin.role if it names a known role; else the one named in the tab or pane
- *  name; the first session of a project is the orchestrator */
-export function roleOf(names, first, label) {
+ *  name; else "other" (a plain session is never badged orchestrator by position) */
+export function roleOf(names, label) {
   if (label !== "other" && Object.hasOwn(ROLES, label)) return label;
   const words = names.filter(Boolean).join(" ").toLowerCase().split(/[^a-z0-9]+/); // "kolega-velin-herdr" names the kolega: "-" and "_" separate words
-  return Object.keys(ROLES).find((r) => r !== "other" && words.includes(r)) ?? (first ? "orchestrator" : "other");
+  return Object.keys(ROLES).find((r) => r !== "other" && words.includes(r)) ?? "other";
 }
 
 /** a toward b by t (Velín's Palette.mix), #rrggbb */
