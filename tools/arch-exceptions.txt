@@ -1,0 +1,29 @@
+# Excused violations of tools/arch.test.mjs: '<path> <rule>=<n>  # reason'. n pins the extent: the number of violations
+# of that rule in the file (R1: the line count). More fails (new debt), fewer fails too (lower n): the list only shrinks.
+
+mods/velin-agents/model/form.js R5=7  # PALETTE is Velín's RoleForm palette: the user picks a role colour by value
+mods/velin-sessions/features/avatar/sheets/sheets.js R1=426  # generated sprite data (tools/robot.mjs)
+agent/velin-agent.mjs R1=730  # existing, to split later
+agent/velin-agent.mjs R2=12  # existing, to split later
+agent/kolega-watch.mjs R2=4  # existing, to split later
+mods/velin-sessions/main.js R1=402  # existing, to split later
+mods/velin-agents/main.js R2=13  # existing, to split later
+mods/velin-agents/model/form.js R2=4  # existing, to split later
+mods/velin-centre/main.js R2=1  # existing, to split later
+mods/velin-history/main.js R2=3  # existing, to split later
+mods/velin-insights/main.js R2=2  # existing, to split later
+mods/velin-pane/main.js R2=7  # existing, to split later
+mods/velin-projects/main.js R2=1  # existing, to split later
+mods/velin-sessions/main.js R2=13  # existing, to split later
+mods/velin-settings/main.js R2=3  # existing, to split later
+mods/velin-side/features/sidepanel/model/transcript.js R2=2  # existing, to split later
+mods/velin-side/features/sidepanel/sidepanel.js R2=2  # existing, to split later
+mods/velin-task/main.js R2=1  # existing, to split later
+shared/agent.js R2=1  # existing, to split later
+shared/roles.js R2=1  # existing, to split later
+shared/tasks.js R2=1  # existing, to split later
+tools/history.test.mjs R2=1  # existing, to split later
+tools/robot.mjs R2=1  # existing, to split later
+tools/spai-text.test.mjs R2=2  # existing, to split later
+tools/tasks.test.mjs R2=2  # existing, to split later
+tools/themes.mjs R2=1  # existing, to split later
