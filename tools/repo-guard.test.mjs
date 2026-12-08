@@ -1,0 +1,72 @@
+// .claude/hooks/repo-guard.mjs run as a child process, one allow and one deny case per rule: node tools/repo-guard.test.mjs
+import { spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+
+const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
+const guard = `${root}/.claude/hooks/repo-guard.mjs`;
+
+// Returns the deny reason, or "" when the call is allowed. role "" = orchestrator or plain user session.
+function run(check, tool_name, tool_input, role = "") {
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: root, CC_ROLE: role };
+  const r = spawnSync("node", [guard, check], { input: JSON.stringify({ tool_name, tool_input, cwd: root }), encoding: "utf8", env });
+  assert.equal(r.status, 0, `${check} exit ${r.status}: ${r.stderr}`);
+  const out = r.stdout.trim();
+  if (!out) return "";
+  const o = JSON.parse(out).hookSpecificOutput;
+  assert.equal(o.permissionDecision, "deny");
+  return o.permissionDecisionReason;
+}
+const bash = (check, command, role) => run(check, "Bash", { command }, role);
+const edit = (check, file_path, role, tool = "Edit") => run(check, tool, { file_path }, role);
+
+// 1. one-line
+const msg = 'velin-agent agent start x --role coder --message "Read SPAI-1\nand go"';
+assert.match(bash("one-line", msg), /one line/);
+assert.match(bash("one-line", msg, "coder"), /one line/, "every role");
+assert.match(bash("one-line", "velin-agent agent send x 'a\nb'"), /one line/);
+assert.match(run("one-line", "PowerShell", { command: msg }), /one line/, "PowerShell tool");
+assert.equal(bash("one-line", 'velin-agent agent start x --role coder --message "Read SPAI-1 and go"'), "");
+assert.equal(bash("one-line", 'velin-agent agent send x "hi"\nvelin-agent agent read x'), "", "newline between commands");
+assert.equal(bash("one-line", "git commit -m 'a\nb'"), "", "other commands may be multi-line");
+
+// 2. no-code-edit
+for (const p of ["mods/velin-side/main.js", "shared/theme.js", "agent/hc.mjs", "tools/check.sh", "layouts/velin.json", "claude/hook.js",
+  ".githooks/pre-commit", ".claude/hooks/repo-guard.mjs"]) {
+  assert.match(edit("no-code-edit", `${root}/${p}`), /coder/, `deny ${p}`);
+}
+assert.match(edit("no-code-edit", "mods/x.js"), /coder/, "relative path");
+assert.match(edit("no-code-edit", `${root}/.claude/worktrees/t/mods/a.js`), /coder/, "a worktree of the repo");
+assert.match(edit("no-code-edit", `${root}\\mods\\a.js`, "orchestrator", "Write"), /coder/, "backslashes, orchestrator role");
+assert.match(run("no-code-edit", "NotebookEdit", { notebook_path: `${root}/tools/a.ipynb` }), /coder/);
+for (const p of ["CLAUDE.md", "AGENTS.md", "README.md", "docs/herdr-orchestrace.md", "docs/spai/x.md", ".claude/settings.json"]) {
+  assert.equal(edit("no-code-edit", `${root}/${p}`), "", `allow ${p}`);
+}
+assert.equal(edit("no-code-edit", `${root}/mods/a.js`, "coder"), "", "coder may edit code");
+assert.equal(edit("no-code-edit", `${root}/mods/a.js`, "tester"), "");
+
+// 3. spai-files (every role)
+assert.match(edit("spai-files", `${root}/docs/spai/2026-x.md`), /spai/);
+assert.match(edit("spai-files", `${root}/docs/spai/2026-x.md`, "coder", "MultiEdit"), /spai/);
+assert.equal(edit("spai-files", `${root}/docs/herdr/AGENTS.md`), "");
+
+// 4. generated-themes (every role)
+assert.match(edit("generated-themes", `${root}/themes/velin-light.json`), /themes\.mjs/);
+assert.match(edit("generated-themes", `${root}/themes/velin-dark.json`, "coder"), /themes\.mjs/);
+assert.equal(edit("generated-themes", `${root}/themes/other.json`), "");
+assert.equal(edit("generated-themes", `${root}/tools/themes.mjs`), "");
+
+// 5. no-cd-worktree (orchestrator only)
+for (const c of ["cd D:/x/.claude/worktrees/t", "cd .claude\\worktrees\\t && ls", 'cd "D:/x/.claude/worktrees/t"',
+  "ls; pushd .claude/worktrees/t", "Set-Location D:\\x\\.claude\\worktrees\\t", "sl .claude\\worktrees\\t",
+  "Set-Location -Path D:\\x\\.claude\\worktrees\\t", 'Set-Location -LiteralPath "D:\\x\\.claude\\worktrees\\t"',
+  "cd -Path .claude/worktrees/t; git status", "Push-Location .claude\\worktrees\\t", "pushd -LiteralPath '.claude\\worktrees\\t'"]) {
+  assert.match(bash("no-cd-worktree", c), /git -C/, `deny: ${c}`);
+}
+assert.match(run("no-cd-worktree", "PowerShell", { command: "Set-Location -Path .claude\\worktrees\\t" }), /git -C/);
+assert.equal(bash("no-cd-worktree", "cd .claude/worktrees/t", "coder"), "", "coder may cd into its worktree");
+assert.equal(bash("no-cd-worktree", "Set-Location -Path D:\\x\\mods; ls .claude\\worktrees"), "");
+assert.equal(bash("no-cd-worktree", "git -C D:/x/.claude/worktrees/t status"), "");
+assert.equal(bash("no-cd-worktree", "cd D:/x/mods && ls .claude/worktrees"), "");
+assert.equal(bash("no-cd-worktree", "ls .claude/worktrees"), "");
+
+console.log("repo-guard tests ok");

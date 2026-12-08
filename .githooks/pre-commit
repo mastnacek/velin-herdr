@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
-# Stops a commit that breaks the code rules or a test. Enable: git config core.hooksPath .githooks
+# Stops a commit that breaks the code rules or a test; after a change of themes also a contrast below the minimum.
+# Enable: git config core.hooksPath .githooks
 set -euo pipefail
-exec bash "$(git rev-parse --show-toplevel)/tools/check.sh"
+root="$(git rev-parse --show-toplevel)"
+bash "$root/tools/check.sh"
+if git diff --cached --name-only | grep -qE '^(themes/|tools/themes\.mjs$|tools/palette\.mjs$)'; then
+  out="$(node "$root/tools/contrast.mjs")"
+  echo "$out"
+  grep -q '^0 pairs below their minimum' <<<"$out" || { echo "pre-commit: contrast check failed" >&2; exit 1; }
+fi
