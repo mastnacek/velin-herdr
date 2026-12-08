@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 14:22:37",
-  "lastId": "SPAI-055",
+  "lastUpdated": "2026-12-08 15:00:42",
+  "lastId": "SPAI-056",
   "records": [
     {
       "id": "SPAI-001",
@@ -481,8 +481,8 @@
       "id": "SPAI-032",
       "title": "agent wait returns idle before a freshly started agent's first turn begins",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 21:25:35",
       "tags": [
         "bug",
@@ -865,6 +865,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-055-tighten-repo-guard-one-line-scans-past-its-command.md"
+    },
+    {
+      "id": "SPAI-056",
+      "title": "agent wait with --timeout below 30 s fails on an already idle agent",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 15:00:36",
+      "tags": [
+        "orchestration",
+        "bug"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-056-agent-wait-with-timeout-below-30-s-fails-on-an.md"
     }
   ]
 }
