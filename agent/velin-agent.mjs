@@ -27,6 +27,7 @@ import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { focusTerminal } from "./watch-lib.mjs";
+import { waitStep } from "./wait.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -399,22 +400,18 @@ function agent(args) {
   if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }
   if (cmd === "wait") {
     const until = opt(args, "--until", "idle");
-    const end = Date.now() + Number(opt(args, "--timeout", "1800000"));
-    sleep(1500); // a message sent just now may not have started the turn yet
+    const start = Date.now();
+    const end = start + Number(opt(args, "--timeout", "1800000"));
+    let sawWorking = false;
     for (;;) {
       const t = terminal(name);
       const s = stateOf(t);
-      if (t.state !== "live") {
-        if (until === "ended") return { ok: true, state: "ended" };
-        throw new Fail(`${name} has ended`, "ended");
-      }
-      if (until === "approval" && s === "blocked") return { ok: true, state: s };
-      if (until === "idle") {
-        if (s === "blocked") throw new Fail(`${name} waits for the user's approval`, "approval");
-        if (s === "idle" || s === "done") return { ok: true, state: s };
-      }
+      if (s === "working") sawWorking = true;
+      const r = waitStep({ name, until, state: s, live: t.state === "live", sawWorking, elapsedMs: Date.now() - start });
+      if (r.done) return r.done;
+      if (r.fail) throw new Fail(...r.fail);
       if (Date.now() > end) throw new Fail(`${name}: timeout`, "timeout");
-      sleep(2000);
+      sleep(1000);
     }
   }
   if (cmd === "read") {
