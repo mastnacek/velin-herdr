@@ -68,7 +68,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
    po změně barev `node tools/contrast.mjs`). Případné testy podle `AGENTS.md`.
 3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
-   tvrzení jsou neověřená) a výstupy gate.
+   tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
+   nástrojem Read po částech: jeho strážce (`reviewer-guard.sh`) odmítá `cd`, `echo`, `awk`, `cut` i uvozovky.
 5. Každý nález Critical a Important ověřím sám. Platný jde coderovi (`send`), oprava je nový commit navrch a
    jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jako úkoly. Při `Approve` jdu dál.
 6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
