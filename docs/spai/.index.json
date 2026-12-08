@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 10:41:47",
-  "lastId": "SPAI-046",
+  "lastUpdated": "2026-12-08 10:42:51",
+  "lastId": "SPAI-047",
   "records": [
     {
       "id": "SPAI-001",
@@ -709,6 +709,25 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-046-brief-a-cut-out-rig-for-the-station-master-all-14.md"
+    },
+    {
+      "id": "SPAI-047",
+      "title": "Agent sessions load about 72k tokens of tools, skills and MCP they never use",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 10:42:51",
+      "tags": [
+        "orchestration",
+        "tokens"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-047-agent-sessions-load-about-72k-tokens-of-tools.md",
+      "steps": {
+        "done": 0,
+        "total": 4
+      }
     }
   ]
 }
