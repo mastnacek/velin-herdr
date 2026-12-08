@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 13:14:57",
-  "lastId": "SPAI-052",
+  "lastUpdated": "2026-12-08 13:56:44",
+  "lastId": "SPAI-053",
   "records": [
     {
       "id": "SPAI-001",
@@ -815,6 +815,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-052-side-panel-parse-the-new-failedmcpservers-object.md"
+    },
+    {
+      "id": "SPAI-053",
+      "title": "Sessions list: stop badging the first session of a project as orchestrator by fallback",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 13:42:27",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "bug"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-053-sessions-list-stop-badging-the-first-session-of-a.md"
     }
   ]
 }
