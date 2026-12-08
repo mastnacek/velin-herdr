@@ -10,7 +10,8 @@ import { taskOf, sameFolder } from "./shared/tasks.js";
 import { glass } from "./shared/settings.js";
 import { columns, column } from "./model/board.js";
 import { Loader } from "./features/board/loader.js";
-import { bar, columnsView, statusColor } from "./features/board/view.js";
+import { bar, columnsView } from "./features/board/view.js";
+import { statusColor } from "./shared/status.js";
 import { detail, prepare } from "./features/detail/view.js";
 import { showCentre } from "./shared/layout.js";
 

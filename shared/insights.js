@@ -19,21 +19,32 @@ export function belongs(text, project) {
 /** Notes newest first: the entries of `spai list` keep their order, but the tests need no spai. */
 export const newestFirst = (notes) => [...notes].sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
 
+/** The statuses of a note the orchestrator has closed. */
+export const RESOLVED = ["done", "cancelled"];
+const OPEN_ORDER = ["todo", "working", "waiting", "inbox", "idea", "note"];
+
+/** Notes by status (todo, working, waiting, inbox, idea, note, unknown, then the resolved ones), newest first inside one. */
+export function byStatus(notes) {
+  const rank = (s) => RESOLVED.includes(s) ? OPEN_ORDER.length + 1 + RESOLVED.indexOf(s)
+    : OPEN_ORDER.includes(s) ? OPEN_ORDER.indexOf(s) : OPEN_ORDER.length;
+  return newestFirst(notes).sort((a, b) => rank(a.status) - rank(b.status)); // the sort is stable: newest first stays
+}
+
 /** The project a space works on: the folder of its first session that is not the Kolega's own (a Claude Code folder). */
 export function projectOf(space, panes) {
   const tabs = new Set((space?.tabs ?? []).map((tab) => tab.id));
   return panes.find((p) => tabs.has(p.tab) && p.cwd && !/[\\/]\.claude[\\/]projects/.test(p.cwd))?.cwd ?? "";
 }
 
-/** How many notes the person has not opened yet. */
-export const unseen = (notes, seen) => notes.filter((n) => !seen.includes(n.id)).length;
+/** How many open (not resolved) notes the person has not opened yet. */
+export const unseen = (notes, seen) => notes.filter((n) => !seen.includes(n.id) && !RESOLVED.includes(n.status)).length;
 
 // -- reading (herdr) -------------------------------------------------------------------------------
 
 const SEEN = () => `${home()}/.cache/velin-herdr/kolega-seen.json`;
 const memo = new Map(); // `${project}|${id}|${timestamp}` -> whether the note belongs to the project
 
-/** The notes of a project, newest first: `[{ id, title, timestamp, tags, path }]`. */
+/** The notes of a project, by status then newest first: `[{ id, title, timestamp, tags, path, status }]`. */
 export async function loadNotes(project, backlog = home()) {
   const r = await exec("spai", ["list", "--tag", "insight", "--project", backlog, "--json"], { timeout: 20000 });
   if (r.code !== 0) throw new Error((r.stderr || r.stdout || "spai").trim().split("\n")[0]);
@@ -46,9 +57,10 @@ export async function loadNotes(project, backlog = home()) {
       try { text = await readTextFile(e.path); } catch {}
       memo.set(key, belongs(text, project));
     }
-    if (memo.get(key)) mine.push({ id: e.id, title: e.title_cs || e.title, timestamp: e.timestamp, tags: e.tags ?? [], path: e.path });
+    if (!memo.get(key)) continue;
+    mine.push({ id: e.id, title: e.title_cs || e.title, timestamp: e.timestamp, tags: e.tags ?? [], path: e.path, status: e.status });
   }
-  return newestFirst(mine);
+  return byStatus(mine);
 }
 
 /** The text of one note (Czech body), for the popup. */
