@@ -63,6 +63,11 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 - **Přehledné a barevné, ne pouťová atrakce.** Barva jen tam, kde něco znamená (stav, druh, role, akce);
   plochy v barvách motivu. Po změně motivů `node tools/themes.mjs && node tools/contrast.mjs` musí
   skončit „0 pairs below their minimum“.
+- **Ovládání a členění musí být vidět na první pohled** (rozhodnutí uživatele, 2026-12-08). Nadpis oddílu,
+  rozbalovací řádek, tlačítko nebo stav se nesmí slévat s textem: vlastní plocha (`surface`, `chrome`,
+  `selected`) nebo oddělovač, tučné písmo, barva podle významu (stav jako barevný čip, jako `statusColor`
+  Kanbanu). `dim` jen na vedlejší údaje (datum, štítky), nikdy na text, který se má číst; ztlumená položka
+  zůstává čitelná (`muted`). Ověř to snímkem okna, ne jen kontrolou.
 - **Animuj nativně** (`.frames`, `.spin`, `.loop`, `.transition`). Časovač, který překresluje, jen když je
   potřeba a okno je vidět (robot: volba „Plynulý robot“, `window()?.visible`, skrytý panel).
 - **Commity** s gitmoji (`✨ feat(scope): …`), push na `main`.

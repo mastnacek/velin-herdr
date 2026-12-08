@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 11:46:32",
-  "lastId": "SPAI-049",
+  "lastUpdated": "2026-12-08 12:07:25",
+  "lastId": "SPAI-051",
   "records": [
     {
       "id": "SPAI-001",
@@ -763,6 +763,41 @@
         "done": 0,
         "total": 4
       }
+    },
+    {
+      "id": "SPAI-050",
+      "title": "The orchestrator does not learn that an agent started with --notify blocked finished while it is idle",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 11:51:51",
+      "tags": [
+        "orchestration",
+        "bug"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-050-the-orchestrator-does-not-learn-that-an-agent.md",
+      "steps": {
+        "done": 0,
+        "total": 3
+      }
+    },
+    {
+      "id": "SPAI-051",
+      "title": "Brief: the Kolega's notes popup sorted by status, resolved notes in a collapsible section",
+      "type": "Todo",
+      "status": "working",
+      "symbol": "/",
+      "timestamp": "2026-12-08 11:57:41",
+      "tags": [
+        "agent",
+        "coder",
+        "ui"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-051-brief-the-kolegas-notes-popup-sorted-by-status.md"
     }
   ]
 }
