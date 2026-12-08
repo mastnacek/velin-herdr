@@ -13,15 +13,20 @@ const { SHEETS, SETS } = await import(sheetsUrl);
 assert.equal(sheetOf("orchestrator", "meiji"), SETS.meiji.orchestrator); // the figure
 assert.equal(sheetOf("orchestrator", "robot"), SHEETS[""]); // robot set: the default robot
 assert.equal(sheetOf("orchestrator"), SHEETS[""]); // no set given
-assert.equal(sheetOf("coder", "meiji"), SHEETS.coder); // no figure in the set: its own robot
+assert.equal(sheetOf("coder", "meiji"), SETS.meiji.coder); // the carpenter
+assert.equal(sheetOf("coder", "robot"), SHEETS.coder); // robot set: its own robot
+for (const role of ["tester", "reviewer", "advisor", "kolega"]) {
+  assert.equal(sheetOf(role, "meiji"), SHEETS[role]); // no figure in the set: its own robot
+}
 assert.equal(sheetOf("", "meiji"), SHEETS[""]);
 assert.equal(sheetOf("nonsense", "meiji"), SHEETS[""]);
 assert.equal(sheetOf("orchestrator", "toString"), SHEETS[""]); // not a key of SETS
 assert.equal(sheetOf("toString", "meiji"), SHEETS[""]); // not a key of the sheets
 
 // the figure has the sequences the avatar asks for; the others fall back to idle (Robot.has)
-const m = SETS.meiji.orchestrator;
-assert.deepEqual(Object.keys(m.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
-assert.deepEqual(m.cell, [80, 72]);
-for (const [first, n] of Object.values(m.seq)) assert.ok(Math.floor((first + n - 1) / m.cols) < m.rows);
+for (const m of [SETS.meiji.orchestrator, SETS.meiji.coder]) {
+  assert.deepEqual(Object.keys(m.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
+  assert.deepEqual(m.cell, [80, 72]);
+  for (const [first, n] of Object.values(m.seq)) assert.ok(Math.floor((first + n - 1) / m.cols) < m.rows);
+}
 console.log("avatars.test: ok");
