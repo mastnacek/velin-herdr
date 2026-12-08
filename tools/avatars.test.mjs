@@ -32,8 +32,12 @@ for (const [name, n] of Object.entries(RIG)) assert.equal(SETS.meiji.orchestrato
 for (const name of ["wake", "ride", "glasses_on", "glasses_off"]) {
   assert.equal(SETS.meiji.orchestrator.seq[name][2], false, `${name} runs once`);
 }
-// the carpenter keeps its six sequences
-assert.deepEqual(Object.keys(SETS.meiji.coder.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
+// the carpenter is rigged too: the same 14 sequences
+assert.deepEqual(Object.keys(SETS.meiji.coder.seq), Object.keys(RIG));
+for (const [name, n] of Object.entries(RIG)) assert.equal(SETS.meiji.coder.seq[name][1], n, `coder ${name}`);
+for (const name of ["wake", "ride", "glasses_on", "glasses_off"]) {
+  assert.equal(SETS.meiji.coder.seq[name][2], false, `coder ${name} runs once`);
+}
 for (const m of [SETS.meiji.orchestrator, SETS.meiji.coder]) {
   assert.deepEqual(m.cell, [80, 72]);
   for (const [first, n] of Object.values(m.seq)) assert.ok(Math.floor((first + n - 1) / m.cols) < m.rows);
