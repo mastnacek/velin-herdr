@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 15:17:14",
-  "lastId": "SPAI-058",
+  "lastUpdated": "2026-12-08 19:40:57",
+  "lastId": "SPAI-059",
   "records": [
     {
       "id": "SPAI-001",
@@ -768,8 +768,8 @@
       "id": "SPAI-050",
       "title": "The orchestrator does not learn that an agent started with --notify blocked finished while it is idle",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-08 11:51:51",
       "tags": [
         "orchestration",
@@ -913,6 +913,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-058-installtestmjs-import-check-passes-vacuously-with.md"
+    },
+    {
+      "id": "SPAI-059",
+      "title": "parent-watch: DONE drop window and the marker path are untested and approximate",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 19:39:59",
+      "tags": [
+        "orchestration",
+        "test"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-059-parent-watch-done-drop-window-and-the-marker-path.md"
     }
   ]
 }

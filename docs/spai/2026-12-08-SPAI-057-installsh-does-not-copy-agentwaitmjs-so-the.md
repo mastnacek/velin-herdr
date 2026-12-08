@@ -41,3 +41,4 @@ SPAI-032 added agent/wait.mjs, imported by agent/velin-agent.mjs. install.sh (li
   Commit proposal: 🐛 fix(install): copy every agent module and fail when velin-agent cannot start (SPAI-057)
 - 2026-12-08 15:17 (claude-code) Review Approve (reviewer-spai-057); minor F1 filed as its own task. Live: ./install.sh --no-switch exit 0, herdr-app status errors [], installed velin-agent agent list ok.
 - 2026-12-08 15:17 (spai) done: f94f64c, merge e4b4273, bash tools/check.sh exit 0, ./install.sh --no-switch exit 0, velin-agent agent list ok
+- 2026-12-08 15:17 (claude-code) Kolega INSIGHT (SPAI-102 @jaroslav): the red reproduction run was only the coder's claim. Orchestrator re-ran tools/install.test.mjs against install.sh of a523047 (git archive into scratch): AssertionError [ERR_ASSERTION]: install.sh does not copy: wait.mjs. Red confirmed.
