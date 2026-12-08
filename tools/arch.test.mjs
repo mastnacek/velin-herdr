@@ -1,6 +1,6 @@
 // Velín's code rules (VSA, length, width, theme colours): node tools/arch.test.mjs [root]
-// Port of Velín's ArchitectureTest. Excuses live in tools/arch-exceptions.txt ('<path> <rule>  # reason').
-// With a root argument (a fixture folder) the exceptions are not applied.
+// Port of Velín's ArchitectureTest. Excuses live in tools/arch-exceptions.txt ('<path> <rule>=<n>  # reason').
+// With a root argument (a fixture folder) exceptions apply only when a file is given as the third argument.
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,8 @@ const HERDR_MODULES = ["herdr", "gpui-kit", "gpui-base"];
 const BASE_ONLY = ["h_flex", "v_flex", "TextView", "Input", "InputState", "Editor", "EditorState"];
 const SCAN = ["mods", "shared", "agent", "tools"];
 
-// Blank out comments, keep strings and newlines (so line numbers stay). Regex literals are not understood.
+// Blank out comments, keep strings and newlines (so line numbers stay).
+// shortcut: regex literals are not stripped, a quote inside one can hide code from R3-R6; parse them when a false result shows up
 export function strip(src) {
   let out = "";
   for (let i = 0; i < src.length; ) {
@@ -63,11 +64,13 @@ export function check(root) {
   const files = [];
   for (const d of SCAN) walk(join(root, d), files);
   const bad = [];
-  const add = (path, line, rule, what) => bad.push({ path, line, rule, what });
+  // n: how much the violation weighs against an excuse (R1: the line count, otherwise 1)
+  const add = (path, line, rule, what) => bad.push({ path, line, rule, what, n: rule === "R1" ? line : 1 });
   for (const file of files) {
     const path = relative(root, file).split(sep).join("/");
     const text = readFileSync(file, "utf8");
     const lines = text.split("\n");
+    if (lines.at(-1) === "") lines.pop(); // the empty element after the final newline is not a line
     if (lines.length > MAX_LINES) add(path, lines.length, "R1", `${lines.length} lines, max ${MAX_LINES}`);
     lines.forEach((l, i) => {
       const w = l.replace(/\r$/, "").length;
@@ -106,22 +109,29 @@ export function readExceptions(file) {
     const l = raw.replace(/#.*/, "").trim();
     if (!l) continue;
     const [path, rule, ...rest] = l.split(/\s+/);
-    if (!path || !/^R[1-6]$/.test(rule ?? "") || rest.length) throw new Error(`${file}:${i + 1}: expected '<path> <rule>  # reason'`);
-    out.push({ path, rule, line: i + 1 });
+    const m = /^(R[1-6])=(\d+)$/.exec(rule ?? "");
+    if (!path || !m || rest.length) throw new Error(`${file}:${i + 1}: expected '<path> <rule>=<n>  # reason'`);
+    out.push({ path, rule: m[1], n: Number(m[2]), line: i + 1 });
   }
   return out;
 }
 
-// Returns the report lines that fail the test: unexcused violations and stale excuses.
+// Returns the report lines that fail the test. An excuse pins the extent: more violations than n is new debt,
+// fewer means the excuse must be lowered (ratchet), none means it is stale.
 export function run(root, exceptionsFile) {
   const bad = check(root);
   const excuses = exceptionsFile ? readExceptions(exceptionsFile) : [];
   const key = (x) => `${x.path} ${x.rule}`;
-  const excused = new Set(excuses.map(key));
-  const fail = bad.filter((v) => !excused.has(key(v))).map((v) => `${v.path}:${v.line}: ${v.rule}: ${v.what}`);
-  const seen = new Set(bad.map(key));
-  for (const e of excuses.filter((x) => !seen.has(key(x)))) {
-    fail.push(`${exceptionsFile}:${e.line}: stale: '${e.path} ${e.rule}' excuses nothing, delete it`);
+  const actual = new Map();
+  for (const v of bad) actual.set(key(v), (actual.get(key(v)) ?? 0) + v.n);
+  const byKey = new Map(excuses.map((e) => [key(e), e]));
+  const fail = bad.filter((v) => !byKey.has(key(v))).map((v) => `${v.path}:${v.line}: ${v.rule}: ${v.what}`);
+  for (const e of excuses) {
+    const a = actual.get(key(e)) ?? 0;
+    const at = `${exceptionsFile}:${e.line}: ${e.path} ${e.rule}`;
+    if (a === 0) fail.push(`${at}: stale, excuses nothing, delete it`);
+    else if (a > e.n) fail.push(`${at}: new debt, ${a} found, ${e.n} excused (+${a - e.n}); fix the new ones`);
+    else if (a < e.n) fail.push(`${at}: ratchet, ${a} found, ${e.n} excused; lower it to ${a}`);
   }
   return fail;
 }
@@ -129,7 +139,7 @@ export function run(root, exceptionsFile) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const root = process.argv[2] ? resolve(process.argv[2]) : repo;
-  const fail = run(root, process.argv[2] ? null : join(repo, "tools", "arch-exceptions.txt"));
+  const fail = run(root, process.argv[2] ? process.argv[3] : join(repo, "tools", "arch-exceptions.txt"));
   if (fail.length) {
     console.error(fail.join("\n"));
     console.error(`arch: ${fail.length} problem(s)`);
