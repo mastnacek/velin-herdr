@@ -36,7 +36,8 @@ export default class Centre extends View {
       .children([...TABS.map((tab) => {
         const active = tab.id === shown;
         return h_flex().id(`tab-${tab.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
-          .border(1).border_color(active ? t.border : t.chrome).when(active, (el) => el.bg(glass(t.surface)).font_semibold())
+          .border(1).border_color(active ? t.border : t.chrome).bg(glass(active ? t.surface : t.chrome))
+          .when(active, (el) => el.font_semibold())
           .text_color(active ? t.foreground : t.muted)
           .when(!active, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover).text_color(t.foreground))
             .on_click(() => showCentre(run, tab.id)))
@@ -46,7 +47,8 @@ export default class Centre extends View {
       }), div().flex_1(), ...PANELS.map((p) => {
         const on = !!panel && !panel.hidden && body?.active === p.id;
         return h_flex().id(`panel-${p.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
-          .border(1).border_color(on ? t.border : t.chrome).when(on, (el) => el.bg(glass(t.surface)).font_semibold())
+          .border(1).border_color(on ? t.border : t.chrome).bg(glass(on ? t.surface : t.chrome))
+          .when(on, (el) => el.font_semibold())
           .text_color(on ? t.foreground : t.muted).cursor_pointer()
           .when(!on, (el) => el.hover((st) => st.bg(t.hover).text_color(t.foreground)))
           .on_click(() => togglePanel(run, layout(), p.id))
@@ -56,7 +58,8 @@ export default class Centre extends View {
       }), (() => {
         const on = isFullScreen(layout());
         return h_flex().id("fullscreen").flex_none().h(28).px(10).gap(6).items_center().rounded(6)
-          .border(1).border_color(on ? t.border : t.chrome).when(on, (el) => el.bg(glass(t.surface)).font_semibold())
+          .border(1).border_color(on ? t.border : t.chrome).bg(glass(on ? t.surface : t.chrome))
+          .when(on, (el) => el.font_semibold())
           .text_color(on ? t.foreground : t.muted).cursor_pointer()
           .when(!on, (el) => el.hover((st) => st.bg(t.hover).text_color(t.foreground)))
           .on_click(() => toggleFullScreen(run, layout(), this.store))

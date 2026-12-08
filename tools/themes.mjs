@@ -92,7 +92,7 @@ function theme(name, dark, colours) {
   const normal = [dark ? mix(p.bg, p.fg, 0.15) : p.fg, p.err, p.ok, p.warn, p.read, p.run, cyan, p.fg2];
   const toward = dark ? "#ffffff" : "#000000";
   const bright = normal.map((c) => mix(c, toward, dark ? 0.22 : 0.15));
-  bright[0] = mix(p.bg, p.fg, 0.4);
+  bright[0] = readable(mix(p.bg, p.fg, 0.4), dark, [p.bg], 3); // programs print dim text in it: 3:1 on the terminal
   bright[7] = p.fg;
   ["", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan"].forEach((key, i) => {
     if (key in x) bright[i] = x[key];
