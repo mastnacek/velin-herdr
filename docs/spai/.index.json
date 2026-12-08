@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 15:01:11",
-  "lastId": "SPAI-057",
+  "lastUpdated": "2026-12-08 15:17:14",
+  "lastId": "SPAI-058",
   "records": [
     {
       "id": "SPAI-001",
@@ -886,8 +886,8 @@
       "id": "SPAI-057",
       "title": "install.sh does not copy agent/wait.mjs, so the installed velin-agent fails to start",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-08 15:01:11",
       "tags": [
         "bug",
@@ -897,6 +897,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-057-installsh-does-not-copy-agentwaitmjs-so-the.md"
+    },
+    {
+      "id": "SPAI-058",
+      "title": "install.test.mjs import check passes vacuously with the agent/*.mjs glob",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-08 15:17:05",
+      "tags": [
+        "orchestration",
+        "test"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-058-installtestmjs-import-check-passes-vacuously-with.md"
     }
   ]
 }
