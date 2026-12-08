@@ -28,6 +28,7 @@ const ask = [
   'velin-""agent agent start x --role coder',
   ";velin-agent agent start x --role coder",
   "(velin-agent agent send x hi)",
+  "velin-agent agent\\\nstart x --role coder", // line continuation: backslash and a real newline
 ];
 const pass = [
   "velin-agent agent start r --role reviewer",
