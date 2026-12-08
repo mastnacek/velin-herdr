@@ -600,7 +600,7 @@ const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0
 // also at the end of a path) that is followed by the `agent` subcommand. Not as a part of another word
 // (velin-herdr) and not as a folder in a path (velin/docs).
 const VELIN_PROGRAM = String.raw`(?<![\w-])velin(?:-agent)?(?:\.mjs|\.cmd)?["']?\s+`;
-const VELIN_AGENT = new RegExp(`${VELIN_PROGRAM}agent\\b`);
+const VELIN_AGENT = new RegExp(`${VELIN_PROGRAM}agent(?=["'\\s]|$)`);
 
 // A small shell tokenizer: words with quotes removed, or null when the line holds anything a regex cannot judge
 // (an operator, a substitution, a backslash, an open quote). null = the person decides.
