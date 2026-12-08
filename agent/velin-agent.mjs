@@ -13,7 +13,7 @@
 //   argv <role> [--model m]            that command and its environment, nothing started
 //   agent list [--all]
 //   agent start <name> --role r [--cwd d] [--worktree task] [--task SPAI-NNN] [--project repo] [--model m] [--message text]
-//               [--notify parent|none] [--pane right|down] [--no-kolega]
+//               [--notify parent|blocked|none] [--pane right|down] [--no-kolega]   (blocked: BLOCKED lines, no DONE lines)
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
 //   agent read <name> [--last n] | stop <name> | end <name>
@@ -348,6 +348,7 @@ function agent(args) {
     let project = opt(args, "--project");
     opt(args, "--parent"); // ignored
     if (pane !== undefined && pane !== "right" && pane !== "down") throw new Fail("--pane is right or down", "bad_args");
+    if (!["parent", "blocked", "none"].includes(notify)) throw new Fail("--notify is parent, blocked or none", "bad_args");
     if (!NAME.test(name)) throw new Fail("a name is 1-32 of a-z 0-9 - _", "bad_args");
     if (spaiId) {
       if (!project) {
@@ -364,7 +365,7 @@ function agent(args) {
     plan(role, cwd, model); // a bad role is refused before anything starts
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
     if (spaiId) common.push("--label", `velin.task=${spaiId}`, "--label", `velin.project=${project}`);
-    if (notify === "none") common.push("--no-notify");
+    if (notify === "none") common.push("--no-notify"); else if (notify === "blocked") common.push("--label", "velin.notify=blocked");
     // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
     // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
     const r = hc([...common, process.execPath, ME, "launch", role, ...(velinRepo() ? ["--repo", velinRepo()] : []),

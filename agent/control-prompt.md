@@ -5,7 +5,7 @@ You run inside Herdr with Velín's layout, not inside the Velín app. Wherever y
 exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
 
     velin-agent agent list [--all]       (the agents you started; --all: every terminal)
-    velin-agent agent start <name> --role coder|tester|reviewer|advisor|kolega|maintainer [--cwd <dir>] [--worktree <task>] [--task SPAI-NNN] [--project <repo>] [--model m] [--message <text>] [--notify parent|none] [--pane right|down]
+    velin-agent agent start <name> --role coder|tester|reviewer|advisor|kolega|maintainer [--cwd <dir>] [--worktree <task>] [--task SPAI-NNN] [--project <repo>] [--model m] [--message <text>] [--notify parent|blocked|none] [--pane right|down]
     velin-agent agent send <name> <text>
     velin-agent agent wait <name> [--until idle|approval|ended] [--timeout <ms>]
     velin-agent agent read <name> [--last <n>]
@@ -29,5 +29,6 @@ exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
 - When an agent you started ends, a line `<hc>NAME exited ...</hc>` is typed into your conversation. A finished
   turn is not announced: use `velin-agent agent wait <name>` (it returns when its turn ended, `code: approval`
   when it waits for the user's approval: tell the user, never answer for them), then `velin-agent agent read <name>`.
+- `--notify blocked`: you get `BLOCKED` lines (and its pane is shown), but no `DONE` lines; `none` drops both.
 - `read` gives the agent's last answers from its transcript, not its screen.
 - `roles propose` and phone mode do not exist here.
