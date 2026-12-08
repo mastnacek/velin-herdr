@@ -483,10 +483,10 @@ export const SETS = {
    ],
    "cols": 20,
    "fps": 10,
-   "rows": 9,
+   "rows": 21,
    "size": [
     1200,
-    486
+    1134
    ],
    "seq": {
     "idle": [
@@ -494,30 +494,70 @@ export const SETS = {
      40,
      true
     ],
-    "think": [
+    "event": [
      40,
      24,
      true
     ],
-    "blocked": [
+    "read": [
      64,
+     30,
+     true
+    ],
+    "think": [
+     94,
+     24,
+     true
+    ],
+    "blocked": [
+     118,
      24,
      true
     ],
     "done": [
-     88,
+     142,
      24,
      true
     ],
     "error": [
-     112,
+     166,
      24,
      true
     ],
     "sleep": [
-     136,
+     190,
      32,
      true
+    ],
+    "wake": [
+     222,
+     17,
+     false
+    ],
+    "ride": [
+     239,
+     77,
+     false
+    ],
+    "talk": [
+     316,
+     16,
+     true
+    ],
+    "glasses_on": [
+     332,
+     29,
+     false
+    ],
+    "read_g": [
+     361,
+     30,
+     true
+    ],
+    "glasses_off": [
+     391,
+     29,
+     false
     ]
    }
   }

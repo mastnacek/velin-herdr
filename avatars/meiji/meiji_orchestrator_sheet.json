@@ -1,1 +1,1 @@
-{"cell":[80,72],"cols":20,"fps":10,"seq":{"idle":[0,40,"loop"],"think":[40,24,"loop"],"blocked":[64,24,"loop"],"done":[88,24,"loop"],"error":[112,24,"loop"],"sleep":[136,32,"loop"]}}
+{"cell":[80,72],"cols":20,"fps":10,"seq":{"idle":[0,40,"loop"],"event":[40,24,"loop"],"read":[64,30,"loop"],"think":[94,24,"loop"],"blocked":[118,24,"loop"],"done":[142,24,"loop"],"error":[166,24,"loop"],"sleep":[190,32,"loop"],"wake":[222,17,"once"],"ride":[239,77,"once"],"talk":[316,16,"loop"],"glasses_on":[332,29,"once"],"read_g":[361,30,"loop"],"glasses_off":[391,29,"once"]}}

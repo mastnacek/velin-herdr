@@ -24,8 +24,17 @@ assert.equal(sheetOf("orchestrator", "toString"), SHEETS[""]); // not a key of S
 assert.equal(sheetOf("toString", "meiji"), SHEETS[""]); // not a key of the sheets
 
 // the figure has the sequences the avatar asks for; the others fall back to idle (Robot.has)
+// the orchestrator's station master is rigged: all 14 sequences of Velín's robot (names, order, frame counts)
+const RIG = { idle: 40, event: 24, read: 30, think: 24, blocked: 24, done: 24, error: 24, sleep: 32, wake: 17, ride: 77,
+  talk: 16, glasses_on: 29, read_g: 30, glasses_off: 29 };
+assert.deepEqual(Object.keys(SETS.meiji.orchestrator.seq), Object.keys(RIG));
+for (const [name, n] of Object.entries(RIG)) assert.equal(SETS.meiji.orchestrator.seq[name][1], n, name);
+for (const name of ["wake", "ride", "glasses_on", "glasses_off"]) {
+  assert.equal(SETS.meiji.orchestrator.seq[name][2], false, `${name} runs once`);
+}
+// the carpenter keeps its six sequences
+assert.deepEqual(Object.keys(SETS.meiji.coder.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
 for (const m of [SETS.meiji.orchestrator, SETS.meiji.coder]) {
-  assert.deepEqual(Object.keys(m.seq), ["idle", "think", "blocked", "done", "error", "sleep"]);
   assert.deepEqual(m.cell, [80, 72]);
   for (const [first, n] of Object.values(m.seq)) assert.ok(Math.floor((first + n - 1) / m.cols) < m.rows);
 }
