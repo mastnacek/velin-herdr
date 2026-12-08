@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 10:05:54",
-  "lastId": "SPAI-045",
+  "lastUpdated": "2026-12-08 10:41:47",
+  "lastId": "SPAI-046",
   "records": [
     {
       "id": "SPAI-001",
@@ -693,6 +693,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-045-brief-the-carpenter-for-the-coder-in-the-meiji.md"
+    },
+    {
+      "id": "SPAI-046",
+      "title": "Brief: a cut-out rig for the station master, all 14 avatar states with blinking, glances, whistle, flags and dozing",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 10:07:55",
+      "tags": [
+        "agent",
+        "coder",
+        "ui"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-046-brief-a-cut-out-rig-for-the-station-master-all-14.md"
     }
   ]
 }
