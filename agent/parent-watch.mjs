@@ -3,11 +3,11 @@
 //   node parent-watch.mjs <parent-terminal>
 // Started by `velin-agent agent start` for the terminal that starts agents. For each live child of that
 // terminal (not one started with --notify none) a finished turn is one line `DONE <name>: <first line of
-// the answer>` and a block is `BLOCKED <name>: <what it waits for>`. The lines of a burst are typed into
+// the answer>` (not with --notify blocked) and a block is `BLOCKED <name>: <what it waits for>`. The lines of a burst are typed into
 // the parent as ONE message, only while the parent is idle: a working parent gets them after its turn,
 // together. The end of a child is already noted by hc itself (`<hc>NAME exited ...</hc>`).
 
-import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine, focusTerminal } from "./watch-lib.mjs";
+import { hc, sleep, stateOf, terminals, statusOf, singleton, lastAnswerLine, focusTerminal, note } from "./watch-lib.mjs";
 
 const PARENT = process.argv[2];
 if (!PARENT) { console.error("parent-watch <parent-terminal>"); process.exit(2); }
@@ -15,12 +15,16 @@ const QUIET = 2000, TICK = 1000;
 
 singleton(`parent-${PARENT}`);
 
-const children = new Map(); // address -> { state, name, notify }
+const children = new Map(); // address -> { state, name, mode: parent|blocked|none }
 let lines = [], last = 0;
 
-const notifies = (address) => { // `hc get` knows the --no-notify of a child; ls does not
+const modeOf = (address) => { // `hc get` knows the label velin.notify and the --no-notify of a child; ls does not
   const r = hc(["get", address, "--json"]);
-  try { return JSON.parse(r.stdout).notify !== false; } catch { return true; }
+  try {
+    const g = JSON.parse(r.stdout), l = g.labels;
+    const label = Array.isArray(l) ? l.find((x) => String(x).startsWith("velin.notify="))?.slice(13) : l?.["velin.notify"];
+    return label === "blocked" ? "blocked" : g.notify === false ? "none" : "parent";
+  } catch { return "parent"; }
 };
 
 for (let gone = 0;;) {
@@ -33,16 +37,15 @@ for (let gone = 0;;) {
       if (t.parent !== PARENT || t.state !== "live") continue;
       const state = stateOf(t);
       let c = children.get(t.address);
-      if (!c) { c = { state, name: t.name || t.address, notify: notifies(t.address) }; children.set(t.address, c); continue; }
-      if (c.notify) {
-        if (c.state === "working" && (state === "idle" || state === "done")) {
-          const answer = lastAnswerLine(statusOf(t.address)?.transcript_path) ?? "(bez textu)";
-          lines.push(`DONE ${c.name}: ${answer}`); last = now;
-        } else if (state === "blocked" && c.state !== "blocked") {
-          const msg = typeof t.status === "object" && t.status?.msg ? t.status.msg : "čeká na schválení";
-          lines.push(`BLOCKED ${c.name}: ${msg}`); last = now;
-          focusTerminal(t.address);
-        }
+      if (!c) { c = { state, name: t.name || t.address, mode: modeOf(t.address) }; children.set(t.address, c); continue; }
+      const what = note(c.mode, c.state, state);
+      if (what === "done") {
+        const answer = lastAnswerLine(statusOf(t.address)?.transcript_path) ?? "(bez textu)";
+        lines.push(`DONE ${c.name}: ${answer}`); last = now;
+      } else if (what === "blocked") {
+        const msg = typeof t.status === "object" && t.status?.msg ? t.status.msg : "čeká na schválení";
+        lines.push(`BLOCKED ${c.name}: ${msg}`); last = now;
+        focusTerminal(t.address);
       }
       c.state = state;
     }

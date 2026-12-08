@@ -18,6 +18,15 @@ export const stateOf = (t) => (typeof t.status === "object" && t.status ? t.stat
 export const norm = (p) => String(p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 export const inside = (dir, root) => { const d = norm(dir), r = norm(root); return d === r || d.startsWith(`${r}/`); };
 
+/** What the parent is told about a child that went from state prev to state now: "done", "blocked" or null.
+ *  mode: parent (both), blocked (only BLOCKED), none (nothing). */
+export function note(mode, prev, now) {
+  if (mode === "none") return null;
+  if (now === "blocked" && prev !== "blocked") return "blocked";
+  if (mode === "parent" && prev === "working" && (now === "idle" || now === "done")) return "done";
+  return null;
+}
+
 /** Show the pane of a terminal in Herdr, when the setting focusOnApproval is not false. Never throws: a convenience. */
 export function focusTerminal(address) {
   try {
