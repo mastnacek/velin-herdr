@@ -49,7 +49,9 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
   (jako to ukazoval Velín); log se nepřekládá. Agent dostane anglický originál. Záznam úkolu mi nesmí zůstat
   závislý na zadání (`--after` nepoužívám, nebo ho po zápisu odeberu přes `spai dep ... --remove`). V těle hlavička `WORKDIR`,
   `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslované kroky, očekávaná zpráva a návrh commitu. Kritérium
-  hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. Duplicita (kód 3):
+  hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. `ALLOWED_PATHS`
+  změny kódu vždy obsahuje i `tools/arch-exceptions.txt (only to lower a limit)`: gate vyžaduje snížit výjimku,
+  když soubor zkrátí. Duplicita (kód 3):
   ukážu kandidáty uživateli, `--force` jen s jeho souhlasem.
 - Agent dostane jen odkaz, na jednom řádku: `--message "Read SPAI-NNN @velin-herdr (spai show SPAI-NNN --project
   D:/01_programovani/velin-herdr --json) and carry it out fully now."`

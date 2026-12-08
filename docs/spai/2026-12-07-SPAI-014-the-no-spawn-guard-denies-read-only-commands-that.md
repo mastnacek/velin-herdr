@@ -22,3 +22,4 @@ Review of SPAI-009, two false denies of the hook `hook no-spawn`: (1) `velin` ma
 
 ## Log
 - 2026-12-07 22:59 (claude-code) Point (1) fixed in 31a860b (SPAI-036): velin counts only as the program word. Point (2), rg 'hc run' docs denied because a quote counts as a delimiter, stays open.
+- 2026-12-08 13:57 (claude-code) Kolega insight SPAI-100 @jaroslav: the no-spawn guard also refuses read-only 'hc <cmd> --help' (coder of SPAI-053 could not run 'hc label --help' and had to rely on docs/herdr/AGENTS.md). Treat --help as read-only.
