@@ -33,6 +33,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 ```
 
 - Zprávu (`--message`, `send`) píšu na **jeden řádek**.
+- Agenty, na které čekám sám (`hc wait`, `agent read`), spouštím s `--notify blocked`: přijde jen `BLOCKED` a přepnutí
+  na jeho záložku, žádné opožděné `DONE`. `--project` vždy jako absolutní cestu (štítek `velin.project` čte popup úkolu).
 - Agent dostane vlastní záložku. Po dokončení tahu mi přijde řádek `DONE <jméno>: ...`, při čekání na schválení
   `BLOCKED <jméno>: ...`. Na schválení za agenta neodpovídám, ukážu ho uživateli.
 - `agent read <jméno>` čte odpověď z přepisu, ne z obrazovky.

@@ -27,7 +27,8 @@ exit code 0 = ok, 1 = error `{"ok":false,"error":"...","code":"..."}`.
   command and the SPAI records it names. Just run it and wait; do not ask in the chat first and never answer the
   prompt yourself. A refusal comes back as a refused tool call: do not retry it unchanged, ask what they want.
 - When an agent you started ends, a line `<hc>NAME exited ...</hc>` is typed into your conversation. A finished
-  turn is not announced: use `velin-agent agent wait <name>` (it returns when its turn ended, `code: approval`
+  turn is announced by a `DONE <name>: ...` line only with the default `--notify parent`, and only once your own
+  turn has ended, so it often comes late. When you wait yourself, start with `--notify blocked` and use `velin-agent agent wait <name>` (it returns when its turn ended, `code: approval`
   when it waits for the user's approval: tell the user, never answer for them), then `velin-agent agent read <name>`.
 - `--notify blocked`: you get `BLOCKED` lines (and its pane is shown), but no `DONE` lines; `none` drops both.
 - `read` gives the agent's last answers from its transcript, not its screen.

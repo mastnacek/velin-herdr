@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-08 07:50:02",
-  "lastId": "SPAI-038",
+  "lastUpdated": "2026-12-08 08:01:48",
+  "lastId": "SPAI-039",
   "records": [
     {
       "id": "SPAI-001",
@@ -528,8 +528,8 @@
       "id": "SPAI-035",
       "title": "agent start --notify blocked: BLOCKED lines and focus, no DONE lines",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-07 22:50:52",
       "tags": [
         "orchestration"
@@ -583,6 +583,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-08-SPAI-038-brief-the-approval-hook-must-not-take-agent-in-a.md"
+    },
+    {
+      "id": "SPAI-039",
+      "title": "Brief: agent start --notify blocked, BLOCKED lines and focus without DONE lines",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-08 07:56:20",
+      "tags": [
+        "agent",
+        "coder"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-08-SPAI-039-brief-agent-start-notify-blocked-blocked-lines-and.md"
     }
   ]
 }
