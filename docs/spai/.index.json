@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 17:01:27",
-  "lastId": "SPAI-127",
+  "lastUpdated": "2026-12-09 21:17:55",
+  "lastId": "SPAI-128",
   "records": [
     {
       "id": "SPAI-001",
@@ -2054,8 +2054,8 @@
       "id": "SPAI-126",
       "title": "Weather: current icon in the centre tab bar, multi-day forecast popup on hover and ctrl-shift-y",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 17:00:43",
       "tags": [
         "feature",
@@ -2069,8 +2069,8 @@
       "id": "SPAI-127",
       "title": "Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 17:01:27",
       "tags": [
         "agent",
@@ -2081,6 +2081,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-127-coder-brief-spai-126-weather-icon-in-the-centre.md"
+    },
+    {
+      "id": "SPAI-128",
+      "title": "Weather chip stays on ... when the current entry has no temperature",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 21:17:55",
+      "tags": [
+        "review",
+        "weather"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-128-weather-chip-stays-on-when-the-current-entry-has.md"
     }
   ]
 }

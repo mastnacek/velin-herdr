@@ -2,21 +2,22 @@
 type: Todo
 title: "Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup"
 timestamp: 2026-12-09 17:01:27
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, weather]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-126: ikona počasí v prostředním panelu karet s vyskakovacím oknem vícedenní předpovědi"
+done_evidence: "350cfeb (c0f32f5), bash tools/check.sh exit 0, arch from main ok, live: met.no cache, chip, popup snapshots, reviewer Approve; ctrl-shift-y in keys.json"
 ---
 
 # SPAI-127: Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup
 
-. Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup !high @velin-herdr :agent:coder:weather:
+x Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup !high @velin-herdr :agent:coder:weather:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-126
 ALLOWED_PATHS: shared/weather.js (new), shared/icons/ (new icons only), mods/velin-weather/ (new mod), mods/velin-centre/main.js, mods/velin-centre/features/weather/ (new), tools/weather.test.mjs (new), README.md and AGENTS.md (structure list and one short section), tools/arch-exceptions.txt (only to lower a limit)
@@ -41,3 +42,6 @@ Steps:
 
 Report: the red output of step 1, the files and what each does, the green test and GATE output, the fetch/curl choice you made and why, and what you could not verify (the live fetch and the look are checked by the orchestrator).
 Commit proposal: ✨ feat(weather): current weather in the tab bar and a multi-day forecast popup (SPAI-126)
+
+## Log
+- 2026-12-09 21:17 (spai) done: 350cfeb (c0f32f5), bash tools/check.sh exit 0, arch from main ok, live: met.no cache, chip, popup snapshots, reviewer Approve; ctrl-shift-y in keys.json
