@@ -45,8 +45,8 @@ export default class Insights extends View {
       let next, seen;
       try { [next, seen] = await Promise.all([loadNotes(project), loadSeen(project)]); } catch { return; } // keep the list
       seen = [...new Set([...seen, ...this.seen])]; // a note opened here may not be written to the file yet
-      const changed = key(next) !== key(this.notes) || seen.length !== this.seen.length;
-      this.notes = next; this.seen = seen;
+      const changed = key(next) !== key(this.notes) || seen.length !== this.seen.length || this.error !== "";
+      this.notes = next; this.seen = seen; this.error = "";
       if (this.openId && !next.some((n) => n.id === this.openId)) this.openId = null;
       if (changed) cx.notify();
     }));
