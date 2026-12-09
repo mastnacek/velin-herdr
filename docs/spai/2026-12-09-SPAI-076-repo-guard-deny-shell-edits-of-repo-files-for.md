@@ -24,3 +24,6 @@ Insight SPAI-120 @jaroslav: the coder of SPAI-072 edited files twice with a scri
 - [ ] A Bash/PowerShell check in .claude/hooks/repo-guard.mjs for coder and tester: deny sed -i, perl -i, a > or >> redirect, tee, Set-Content, Out-File, and node -e / python -c that write a file, when the target is in the repo outside .claude/tmp.
 - [ ] Let generators run as scripts (node tools/robot.mjs, node tools/avatars/eye.mjs) and output into .claude/tmp.
 - [ ] Tests in tools/repo-guard.test.mjs: each denied form, each allowed one; a guard against mistakes, not a security boundary.
+
+## Log
+- 2026-12-09 16:17 (claude-code) Folded in SPAI-081 (user decision 2026-12-09): a coder can unlock gate files by writing .claude/allow-gate through Bash (echo tools/check.sh >> .claude/allow-gate); the file is gitignored so no diff shows it. Deny any shell command of coder/tester that names allow-gate, with a test.

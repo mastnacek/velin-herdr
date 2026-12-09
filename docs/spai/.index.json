@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:13:58",
-  "lastId": "SPAI-120",
+  "lastUpdated": "2026-12-09 16:22:24",
+  "lastId": "SPAI-121",
   "records": [
     {
       "id": "SPAI-001",
@@ -1306,8 +1306,8 @@
       "id": "SPAI-081",
       "title": "Coder can unlock gate files by writing .claude/allow-gate through Bash",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "cancelled",
+      "symbol": "z",
       "timestamp": "2026-12-09 15:48:25",
       "tags": [
         "review",
@@ -1962,6 +1962,24 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-120-warn-when-agentbundled-differs-from-the-velin-repo.md"
+    },
+    {
+      "id": "SPAI-121",
+      "title": "Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 16:22:24",
+      "tags": [
+        "agent",
+        "coder",
+        "hooks",
+        "gate"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-121-coder-brief-spai-076-repo-guard-denies-shell-edits.md"
     }
   ]
 }
