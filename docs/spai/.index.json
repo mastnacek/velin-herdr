@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 08:48:22",
-  "lastId": "SPAI-060",
+  "lastUpdated": "2026-12-09 08:49:26",
+  "lastId": "SPAI-061",
   "records": [
     {
       "id": "SPAI-001",
@@ -946,6 +946,24 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-060-gate-fail-when-a-branch-raises-or-adds-an-arch.md"
+    },
+    {
+      "id": "SPAI-061",
+      "title": "Hook: coder and tester may not edit gate files unless the orchestrator allows the path",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 08:49:26",
+      "tags": [
+        "agent",
+        "coder",
+        "orchestration",
+        "gate",
+        "hooks"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-061-hook-coder-and-tester-may-not-edit-gate-files.md"
     }
   ]
 }
