@@ -91,7 +91,7 @@ export default class Sessions extends View {
     this.readAll(cx);
     // the Kolega's notes of the shown project: the badge `★ n` on its row counts the unopened ones
     this.insights = { project: "", count: 0 };
-    this.hovered = null;
+    this.hovered = null; setShared("velin.hover.open", false); // a crash may have left it true
     cx.timer.every(8000, (cx) => this.refreshInsights(cx));
     this.refreshInsights(cx);
     cx.timer.every(15000, (cx) => this.refreshTasks(cx, true));
@@ -298,7 +298,7 @@ export default class Sessions extends View {
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
-        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
+        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project, hover: true } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
