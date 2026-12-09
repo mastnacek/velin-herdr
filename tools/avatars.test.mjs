@@ -15,9 +15,15 @@ assert.equal(sheetOf("orchestrator", "robot"), SHEETS[""]); // robot set: the de
 assert.equal(sheetOf("orchestrator"), SHEETS[""]); // no set given
 assert.equal(sheetOf("coder", "meiji"), SETS.meiji.coder); // the carpenter
 assert.equal(sheetOf("coder", "robot"), SHEETS.coder); // robot set: its own robot
-for (const role of ["tester", "reviewer", "advisor", "kolega"]) {
+for (const role of ["tester", "reviewer", "advisor"]) {
   assert.equal(sheetOf(role, "meiji"), SHEETS[role]); // no figure in the set: its own robot
 }
+// the Kolega: the helmet with its eye in the robot set and by default, Velín's own robot in the meiji set
+assert.equal(sheetOf("kolega", "robot"), SHEETS.kolega);
+assert.equal(sheetOf("kolega"), SHEETS.kolega);
+assert.match(SHEETS.kolega.image, /eye_sheet\.png$/);
+assert.equal(sheetOf("kolega", "meiji"), SETS.meiji.kolega);
+assert.match(SETS.meiji.kolega.image, /robot_kolega_sheet\.png$/);
 assert.equal(sheetOf("", "meiji"), SHEETS[""]);
 assert.equal(sheetOf("nonsense", "meiji"), SHEETS[""]);
 assert.equal(sheetOf("orchestrator", "toString"), SHEETS[""]); // not a key of SETS

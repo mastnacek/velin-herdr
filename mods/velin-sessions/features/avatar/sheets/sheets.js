@@ -4,423 +4,131 @@ export const SHEETS = {
  "advisor": {
   "image": "mods/velin-sessions/features/avatar/sheets/robot_advisor_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 13,
-  "size": [
-   1200,
-   702
-  ],
+  "size": [1200, 702],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "talk": [
-    239,
-    16,
-    true
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "talk": [239, 16, true]
   }
  },
  "coder": {
   "image": "mods/velin-sessions/features/avatar/sheets/robot_coder_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 13,
-  "size": [
-   1200,
-   702
-  ],
+  "size": [1200, 702],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "talk": [
-    239,
-    16,
-    true
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "talk": [239, 16, true]
   }
  },
  "kolega": {
-  "image": "mods/velin-sessions/features/avatar/sheets/robot_kolega_sheet.png",
+  "image": "mods/velin-sessions/features/avatar/sheets/eye_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 13,
-  "size": [
-   1200,
-   702
-  ],
+  "size": [1200, 702],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "talk": [
-    239,
-    16,
-    true
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "talk": [239, 16, true]
   }
  },
  "reviewer": {
   "image": "mods/velin-sessions/features/avatar/sheets/robot_reviewer_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 13,
-  "size": [
-   1200,
-   702
-  ],
+  "size": [1200, 702],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "talk": [
-    239,
-    16,
-    true
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "talk": [239, 16, true]
   }
  },
  "": {
   "image": "mods/velin-sessions/features/avatar/sheets/robot_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 21,
-  "size": [
-   1200,
-   1134
-  ],
+  "size": [1200, 1134],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "ride": [
-    239,
-    77,
-    false
-   ],
-   "talk": [
-    316,
-    16,
-    true
-   ],
-   "glasses_on": [
-    332,
-    29,
-    false
-   ],
-   "read_g": [
-    361,
-    30,
-    true
-   ],
-   "glasses_off": [
-    391,
-    29,
-    false
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "ride": [239, 77, false],
+   "talk": [316, 16, true],
+   "glasses_on": [332, 29, false],
+   "read_g": [361, 30, true],
+   "glasses_off": [391, 29, false]
   }
  },
  "tester": {
   "image": "mods/velin-sessions/features/avatar/sheets/robot_tester_sheet.png",
   "scale": 0.75,
-  "cell": [
-   80,
-   72
-  ],
+  "cell": [80, 72],
   "cols": 20,
   "fps": 10,
   "rows": 13,
-  "size": [
-   1200,
-   702
-  ],
+  "size": [1200, 702],
   "seq": {
-   "idle": [
-    0,
-    40,
-    true
-   ],
-   "event": [
-    40,
-    24,
-    true
-   ],
-   "read": [
-    64,
-    30,
-    true
-   ],
-   "think": [
-    94,
-    24,
-    true
-   ],
-   "blocked": [
-    118,
-    24,
-    true
-   ],
-   "done": [
-    142,
-    24,
-    true
-   ],
-   "error": [
-    166,
-    24,
-    true
-   ],
-   "sleep": [
-    190,
-    32,
-    true
-   ],
-   "wake": [
-    222,
-    17,
-    false
-   ],
-   "talk": [
-    239,
-    16,
-    true
-   ]
+   "idle": [0, 40, true],
+   "event": [40, 24, true],
+   "read": [64, 30, true],
+   "think": [94, 24, true],
+   "blocked": [118, 24, true],
+   "done": [142, 24, true],
+   "error": [166, 24, true],
+   "sleep": [190, 32, true],
+   "wake": [222, 17, false],
+   "talk": [239, 16, true]
   }
  }
 };
@@ -430,175 +138,72 @@ export const SETS = {
   "coder": {
    "image": "mods/velin-sessions/features/avatar/sheets/meiji_coder_sheet.png",
    "scale": 0.75,
-   "cell": [
-    80,
-    72
-   ],
+   "cell": [80, 72],
    "cols": 20,
    "fps": 10,
    "rows": 21,
-   "size": [
-    1200,
-    1134
-   ],
+   "size": [1200, 1134],
    "seq": {
-    "idle": [
-     0,
-     40,
-     true
-    ],
-    "event": [
-     40,
-     24,
-     true
-    ],
-    "read": [
-     64,
-     30,
-     true
-    ],
-    "think": [
-     94,
-     24,
-     true
-    ],
-    "blocked": [
-     118,
-     24,
-     true
-    ],
-    "done": [
-     142,
-     24,
-     true
-    ],
-    "error": [
-     166,
-     24,
-     true
-    ],
-    "sleep": [
-     190,
-     32,
-     true
-    ],
-    "wake": [
-     222,
-     17,
-     false
-    ],
-    "ride": [
-     239,
-     77,
-     false
-    ],
-    "talk": [
-     316,
-     16,
-     true
-    ],
-    "glasses_on": [
-     332,
-     29,
-     false
-    ],
-    "read_g": [
-     361,
-     30,
-     true
-    ],
-    "glasses_off": [
-     391,
-     29,
-     false
-    ]
+    "idle": [0, 40, true],
+    "event": [40, 24, true],
+    "read": [64, 30, true],
+    "think": [94, 24, true],
+    "blocked": [118, 24, true],
+    "done": [142, 24, true],
+    "error": [166, 24, true],
+    "sleep": [190, 32, true],
+    "wake": [222, 17, false],
+    "ride": [239, 77, false],
+    "talk": [316, 16, true],
+    "glasses_on": [332, 29, false],
+    "read_g": [361, 30, true],
+    "glasses_off": [391, 29, false]
    }
   },
   "orchestrator": {
    "image": "mods/velin-sessions/features/avatar/sheets/meiji_orchestrator_sheet.png",
    "scale": 0.75,
-   "cell": [
-    80,
-    72
-   ],
+   "cell": [80, 72],
    "cols": 20,
    "fps": 10,
    "rows": 21,
-   "size": [
-    1200,
-    1134
-   ],
+   "size": [1200, 1134],
    "seq": {
-    "idle": [
-     0,
-     40,
-     true
-    ],
-    "event": [
-     40,
-     24,
-     true
-    ],
-    "read": [
-     64,
-     30,
-     true
-    ],
-    "think": [
-     94,
-     24,
-     true
-    ],
-    "blocked": [
-     118,
-     24,
-     true
-    ],
-    "done": [
-     142,
-     24,
-     true
-    ],
-    "error": [
-     166,
-     24,
-     true
-    ],
-    "sleep": [
-     190,
-     32,
-     true
-    ],
-    "wake": [
-     222,
-     17,
-     false
-    ],
-    "ride": [
-     239,
-     77,
-     false
-    ],
-    "talk": [
-     316,
-     16,
-     true
-    ],
-    "glasses_on": [
-     332,
-     29,
-     false
-    ],
-    "read_g": [
-     361,
-     30,
-     true
-    ],
-    "glasses_off": [
-     391,
-     29,
-     false
-    ]
+    "idle": [0, 40, true],
+    "event": [40, 24, true],
+    "read": [64, 30, true],
+    "think": [94, 24, true],
+    "blocked": [118, 24, true],
+    "done": [142, 24, true],
+    "error": [166, 24, true],
+    "sleep": [190, 32, true],
+    "wake": [222, 17, false],
+    "ride": [239, 77, false],
+    "talk": [316, 16, true],
+    "glasses_on": [332, 29, false],
+    "read_g": [361, 30, true],
+    "glasses_off": [391, 29, false]
+   }
+  },
+  "kolega": {
+   "image": "mods/velin-sessions/features/avatar/sheets/robot_kolega_sheet.png",
+   "scale": 0.75,
+   "cell": [80, 72],
+   "cols": 20,
+   "fps": 10,
+   "rows": 13,
+   "size": [1200, 702],
+   "seq": {
+    "idle": [0, 40, true],
+    "event": [40, 24, true],
+    "read": [64, 30, true],
+    "think": [94, 24, true],
+    "blocked": [118, 24, true],
+    "done": [142, 24, true],
+    "error": [166, 24, true],
+    "sleep": [190, 32, true],
+    "wake": [222, 17, false],
+    "talk": [239, 16, true]
    }
   }
  }
