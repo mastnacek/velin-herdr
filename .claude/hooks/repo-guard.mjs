@@ -90,6 +90,54 @@ const checks = {
       deny("Do not cd into a worktree: use git -C <worktree> and absolute paths.");
     }
   },
+  // Coder and tester may not edit repo files or .claude/allow-gate through the shell (that skips gate-files and the others).
+  // shortcut: text matching, not a shell parser; a ">" inside a quoted string counts as a redirect, node/python -e
+  // with a write is denied whatever the target. Upgrade only if it blocks real work.
+  "no-shell-edit"(input, cwd) {
+    if (role !== "coder" && role !== "tester") return;
+    const cmd = input.command ?? "";
+    const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
+    const outside = (target) => {
+      const t = target.replace(/^["']|["']$/g, "").replaceAll("\\", "/");
+      if (!t.trim() ||/^(\/dev\/null|nul|\$null|&\d+)$/i.test(t) || t.includes(".claude/tmp/")) return true;
+      if (/[$%]/.test(t) || !/^([A-Za-z]:)?\//.test(t)) return false;
+      const rel = path.relative(path.resolve(root), path.resolve(t));
+      return rel.startsWith("..") || path.isAbsolute(rel);
+    };
+    // scan = cmd without here-doc bodies and quoted contents (a ">" or "sed -i" inside a string is data), except a quoted
+    // target right after a write operator
+    const bare = cmd.replace(/(<<-?\s*(['"]?)(\w+)\2[^\n]*\n)[\s\S]*?(\n\s*\3\b)/g, "$1$4");
+    let scan = "";
+    let keep = false;
+    for (let i = 0, quote = ""; i < bare.length; i++) {
+      const ch = bare[i];
+      if (quote) {
+        scan += ch === quote || ch === "\n" || keep ? ch : " ";
+        if (ch === quote) quote = "";
+      } else {
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          keep = /(?:>|\btee(?:\s+-\S+)*|\b(?:set-content|add-content|out-file)(?:\s+-\w+)?)\s*$/i.test(scan);
+        }
+        scan += ch;
+      }
+    }
+    const targets = [];
+    for (const m of scan.matchAll(/(?<![=\-<>])>>?\s*("[^"]*"|'[^']*'|[^\s;&|)]+)/g)) targets.push(m[1]);
+    for (const m of scan.matchAll(/\btee((?:\s+[^\s;&|)]+)+)/gi)) targets.push(...m[1].trim().split(/\s+/).filter((t) => !t.startsWith("-")));
+    for (const m of scan.matchAll(/\b(?:set-content|add-content|out-file)((?:\s+[^\s;&|)]+)*)/gi)) {
+      const t = m[1].trim().split(/\s+/);
+      const named = t.findIndex((x) => /^-(path|literalpath|filepath)$/i.test(x));
+      const target = named >= 0 ? t[named + 1] : t.find((x) => !x.startsWith("-"));
+      if (target) targets.push(target);
+    }
+    const inline = /\bnode(?:js)?(?:\s+-\S+)*\s+(?:-e|--eval|-p|--print)\b/.test(cmd) && /writeFile|appendFile|createWriteStream|writeSync/.test(cmd) ||
+      /\bpython3?\s+-c\b/.test(cmd) && /open\([^)]*,\s*['"][wa]|write_text|write_bytes/.test(cmd);
+    if (/allow-gate/i.test(cmd) || /\b(?:sed|perl)\b[^;&|\n]*\s(?:-[a-z]*i[a-z]*|--in-place)(?![\w-])/.test(scan) ||
+      inline || targets.some((t) => !outside(t))) {
+      deny("no-shell-edit: do not edit repo files or .claude/allow-gate through the shell; edit with the Edit/Write tools, put outputs in .claude/tmp.");
+    }
+  },
 };
 
 if (!checks[check]) {

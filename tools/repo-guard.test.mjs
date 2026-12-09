@@ -108,4 +108,37 @@ assert.match(gate(".claude/allow-gate", "coder"), /gate file/, "the list itself 
   else rmSync(allowFile, { force: true });
 }
 
+// 7. no-shell-edit (coder and tester only)
+const shell = (c, role = "coder", tool = "Bash") => run("no-shell-edit", tool, { command: c }, role);
+for (const c of ["sed -i s/a/b/ mods/x.js", "sed -i.bak s/a/b/ mods/x.js", "sed --in-place s/a/b/ mods/x.js",
+  "perl -pi -e s/a/b/ mods/x.js", "sed -ni s/a/b/p mods/x.js", "echo x > mods/x.js", "echo x >> tools/check.sh", "echo x>mods/x.js",
+  "cat a | tee mods/x.js", "tee -a mods/x.js",
+  "echo x > $OUT", "echo x &> mods/x.js", `echo x > ${root}/mods/x.js`, "echo x > .claude/tmpx/a.txt",
+  `node -e "require('fs').writeFileSync('mods/x.js','x')"`, `python -c "open('mods/x.js','w').write('x')"`,
+  "node -p \"require('fs').appendFileSync('a','x')\"", "echo tools/check.sh >> .claude/allow-gate", "cp f .claude/allow-gate",
+  "cat .claude/Allow-Gate", 'echo x > "mods/x.js"', "echo x | tee 'mods/x.js'", "cat > mods/x.js <<'EOF'\nsed -i\nEOF"]) {
+  assert.match(shell(c), /no-shell-edit.*Edit\/Write.*\.claude\/tmp/, `deny coder: ${c}`);
+}
+for (const c of ["Set-Content mods/x.js x", "Add-Content -Path mods/x.js -Value x", '"x" | Out-File mods/x.js',
+  "Set-Content -LiteralPath mods/x.js -Value x", "x | Out-File -FilePath tools/check.sh", "x | Set-Content -Path $f"]) {
+  assert.match(shell(c, "coder", "PowerShell"), /no-shell-edit/, `deny PowerShell: ${c}`);
+}
+assert.match(shell("echo x > mods/x.js", "tester"), /no-shell-edit/, "tester");
+assert.match(shell("sed -i s/a/b/ mods/x.js", "tester", "PowerShell"), /no-shell-edit/, "tester, PowerShell");
+for (const c of ["bash tools/check.sh > .claude/tmp/gate.txt 2>&1", "node tools/x.test.mjs 2>/dev/null",
+  "echo hi >&2", "ls > /dev/null", "dir > NUL", "x | Out-Null",
+  "grep -n foo mods/a.js > C:/Users/u/AppData/Local/Temp/out.txt", "ls > C:\\Users\\u\\out.txt", "echo x > /tmp/out.txt",
+  "echo x > .claude\\tmp\\a.txt", "sed -n 1,20p mods/a.js", "node tools/robot.mjs", "node tools/avatars/eye.mjs", "perl -Mstrict -e 1",
+  "node -e \"console.log(1)\"", "python -c \"print(1)\"", "node -p \"[1].map(x => x)\"",
+  "git log --format=%H", "rg 'List<String>' src", "grep -n 'a > b' mods/x.js", 'node -p "[1,2].filter(x => x >= 1)"',
+  `python -c "print(open('agent/roles.json').read())"`, "git log --grep='perl -i'", 'echo x > ""', "cat <<EOF\na > b\nEOF"]) {
+  assert.equal(shell(c), "", `allow coder: ${c}`);
+}
+assert.equal(shell("x | Set-Content -Path .claude/tmp/a.txt", "coder", "PowerShell"), "", "PowerShell, tmp");
+assert.equal(shell("x > $null", "coder", "PowerShell"), "", "$null");
+for (const role of ["", "orchestrator", "reviewer"]) {
+  assert.equal(shell("echo x > mods/x.js", role), "", `no no-shell-edit for ${role || "plain"}`);
+  assert.equal(shell("echo tools/check.sh >> .claude/allow-gate", role), "", `allow-gate named by ${role || "plain"}`);
+}
+
 console.log("repo-guard tests ok");
