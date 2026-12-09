@@ -678,8 +678,8 @@ function approveHook() {
 // allowed (agent list|read|wait, hc ls|get|read|templates). A guard against mistakes, not a security boundary:
 // it matches the raw line, so obfuscation (a variable as the verb, eval, a script file) passes. `velin` counts
 // only as the program word (VELIN_PROGRAM), so velin-herdr or a velin/ folder in a path does not trigger it.
-const NO_SPAWN_AGENT = new RegExp(`${VELIN_PROGRAM}(?:[^\\n]{0,60}?\\s)?agent\\s+(?:start|send|stop|end)\\b`);
-const NO_SPAWN_HC = /(?:^|[\s;&|('"\/\\])hc(?:\.exe)?\s+(?:run|send|keys|kill|interrupt|rm|label|keep|attach|put|exec)\b/;
+const NO_SPAWN_AGENT = new RegExp(`${VELIN_PROGRAM}(?:[^\\n]{0,60}?\\s)?agent\\s+(?:start|send|stop|end)\\b(?!\\s--?h(?:elp)?\\b)`);
+const NO_SPAWN_HC = /(?:^|[\s;&|(\/\\])hc(?:\.exe)?\s+(?:run|send|keys|kill|interrupt|rm|label|keep|attach|put|exec)\b(?!\s--?h(?:elp)?\b)/;
 
 function noSpawnHook() {
   if (process.env.NO_AGENT_GUARD === "1") return;
