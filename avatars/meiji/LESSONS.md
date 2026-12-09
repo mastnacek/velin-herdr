@@ -33,6 +33,9 @@ figure or rig names this file, and its coder checks each point before reporting.
   lump. Always erase the old cloud and paste the whole cloud with its drops as an overlay, fully inside the
   cell, beside the head when there is no room above it.
 - Z letters (sleep) are white: give them a 1-px dark outline so they read on light and dark themes.
+- Before merge the orchestrator looks at a strip of every 4th frame of every sequence (idle blink included),
+  enlarged, and the new cell beside an existing robot cell at the same scale: a preview of a few frames
+  missed an oversized figure, a broken blink and a square glow (SPAI-121).
 - Check event, done, error and sleep frames on a light (`#fdf6e3`) and a dark (`#1a221e`) background.
 
 ## Build and generated files
