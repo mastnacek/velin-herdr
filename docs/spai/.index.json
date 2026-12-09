@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:58:16",
-  "lastId": "SPAI-125",
+  "lastUpdated": "2026-12-09 17:01:27",
+  "lastId": "SPAI-127",
   "records": [
     {
       "id": "SPAI-001",
@@ -2049,6 +2049,38 @@
         "done": 0,
         "total": 4
       }
+    },
+    {
+      "id": "SPAI-126",
+      "title": "Weather: current icon in the centre tab bar, multi-day forecast popup on hover and ctrl-shift-y",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 17:00:43",
+      "tags": [
+        "feature",
+        "weather"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-126-weather-current-icon-in-the-centre-tab-bar-multi.md"
+    },
+    {
+      "id": "SPAI-127",
+      "title": "Coder brief SPAI-126: weather icon in the centre tab bar with a multi-day forecast popup",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 17:01:27",
+      "tags": [
+        "agent",
+        "coder",
+        "weather"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-127-coder-brief-spai-126-weather-icon-in-the-centre.md"
     }
   ]
 }
