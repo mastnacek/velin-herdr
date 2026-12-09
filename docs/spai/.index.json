@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 11:36:29",
-  "lastId": "SPAI-071",
+  "lastUpdated": "2026-12-09 13:39:10",
+  "lastId": "SPAI-072",
   "records": [
     {
       "id": "SPAI-001",
@@ -1132,6 +1132,24 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-071-kolega-notes-popup-closes-when-the-pointer-leaves.md"
+    },
+    {
+      "id": "SPAI-072",
+      "title": "Kolega avatar: a big helmet with the glowing eye moving inside, no body",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 13:07:01",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "avatar",
+        "kolega"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-072-kolega-avatar-a-big-helmet-with-the-glowing-eye.md"
     }
   ]
 }
