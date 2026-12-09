@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 14:46:37",
-  "lastId": "SPAI-079",
+  "lastUpdated": "2026-12-09 15:50:41",
+  "lastId": "SPAI-115",
   "records": [
     {
       "id": "SPAI-001",
@@ -1284,6 +1284,598 @@
         "done": 0,
         "total": 3
       }
+    },
+    {
+      "id": "SPAI-080",
+      "title": "Reviewer and kolega sed rule allows -e and -i (writes files, runs commands)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:14",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-080-reviewer-and-kolega-sed-rule-allows-e-and-i-writes.md"
+    },
+    {
+      "id": "SPAI-081",
+      "title": "Coder can unlock gate files by writing .claude/allow-gate through Bash",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:25",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-081-coder-can-unlock-gate-files-by-writing-claudeallow.md"
+    },
+    {
+      "id": "SPAI-082",
+      "title": "Reviewer and tester load local settings and prompts a coder left in the worktree",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:30",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-082-reviewer-and-tester-load-local-settings-and.md"
+    },
+    {
+      "id": "SPAI-083",
+      "title": "Git guard misses common git write forms",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:33",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-083-git-guard-misses-common-git-write-forms.md"
+    },
+    {
+      "id": "SPAI-084",
+      "title": "Spawn guard misses claude -p behind shell keywords and wrappers",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:36",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-084-spawn-guard-misses-claude-p-behind-shell-keywords.md"
+    },
+    {
+      "id": "SPAI-085",
+      "title": "No hook stops agents writing SPAI through Bash",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:39",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-085-no-hook-stops-agents-writing-spai-through-bash.md"
+    },
+    {
+      "id": "SPAI-086",
+      "title": "Reviewer can run code the coder controls (mvnw, git diff drivers)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:45",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-086-reviewer-can-run-code-the-coder-controls-mvnw-git.md"
+    },
+    {
+      "id": "SPAI-087",
+      "title": "Four mods start reads with cx.spawn in render, which never runs; add an arch rule",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:48",
+      "tags": [
+        "review",
+        "bug",
+        "mods",
+        "gate"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-087-four-mods-start-reads-with-cxspawn-in-render-which.md"
+    },
+    {
+      "id": "SPAI-088",
+      "title": "Kanban finds no project root for a Windows cwd in a subfolder",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:52",
+      "tags": [
+        "review",
+        "bug",
+        "kanban",
+        "windows"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-088-kanban-finds-no-project-root-for-a-windows-cwd-in.md"
+    },
+    {
+      "id": "SPAI-089",
+      "title": "Insights match sibling projects by name prefix",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:48:55",
+      "tags": [
+        "review",
+        "bug",
+        "insights"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-089-insights-match-sibling-projects-by-name-prefix.md"
+    },
+    {
+      "id": "SPAI-090",
+      "title": "Side panel rereads whole transcripts and drops reads of other agents",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:01",
+      "tags": [
+        "review",
+        "perf",
+        "side"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-090-side-panel-rereads-whole-transcripts-and-drops.md"
+    },
+    {
+      "id": "SPAI-091",
+      "title": "Agents page can save one role's prompt into another and drops unsaved edits",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:05",
+      "tags": [
+        "review",
+        "bug",
+        "agents"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-091-agents-page-can-save-one-roles-prompt-into-another.md"
+    },
+    {
+      "id": "SPAI-092",
+      "title": "A typo in settings.json makes the next save overwrite it with defaults",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:08",
+      "tags": [
+        "review",
+        "bug",
+        "settings"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-092-a-typo-in-settingsjson-makes-the-next-save.md"
+    },
+    {
+      "id": "SPAI-093",
+      "title": "Watchers lose DONE, BLOCKED and INSIGHT lines when hc send fails",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:13",
+      "tags": [
+        "review",
+        "bug",
+        "agent"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-093-watchers-lose-done-blocked-and-insight-lines-when.md"
+    },
+    {
+      "id": "SPAI-094",
+      "title": "Handlers reuse a stale render cx (task popup links, kanban user filter)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:17",
+      "tags": [
+        "review",
+        "bug",
+        "mods"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-094-handlers-reuse-a-stale-render-cx-task-popup-links.md"
+    },
+    {
+      "id": "SPAI-095",
+      "title": "Idle agent without the velin statusline shows SPOUSTI SE forever",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:21",
+      "tags": [
+        "review",
+        "bug",
+        "sessions"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-095-idle-agent-without-the-velin-statusline-shows.md"
+    },
+    {
+      "id": "SPAI-096",
+      "title": "A watched folder that does not exist yet is never watched",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:25",
+      "tags": [
+        "review",
+        "bug",
+        "mods"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-096-a-watched-folder-that-does-not-exist-yet-is-never.md"
+    },
+    {
+      "id": "SPAI-097",
+      "title": "Gate does not syntax-check mods and shared, and skips contrast",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:27",
+      "tags": [
+        "review",
+        "gate"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-097-gate-does-not-syntax-check-mods-and-shared-and.md"
+    },
+    {
+      "id": "SPAI-098",
+      "title": "Arch rules are never tested on violations and miss re-exports and short hex",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:30",
+      "tags": [
+        "review",
+        "gate"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-098-arch-rules-are-never-tested-on-violations-and-miss.md"
+    },
+    {
+      "id": "SPAI-099",
+      "title": "install.sh leaves removed files installed",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:33",
+      "tags": [
+        "review",
+        "bug",
+        "install"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-099-installsh-leaves-removed-files-installed.md"
+    },
+    {
+      "id": "SPAI-100",
+      "title": "Polling runs while the window is hidden, git status per pane",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:36",
+      "tags": [
+        "review",
+        "perf",
+        "mods"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-100-polling-runs-while-the-window-is-hidden-git-status.md"
+    },
+    {
+      "id": "SPAI-101",
+      "title": "Mod caches grow without pruning",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:39",
+      "tags": [
+        "review",
+        "perf",
+        "mods"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-101-mod-caches-grow-without-pruning.md"
+    },
+    {
+      "id": "SPAI-102",
+      "title": "linkify rewrites SPAI ids inside links and file names",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:42",
+      "tags": [
+        "review",
+        "bug",
+        "kanban"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-102-linkify-rewrites-spai-ids-inside-links-and-file.md"
+    },
+    {
+      "id": "SPAI-103",
+      "title": "Insights popup and seen list: stale body and wiped seen file",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:44",
+      "tags": [
+        "review",
+        "bug",
+        "insights"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-103-insights-popup-and-seen-list-stale-body-and-wiped.md"
+    },
+    {
+      "id": "SPAI-104",
+      "title": "Task popup flips to an error on one failed reload",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:47",
+      "tags": [
+        "review",
+        "bug",
+        "task"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-104-task-popup-flips-to-an-error-on-one-failed-reload.md"
+    },
+    {
+      "id": "SPAI-105",
+      "title": "History offers to resume a live session without the statusline",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:52",
+      "tags": [
+        "review",
+        "bug",
+        "history"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-105-history-offers-to-resume-a-live-session-without.md"
+    },
+    {
+      "id": "SPAI-106",
+      "title": "Watcher singleton and shared state files race",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:49:54",
+      "tags": [
+        "review",
+        "bug",
+        "agent"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-106-watcher-singleton-and-shared-state-files-race.md"
+    },
+    {
+      "id": "SPAI-107",
+      "title": "velin-agent CLI accepts a newline message and a non-numeric timeout",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:01",
+      "tags": [
+        "review",
+        "bug",
+        "agent"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-107-velin-agent-cli-accepts-a-newline-message-and-a.md"
+    },
+    {
+      "id": "SPAI-108",
+      "title": "Launch files with MCP tokens are never deleted",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:04",
+      "tags": [
+        "review",
+        "security",
+        "agent"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-108-launch-files-with-mcp-tokens-are-never-deleted.md"
+    },
+    {
+      "id": "SPAI-109",
+      "title": "Home folder is not shortened to ~ on Windows",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:07",
+      "tags": [
+        "review",
+        "bug",
+        "windows"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-109-home-folder-is-not-shortened-to-on-windows.md"
+    },
+    {
+      "id": "SPAI-110",
+      "title": "NO_AGENT_GUARD and AGENT_SCRATCH are documented but cannot be set",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:10",
+      "tags": [
+        "review",
+        "docs",
+        "agent"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-110-no-agent-guard-and-agent-scratch-are-documented.md"
+    },
+    {
+      "id": "SPAI-111",
+      "title": "Pre-commit checks the working tree and the ratchet skips silently",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:14",
+      "tags": [
+        "review",
+        "gate"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-111-pre-commit-checks-the-working-tree-and-the-ratchet.md"
+    },
+    {
+      "id": "SPAI-112",
+      "title": "Weak tests and untested core modules",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:17",
+      "tags": [
+        "review",
+        "test"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-112-weak-tests-and-untested-core-modules.md"
+    },
+    {
+      "id": "SPAI-113",
+      "title": "Agents store shares one draft file and crashes without user_file",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:21",
+      "tags": [
+        "review",
+        "bug",
+        "agents"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-113-agents-store-shares-one-draft-file-and-crashes.md"
+    },
+    {
+      "id": "SPAI-114",
+      "title": "Docs drift: AGENTS.md structure and README",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:25",
+      "tags": [
+        "review",
+        "docs"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-114-docs-drift-agentsmd-structure-and-readme.md"
+    },
+    {
+      "id": "SPAI-115",
+      "title": "Avatar work files tracked in git (13 MB)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 15:50:28",
+      "tags": [
+        "review",
+        "repo"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-115-avatar-work-files-tracked-in-git-13-mb.md"
     }
   ]
 }

@@ -22,3 +22,6 @@ Minor review findings of SPAI-054 (.claude/hooks/repo-guard.mjs):
 - F1 one-line scans from the velin-agent match to the end of the command, so a later quoted multi-line argument (e.g. && git commit -m with a newline) is denied falsely. Stop at the first unquoted ; & or |.
 - F3 relative() returns empty for paths outside CLAUDE_PROJECT_DIR, so a session started in a worktree may edit the main checkout's mods/ by absolute path. Also strip the main checkout root.
 - no-cd-worktree misses -Path:value and more than one switch before the path.
+
+## Log
+- 2026-12-09 15:50 (claude-code) Deep review 2026-12-09 confirmed F3 again (repo-guard.mjs:20-25): with CC_ROLE=coder in a worktree, Edit of D:/01_programovani/velin-herdr/tools/check.sh and docs/spai/x.md is allowed. Should be high, not low. Also: no-code-edit is case-sensitive (MODS/x.js passes, line 52); compare lowercase.

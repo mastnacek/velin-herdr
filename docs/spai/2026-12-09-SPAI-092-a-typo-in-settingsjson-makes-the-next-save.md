@@ -1,0 +1,20 @@
+---
+type: Todo
+title: "A typo in settings.json makes the next save overwrite it with defaults"
+timestamp: 2026-12-09 15:49:08
+status: todo
+source: claude-code
+tags: [review, bug, settings]
+facets:
+  project: velin-herdr
+  project_path: D:/01_programovani/velin-herdr
+spai_symbol: '.'
+lang: en
+title_cs: "Překlep v settings.json způsobí, že jej příští uložení přepíše výchozím nastavením"
+---
+
+# SPAI-092: A typo in settings.json makes the next save overwrite it with defaults
+
+. A typo in settings.json makes the next save overwrite it with defaults @velin-herdr :review:bug:settings:
+
+shared/settings.js:53-61 load() swallows a parse error, settings() returns DEFAULTS, the next save writes DEFAULTS+patch over the user's file. Only velin-projects calls load(). Lat/lon save on every keystroke in parallel (velin-settings/main.js:36-44), an older retry can win; empty field saves 0. Fix: refuse to save after a failed parse, load() in velin-settings init, serialise saves, ignore empty numbers.
