@@ -28,6 +28,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { focusTerminal, markSeen, CACHE } from "./watch-lib.mjs";
 import { waitStep } from "./wait.mjs";
+import { tabLabels, nameTab } from "./place.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -363,17 +364,16 @@ function agent(args) {
     if (task) cwd = worktree(cwd, task);
     plan(role, cwd, model); // a bad role is refused before anything starts
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
-    if (spaiId) common.push("--label", `velin.task=${spaiId}`, "--label", `velin.project=${project}`);
+    const from = process.env.HC_TERMINAL_ID, place = pane || !from ? [] : tabLabels(labelsOf({ name: from }, hc));
+    common.push(...place, ...(spaiId ? ["--label", `velin.task=${spaiId}`, "--label", `velin.project=${project}`] : []));
     if (notify === "none") common.push("--no-notify"); else if (notify === "blocked") common.push("--label", "velin.notify=blocked");
     // argv, not `sh -c`: the core has no sh on PATH on Windows. The terminal hc starts does not inherit our
     // environment, so what it must know (the Velín repo, NO_KOLEGA) goes in as arguments.
     const r = hc([...common, process.execPath, ME, "launch", role, ...(velinRepo() ? ["--repo", velinRepo()] : []),
       ...(model ? ["--model", model] : []), ...(noKolega || process.env.NO_KOLEGA ? ["--no-kolega"] : [])], false);
     if (r.status !== 0) throw new Fail((r.stderr || r.stdout).trim(), "start");
-    const address = terminal(name).address;
-    // a session of its own (a tab in the starter's project), or a pane beside the starter when asked. The app
-    // may not know a terminal that has just started: ask again until it takes it (else it stays a mere helper)
-    let kept = false;
+    const address = terminal(name).address; nameTab(place, name, sleep);
+    let kept = place.length > 0; // labels placed the tab; else keep it (tab/pane), retrying until the app knows it
     for (let i = 0; i < 40 && !kept; i++, kept || sleep(500)) {
       const k = spawnSync("herdr-app", ["do", "terminal.keep", "--terminal", address, "--place", pane || "tab"], { encoding: "utf8", windowsHide: true });
       kept = k.status === 0 && !/"error"/.test(k.stdout);
