@@ -16,9 +16,9 @@ const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const HELMET = [40, 198, 456, 360], EYE = [565, 231, 302, 295], LID = [965, 242, 277, 279]; // crop boxes [x, y, w, h]
-const HELMET_SCALE = 17; // % : the helmet (446 px wide in the source) fills the 80-px cell width
-const VISOR = [231, 182, 23]; // visor centre in the trimmed helmet (source px) and its radius in cell px
-const EYE_D = 24, REACH = 10; // eye diameter and the farthest it travels from the visor centre (cell px)
+const HELMET_SCALE = 13; // % : the helmet (446 px wide in the source) is about three quarters of the 80-px cell width
+const VISOR = [231, 182, 18]; // visor centre in the trimmed helmet (source px) and its radius in cell px
+const EYE_D = 18, REACH = 7; // eye diameter and the farthest it travels from the visor centre (cell px)
 const Z_BOX = { z0: [790, 833, 36, 40], z1: [899, 822, 43, 51], z2: [994, 806, 66, 79] }, Z_SCALE = 17;
 const OUTLINE = "#1c1a33";
 const ORANGE = "rgba(255,120,20,0.5)", RED = "rgb(215,30,30)";
@@ -61,16 +61,17 @@ function buildEye({ magick, frames, parts, zparts, cell }) {
 
   const cache = new Map();
   // the eye with its glow on a G x G ground: bright = brightness, red = turns red (0..1), glow = size of the halo
-  const G = EYE_D + 16;
+  const G = EYE_D * 2; // the halo is a radial gradient (round, fades to nothing inside G), never a resized square
   const eyeVariant = ({ bright = 1, red = 0, glow = 1 }) => {
     const key = `${bright}|${red}|${glow}`;
     if (cache.has(key)) return cache.get(key);
     const out = join(frames, `eyev-${cache.size}.png`);
     const grade = [...(red ? ["-fill", RED, "-colorize", `${Math.round(red * 60)}%`] : []),
       "-modulate", `${Math.round(bright * 100)},${Math.round(100 + (bright - 1) * 20)}`];
-    const halo = ["-resize", `${Math.round(125 + glow * 20)}%`, "-blur", "0x2",
-      "-channel", "A", "-evaluate", "multiply", String(0.35 + glow * 0.2), "+channel"];
-    magick("-size", `${G}x${G}`, "xc:none", "-gravity", "center", "(", eye, ...halo, ...grade, ")", "-composite",
+    const tone = red ? "rgba(235,40,30," : "rgba(255,130,30,";
+    const halo = ["-define", `gradient:radius=${Math.round(EYE_D / 2 * (1.15 + glow * 0.3))}`, "-size", `${G}x${G}`,
+      `radial-gradient:${tone}${Math.min(1, 0.35 + glow * 0.2)})-${tone}0)`];
+    magick("-size", `${G}x${G}`, "xc:none", "-gravity", "center", "(", ...halo, ")", "-composite",
       "(", eye, ...grade, ")", "-composite", "-depth", "8", out);
     cache.set(key, out);
     return out;
@@ -98,23 +99,27 @@ function buildEye({ magick, frames, parts, zparts, cell }) {
   };
 
   const sin = (f, n, k = 1) => Math.sin((2 * Math.PI * f * k) / n);
-  const blink = (f, at) => [0.5, 1, 1, 0.5][f - at] ?? 0; // eyelid: half, closed, closed, half from frame `at`
+  const blink = (f, at) => [0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25][f - at] ?? 0; // eyelid: 3 frames down, 1 closed, 3 up from frame `at`
   const defs = [];
   const seq = (name, n, mode, fn) => defs.push([name, n, mode, fn]);
-  seq("idle", 40, "loop", (f) => ({ x: 8 * sin(f, 40), y: 5 * sin(f, 40, 2), lid: blink(f, 28) }));
+  seq("idle", 40, "loop", (f) => ({ x: 6 * sin(f, 40), y: 4 * sin(f, 40, 2), lid: blink(f, 28) }));
   seq("event", 24, "loop", (f) => ({ x: (1 - ease(clamp(f / 4, 0, 1))) * 7, y: (1 - ease(clamp(f / 4, 0, 1))) * -4,
     bright: Math.round((1.35 - 0.35 * clamp(f / 14, 0, 1)) * 10) / 10, glow: f < 14 ? 2 : 1 }));
-  seq("read", 30, "loop", (f) => ({ x: -8 + 16 * ((f % 15) / 14), y: f < 15 ? -5 : 5 }));
+  // reading: four lines, each swept left to right in 7 frames, a jump back to the left one line lower, then back to the top
+  seq("read", 30, "loop", (f) => {
+    const line = Math.min(3, Math.floor(f / 7)), back = f >= 28; // frames 28-29: the eye is back at the top left
+    return { x: back ? -5 : -5 + 10 * ((f % 7) / 6), y: back ? -4 : [-4, -1.3, 1.3, 4][line] };
+  });
   seq("think", 24, "loop", (f) => ({ x: 7, y: -6, glow: Math.round((1 + sin(f, 24)) * 10) / 10 }));
   seq("blocked", 24, "loop", (f) => ({ x: 0, y: 3, lid: 0.45, blink: f % 12 < 6 }));
   seq("done", 24, "loop", (f) => ({ x: 0, y: 0, bright: Math.round((1.4 - 0.4 * clamp(f / 10, 0, 1)) * 10) / 10, glow: f < 10 ? 2 : 1,
-    over: f >= 3 && f < 11 ? [[spark, f % 2 ? 66 : 70, f % 2 ? 4 : 8]] : [] }));
+    over: f >= 3 && f < 11 ? [[spark, f % 2 ? 66 : 70, f % 2 ? 18 : 22]] : [] }));
   seq("error", 24, "loop", (f) => ({ x: f < 16 ? [-3, 3, -2, 3, -3, 2][f % 6] : 0, y: f < 16 ? [1, -1, 0, -1, 1, 0][f % 6] : 0, red: 1 }));
   seq("sleep", 32, "loop", (f) => ({ lid: 1, over: [0, 16].map((o) => {
     const q = ((f + o) % 32) / 32; // a Z rises from the right shoulder, growing
-    return [zs[`z${q < 0.34 ? 0 : q < 0.67 ? 1 : 2}`], 60 + q * 12, 13 - q * 12];
+    return [zs[`z${q < 0.34 ? 0 : q < 0.67 ? 1 : 2}`], 58 + q * 9, 28 - q * 24];
   }) }));
-  seq("wake", 17, "once", (f) => ({ lid: clamp(1 - f / 7, 0, 1), x: f < 8 ? 0 : [-8, -8, -3, 8, 8, 4, 0, 0, 0][f - 8], y: 0 }));
+  seq("wake", 17, "once", (f) => ({ lid: clamp(1 - f / 7, 0, 1), x: f < 8 ? 0 : [-6, -6, -2, 6, 6, 3, 0, 0, 0][f - 8], y: 0 }));
   seq("talk", 16, "loop", (f) => ({ bright: Math.round((1.15 + 0.2 * sin(f, 16)) * 100) / 100,
     glow: Math.round((1 + sin(f, 16)) * 10) / 10 }));
 
