@@ -2,20 +2,21 @@
 type: Todo
 title: "Gate: fail when a branch raises or adds an arch exception compared with main"
 timestamp: 2026-12-09 08:42:20
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, orchestration, gate]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Brána: selhat, pokud větev vyvolá nebo přidá výjimku arch ve srovnání s main"
+done_evidence: "c341b6d, merge, bash tools/check.sh exit 0, manual ratchet check exit 1 on raise"
 ---
 
 # SPAI-060: Gate: fail when a branch raises or adds an arch exception compared with main
 
-. Gate: fail when a branch raises or adds an arch exception compared with main @velin-herdr :agent:coder:orchestration:gate:
+x Gate: fail when a branch raises or adds an arch exception compared with main @velin-herdr :agent:coder:orchestration:gate:
 
 Source: role review 2026-12-08, recommendation 2. Today "exceptions may only go down" lives only in prose (CLAUDE.md, After DONE step 2); a coder can raise a limit in tools/arch-exceptions.txt and the arch check then passes on its own branch.
 
@@ -34,3 +35,7 @@ Steps:
 
 Report: red output of step 2, the diff summary, the gate output tail, the manual check of step 5, anything left open.
 Commit proposal: ✨ feat(gate): arch exceptions may only go down compared with main
+
+## Log
+- 2026-12-09 08:48 (claude-code) Review Approve (reviewer-arch-ratchet), no findings. Orchestrator: red (missing export ratchet on main), check.sh exit 0, main arch check vs worktree ok, manual raise R2 4->5 failed with ratchet line, exit 1.
+- 2026-12-09 08:48 (spai) done: c341b6d, merge, bash tools/check.sh exit 0, manual ratchet check exit 1 on raise
