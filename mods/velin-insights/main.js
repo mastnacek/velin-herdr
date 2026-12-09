@@ -41,24 +41,29 @@ export default class Insights extends View {
     });
     // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
     // Velín's HoverPopup.poll: every 150 ms close when the pointer is over neither the Kolega's row (shared, set by
-    // velin-sessions) nor this popup; "alive" tells velin-sessions that a popup is open
-    let awaySince = Date.now();
-    cx.timer.every(150, () => {
-      setShared("velin.hover.alive", Date.now());
+    // velin-sessions) nor this popup; "open" tells velin-sessions not to open a second one. The first 300 ms are
+    // grace: no hover event has arrived yet. (No setShared on a timer: it re-renders every mod.)
+    setShared("velin.hover.open", true);
+    let awaySince = Date.now() + 300;
+    this.timers = [cx.timer.every(150, () => {
       if (shared("velin.hover.row") || this.popupHover) awaySince = Date.now();
-      else if (shouldClose(false, false, Date.now() - awaySince)) closeOverlay(props().overlay);
-    });
+      else if (!this.closed && shouldClose(false, false, Date.now() - awaySince)) { this.closed = true; closeOverlay(props().overlay); }
+    })];
     const key = (l) => (l ?? []).map((n) => `${n.id}|${n.status}|${n.timestamp}`).join(";");
-    cx.timer.every(8000, () => cx.spawn(async (cx) => {
+    this.timers.push(cx.timer.every(8000, () => cx.spawn(async (cx) => {
       let next, seen;
+      if (this.closed) return;
       try { [next, seen] = await Promise.all([loadNotes(project), loadSeen(project)]); } catch { return; } // keep the list
       seen = [...new Set([...seen, ...this.seen])]; // a note opened here may not be written to the file yet
       const changed = key(next) !== key(this.notes) || seen.length !== this.seen.length || this.error !== "";
       this.notes = next; this.seen = seen; this.error = "";
       if (this.openId && !next.some((n) => n.id === this.openId)) this.openId = null;
       if (changed) cx.notify();
-    }));
+    })));
   }
+
+  /** the host closes this copy (Esc, a click beside, the poll): stop the timers, tell velin-sessions */
+  close() { this.closed = true; this.timers?.forEach((t) => t.cancel()); setShared("velin.hover.open", false); }
 
   pick(note, cx) {
     const project = this.project;

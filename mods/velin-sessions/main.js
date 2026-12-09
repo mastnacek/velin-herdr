@@ -135,9 +135,9 @@ export default class Sessions extends View {
   /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `popup()` gives its overlay, or null */
   hover(tabId, on, cx, popup) {
     this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
-    setShared("velin.hover.row", this.hovered !== null); // velin-insights polls it; its heartbeat "alive" = a popup is open
-    if (!on) this.shownFor = null;
-    if (!on || this.shownFor === tabId || Date.now() - (shared("velin.hover.alive") ?? 0) < 600) return;
+    if ((this.hovered !== null) !== this.rowOn) setShared("velin.hover.row", this.rowOn = this.hovered !== null);
+    this.shownFor = on ? this.shownFor : null;
+    if (!on || this.shownFor === tabId || shared("velin.hover.open")) return;
     cx.timer.after(400, () => {
       const overlay = this.hovered === tabId && this.shownFor !== tabId ? popup() : null;
       if (overlay) { this.shownFor = tabId; openOverlay({ kind: "popup", ...overlay }); }
