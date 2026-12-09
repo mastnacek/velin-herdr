@@ -5,7 +5,8 @@
         "matcher": "Bash|PowerShell",
         "hooks": [
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/repo-guard.mjs\" one-line" },
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/repo-guard.mjs\" no-cd-worktree" }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/repo-guard.mjs\" no-cd-worktree" },
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/repo-guard.mjs\" no-shell-edit" }
         ]
       },
       {
