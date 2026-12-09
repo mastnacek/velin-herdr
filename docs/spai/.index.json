@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 10:35:26",
-  "lastId": "SPAI-067",
+  "lastUpdated": "2026-12-09 10:44:04",
+  "lastId": "SPAI-068",
   "records": [
     {
       "id": "SPAI-001",
@@ -1053,8 +1053,8 @@
       "id": "SPAI-067",
       "title": "Kolega popup: clear the old error after a successful reload",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 10:35:22",
       "tags": [
         "ui",
@@ -1064,6 +1064,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-067-kolega-popup-clear-the-old-error-after-a.md"
+    },
+    {
+      "id": "SPAI-068",
+      "title": "Kolega popup reload clears a stale load error",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 10:41:03",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "kolega"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-068-kolega-popup-reload-clears-a-stale-load-error.md"
     }
   ]
 }
