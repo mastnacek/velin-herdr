@@ -17,8 +17,9 @@ upraveno pro Herdr. Platí pro každou relaci, která v tomto repu mění kód.
 - **reviewer** (Sonnet) čte commitnutý diff a hlásí nálezy, neopravuje.
 - **advisor** (Fable) radí, spouštím ho jen po souhlasu uživatele (těžko změnitelné rozhraní, bezpečnostní kód,
   problém, který coder dvakrát nezvládl).
-- **kolega** se spouští sám s orchestrátorem a posílá řádky `INSIGHT SPAI-NNN`. Každou posoudím: buď podle ní
-  jednám, nebo řeknu, proč ne.
+- **kolega** se spouští sám s orchestrátorem a posílá řádky `INSIGHT SPAI-NNN @<projekt>`. Každou posoudím: buď podle ní
+  jednám, nebo řeknu, proč ne. `@<projekt>` je backlog záznamu: `@jaroslav` = domovský backlog
+  (`spai show SPAI-NNN --project C:/Users/jaroslav --json`), ne `docs/spai` tohoto repa.
 - Najednou nejvýš jeden coder, jeden tester a jeden kolega na projekt. Agenti nesmějí zapisovat do gitu, spouštět
   `claude -p` ani psát SPAI (hooky to vynucují): takové kroky nedávám do zadání, dělám je sám.
 
