@@ -47,7 +47,7 @@ const ORDER = ["orchestrator", "coder", "tester", "advisor", "reviewer", "kolega
 // the fields the editor may write; the rest of a role stays as the layers say
 const FIELDS = new Set(["label", "color", "icon", "robot", "disabled", "model", "effort", "permissionMode", "tools",
   "allowedTools", "disallowedTools", "hooks", "addDirs", "noMcp", "mcpServers", "env", "fallbackModels", "autocompact",
-  "maxBudgetUsd", "translate", "worktree", "scratch", "cwd", "promptMode", "isolation"]);
+  "maxBudgetUsd", "translate", "worktree", "scratch", "cwd", "promptMode", "isolation", "plugins"]);
 
 class Fail extends Error {
   constructor(message, code = "error") { super(message); this.code = code; }
@@ -455,16 +455,16 @@ function roles(args) {
   }
   const id = args.shift();
   if (!id) throw new Fail(`roles ${cmd} needs a role id`, "bad_args");
-  const u = L.user;
-  const mine = (u.roles ??= {});
+  const u = L.user, mine = (u.roles ??= {});
   if (cmd === "set") {
     if (args.length !== 2) throw new Fail("roles set <role> <field> <json>", "bad_args");
     const [field, raw] = args;
     if (!FIELDS.has(field)) throw new Fail(`field ${field} cannot be edited here`, "refused");
     if (!all[id]) throw new Fail(`unknown role ${id}`, "no_role");
     if (field === "disabled" && all[id].orchestrator) throw new Fail("the orchestrator cannot be switched off", "refused");
-    const value = JSON.parse(raw);
-    const cur = (mine[id] ??= {});
+    const value = JSON.parse(raw), cur = (mine[id] ??= {});
+    if (field === "plugins" && value !== null && (value.constructor !== Object || !Object.values(value).every((v) => v === !!v)))
+      throw new Fail("plugins is an object of plugin: true|false", "refused");
     if (value === null || value === "" || (Array.isArray(value) && !value.length)) {
       delete cur[field];
       if (field === "disabled" && lower[id]?.disabled) cur.disabled = false;
