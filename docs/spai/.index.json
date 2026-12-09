@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 14:02:54",
-  "lastId": "SPAI-074",
+  "lastUpdated": "2026-12-09 14:41:32",
+  "lastId": "SPAI-075",
   "records": [
     {
       "id": "SPAI-001",
@@ -1186,6 +1186,24 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-074-kolega-eye-centre-the-helmet-vertically-in-the.md"
+    },
+    {
+      "id": "SPAI-075",
+      "title": "Kolega's eye follows its real workflow: sleeps between nudges, reacts to nudge, reading, searching and writing",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 14:24:33",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "avatar",
+        "kolega"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-075-kolegas-eye-follows-its-real-workflow-sleeps.md"
     }
   ]
 }
