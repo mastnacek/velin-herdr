@@ -1,6 +1,7 @@
 // Velín's code rules (VSA, length, width, theme colours): node tools/arch.test.mjs [root]
 // Port of Velín's ArchitectureTest. Excuses live in tools/arch-exceptions.txt ('<path> <rule>=<n>  # reason').
 // With a root argument (a fixture folder) exceptions apply only when a file is given as the third argument.
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -104,8 +105,12 @@ export function check(root) {
 }
 
 export function readExceptions(file) {
+  return parseExceptions(readFileSync(file, "utf8"), file);
+}
+
+export function parseExceptions(text, file = "exceptions") {
   const out = [];
-  for (const [i, raw] of readFileSync(file, "utf8").split("\n").entries()) {
+  for (const [i, raw] of text.split("\n").entries()) {
     const l = raw.replace(/#.*/, "").trim();
     if (!l) continue;
     const [path, rule, ...rest] = l.split(/\s+/);
@@ -114,6 +119,30 @@ export function readExceptions(file) {
     out.push({ path, rule: m[1], n: Number(m[2]), line: i + 1 });
   }
   return out;
+}
+
+// Violations of "excuses only go down": a number above the base one, or a path+rule pair the base does not have.
+export function ratchet(baseText, currentText) {
+  const base = new Map(parseExceptions(baseText, "base").map((e) => [`${e.path} ${e.rule}`, e.n]));
+  const out = [];
+  for (const e of parseExceptions(currentText, "current")) {
+    const was = base.get(`${e.path} ${e.rule}`);
+    if (was === undefined) out.push(`${e.path} ${e.rule}: new -> ${e.n}`);
+    else if (e.n > was) out.push(`${e.path} ${e.rule}: ${was} -> ${e.n}`);
+  }
+  return out;
+}
+
+// The exceptions file at the merge base with main, read in the git checkout of root; null when git, main or the file is missing.
+function baseExceptions(root, exceptionsFile) {
+  const git = (...a) => execFileSync("git", ["-C", root, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    const top = git("rev-parse", "--show-toplevel").trim();
+    const rel = relative(top, resolve(exceptionsFile)).split(sep).join("/");
+    return git("show", `${git("merge-base", "HEAD", "main").trim()}:${rel}`);
+  } catch {
+    return null;
+  }
 }
 
 // Returns the report lines that fail the test. An excuse pins the extent: more violations than n is new debt,
@@ -139,7 +168,11 @@ export function run(root, exceptionsFile) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const root = process.argv[2] ? resolve(process.argv[2]) : repo;
-  const fail = run(root, process.argv[2] ? process.argv[3] : join(repo, "tools", "arch-exceptions.txt"));
+  const exceptionsFile = process.argv[2] ? process.argv[3] : join(repo, "tools", "arch-exceptions.txt");
+  const fail = run(root, exceptionsFile);
+  const base = exceptionsFile && existsSync(exceptionsFile) ? baseExceptions(root, exceptionsFile) : null;
+  if (base === null) console.log("arch: ratchet skipped (no git, main or base exceptions file)");
+  else fail.push(...ratchet(base, readFileSync(exceptionsFile, "utf8")).map((v) => `ratchet: ${v}`));
   if (fail.length) {
     console.error(fail.join("\n"));
     console.error(`arch: ${fail.length} problem(s)`);
