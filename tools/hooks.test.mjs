@@ -60,6 +60,11 @@ const allow = [
   "velin-agent agent list",
   "for f in agent/velin-agent.mjs agent/kolega-watch.mjs; do cmp $f x; done",
   "diff agent/velin-agent.mjs agent/watch-lib.mjs | head",
+  "rg 'hc run' docs",
+  'grep "hc keys" file',
+  "hc run --help",
+  "hc label -h",
+  "velin-agent agent start --help",
 ];
 for (const c of deny) assert.equal(decision(run("no-spawn", c)), "deny", `no-spawn should deny: ${c}`);
 for (const c of allow) assert.equal(run("no-spawn", c), "", `no-spawn should allow: ${c}`);
