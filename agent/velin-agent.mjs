@@ -47,7 +47,7 @@ const ORDER = ["orchestrator", "coder", "tester", "advisor", "reviewer", "kolega
 // the fields the editor may write; the rest of a role stays as the layers say
 const FIELDS = new Set(["label", "color", "icon", "robot", "disabled", "model", "effort", "permissionMode", "tools",
   "allowedTools", "disallowedTools", "hooks", "addDirs", "noMcp", "mcpServers", "env", "fallbackModels", "autocompact",
-  "maxBudgetUsd", "translate", "worktree", "scratch", "cwd", "promptMode", "isolation", "plugins"]);
+  "maxBudgetUsd", "translate", "worktree", "scratch", "cwd", "promptMode", "isolation", "plugins", "claudeMd"]);
 
 class Fail extends Error {
   constructor(message, code = "error") { super(message); this.code = code; }
@@ -196,17 +196,16 @@ function plan(id, cwd, modelOverride) {
   });
   // An orchestrator's `agent start|send` waits for the person: the hook below makes Claude Code ask in the
   // terminal itself (so it also shows on the phone through Remote Control), see `hook approve`.
-  if (role.orchestrator || id === "orchestrator") {
-    pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook approve` }] });
-  } else {
-    pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook no-spawn` }] });
+  const gate = role.orchestrator || id === "orchestrator" ? "approve" : "no-spawn";
+  pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook ${gate}` }] });
+  settings.hooks = { PreToolUse: pre };
+  if (role.claudeMd === false) {
+    settings.claudeMdExcludes = [`${HOME.replace(/\\/g, "/")}/.claude/CLAUDE.md`, "**/CLAUDE.md", "**/CLAUDE.local.md"];
+    settings.pluginConfigs = { "cc-plugin-agents-md@builtin": { options: { instructionFiles: "claude-md-and-agents-md" } } };
   }
-  if (pre.length) settings.hooks = { PreToolUse: pre };
-  if (Object.keys(settings).length) {
-    const f = join(run, `${stamp}-settings.json`);
-    writeFileSync(f, JSON.stringify(settings));
-    args.push("--settings", f);
-  }
+  const f = join(run, `${stamp}-settings.json`);
+  writeFileSync(f, JSON.stringify(settings));
+  args.push("--settings", f);
 
   if (role.disallowedTools?.length) args.push("--disallowedTools", role.disallowedTools.join(","));
   const tools = role.tools || [];
@@ -465,6 +464,7 @@ function roles(args) {
     const value = JSON.parse(raw), cur = (mine[id] ??= {});
     if (field === "plugins" && value !== null && (value.constructor !== Object || !Object.values(value).every((v) => v === !!v)))
       throw new Fail("plugins is an object of plugin: true|false", "refused");
+    if (field === "claudeMd" && value !== null && typeof value !== "boolean") throw new Fail("claudeMd is true|false", "refused");
     if (value === null || value === "" || (Array.isArray(value) && !value.length)) {
       delete cur[field];
       if (field === "disabled" && lower[id]?.disabled) cur.disabled = false;
