@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:05:27",
-  "lastId": "SPAI-117",
+  "lastUpdated": "2026-12-09 16:12:32",
+  "lastId": "SPAI-119",
   "records": [
     {
       "id": "SPAI-001",
@@ -1289,8 +1289,8 @@
       "id": "SPAI-080",
       "title": "Reviewer and kolega sed rule allows -e and -i (writes files, runs commands)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:14",
       "tags": [
         "review",
@@ -1911,6 +1911,41 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-117-velin-agent-launch-fails-silently-when-sh-is-on.md"
+    },
+    {
+      "id": "SPAI-118",
+      "title": "Coder brief SPAI-080: sed rule of reviewer and kolega guards allows -e and -i",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 16:06:50",
+      "tags": [
+        "agent",
+        "coder",
+        "security",
+        "guard"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-118-coder-brief-spai-080-sed-rule-of-reviewer-and.md"
+    },
+    {
+      "id": "SPAI-119",
+      "title": "Guard file arguments may be globs that expand into option-like file names",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 16:12:32",
+      "tags": [
+        "review",
+        "security",
+        "guard"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-119-guard-file-arguments-may-be-globs-that-expand-into.md"
     }
   ]
 }
