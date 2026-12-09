@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 09:57:59",
-  "lastId": "SPAI-064",
+  "lastUpdated": "2026-12-09 10:35:26",
+  "lastId": "SPAI-067",
   "records": [
     {
       "id": "SPAI-001",
@@ -1014,6 +1014,56 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-064-repo-guard-match-guarded-paths-case-insensitively.md"
+    },
+    {
+      "id": "SPAI-065",
+      "title": "Agent roles can skip the CLAUDE.md files and load only AGENTS.md",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 10:06:05",
+      "tags": [
+        "agent",
+        "coder",
+        "orchestration",
+        "tokens"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-065-agent-roles-can-skip-the-claudemd-files-and-load.md"
+    },
+    {
+      "id": "SPAI-066",
+      "title": "Kolega notes popup shows new notes while it is open",
+      "type": "Todo",
+      "status": "working",
+      "symbol": "/",
+      "timestamp": "2026-12-09 10:11:00",
+      "tags": [
+        "agent",
+        "coder",
+        "ui",
+        "kolega"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-066-kolega-notes-popup-shows-new-notes-while-it-is.md"
+    },
+    {
+      "id": "SPAI-067",
+      "title": "Kolega popup: clear the old error after a successful reload",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 10:35:22",
+      "tags": [
+        "ui",
+        "kolega"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-067-kolega-popup-clear-the-old-error-after-a.md"
     }
   ]
 }
