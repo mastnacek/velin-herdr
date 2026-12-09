@@ -2,21 +2,22 @@
 type: Todo
 title: "Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester"
 timestamp: 2026-12-09 16:22:24
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, hooks, gate]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-076: repo-guard zamítá shell úpravy souborů v repozitáři a allow-gate pro kodéra a testera"
+done_evidence: "deebf9c (5b61405, b819308), bash tools/check.sh exit 0, arch from main ok, reviewer Approve after one fix round"
 ---
 
 # SPAI-121: Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester
 
-. Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester !high @velin-herdr :agent:coder:hooks:gate:
+x Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester !high @velin-herdr :agent:coder:hooks:gate:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-076
 ALLOWED_PATHS: .claude/hooks/repo-guard.mjs, .claude/settings.json, tools/repo-guard.test.mjs (all three listed in .claude/allow-gate by the orchestrator), tools/arch-exceptions.txt (only to lower a limit)
@@ -50,3 +51,7 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, the cases you judged ambiguous and how you decided, and anything you could not do.
 Commit proposal: 🔒 fix(repo-guard): deny shell edits of repo files and of allow-gate for coder and tester (SPAI-076, SPAI-081)
+
+## Log
+- 2026-12-09 16:29 (claude-code) Red run: the check is new, so on main's hook it can only fail as unknown check (exit 1, as the coder reported); my scratch copy of main failed earlier on gate-files (no git there). Gate exit 0 and arch from main ok on the branch.
+- 2026-12-09 16:42 (spai) done: deebf9c (5b61405, b819308), bash tools/check.sh exit 0, arch from main ok, reviewer Approve after one fix round

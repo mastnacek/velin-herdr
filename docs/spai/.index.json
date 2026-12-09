@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:22:24",
+  "lastUpdated": "2026-12-09 16:42:12",
   "lastId": "SPAI-121",
   "records": [
     {
@@ -1209,8 +1209,8 @@
       "id": "SPAI-076",
       "title": "repo-guard: deny shell edits of repo files for coder and tester",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 14:42:42",
       "tags": [
         "hooks",
@@ -1967,8 +1967,8 @@
       "id": "SPAI-121",
       "title": "Coder brief SPAI-076: repo-guard denies shell edits of repo files and of allow-gate for coder and tester",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 16:22:24",
       "tags": [
         "agent",
