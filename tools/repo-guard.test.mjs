@@ -116,7 +116,7 @@ for (const c of ["sed -i s/a/b/ mods/x.js", "sed -i.bak s/a/b/ mods/x.js", "sed 
   "echo x > $OUT", "echo x &> mods/x.js", `echo x > ${root}/mods/x.js`, "echo x > .claude/tmpx/a.txt",
   `node -e "require('fs').writeFileSync('mods/x.js','x')"`, `python -c "open('mods/x.js','w').write('x')"`,
   "node -p \"require('fs').appendFileSync('a','x')\"", "echo tools/check.sh >> .claude/allow-gate", "cp f .claude/allow-gate",
-  "cat .claude/Allow-Gate"]) {
+  "cat .claude/Allow-Gate", 'echo x > "mods/x.js"', "echo x | tee 'mods/x.js'", "cat > mods/x.js <<'EOF'\nsed -i\nEOF"]) {
   assert.match(shell(c), /no-shell-edit.*Edit\/Write.*\.claude\/tmp/, `deny coder: ${c}`);
 }
 for (const c of ["Set-Content mods/x.js x", "Add-Content -Path mods/x.js -Value x", '"x" | Out-File mods/x.js',
@@ -129,7 +129,9 @@ for (const c of ["bash tools/check.sh > .claude/tmp/gate.txt 2>&1", "node tools/
   "echo hi >&2", "ls > /dev/null", "dir > NUL", "x | Out-Null",
   "grep -n foo mods/a.js > C:/Users/u/AppData/Local/Temp/out.txt", "ls > C:\\Users\\u\\out.txt", "echo x > /tmp/out.txt",
   "echo x > .claude\\tmp\\a.txt", "sed -n 1,20p mods/a.js", "node tools/robot.mjs", "node tools/avatars/eye.mjs", "perl -Mstrict -e 1",
-  "node -e \"console.log(1)\"", "python -c \"print(1)\"", "node -p \"[1].map(x => x)\"", "git log --format=%H"]) {
+  "node -e \"console.log(1)\"", "python -c \"print(1)\"", "node -p \"[1].map(x => x)\"",
+  "git log --format=%H", "rg 'List<String>' src", "grep -n 'a > b' mods/x.js", 'node -p "[1,2].filter(x => x >= 1)"',
+  `python -c "print(open('agent/roles.json').read())"`, "git log --grep='perl -i'", 'echo x > ""', "cat <<EOF\na > b\nEOF"]) {
   assert.equal(shell(c), "", `allow coder: ${c}`);
 }
 assert.equal(shell("x | Set-Content -Path .claude/tmp/a.txt", "coder", "PowerShell"), "", "PowerShell, tmp");
