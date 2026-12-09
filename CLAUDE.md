@@ -53,7 +53,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
   hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. `ALLOWED_PATHS`
   změny kódu vždy obsahuje i `tools/arch-exceptions.txt (only to lower a limit)`: gate vyžaduje snížit výjimku,
   když soubor zkrátí. `HARD_CONSTRAINTS` vždy uvádí pravidla kódu: řádek nejvýš 140 znaků, soubor nejvýš 400 řádků
-  (arch R1, R2; podnět SPAI-136 @jaroslav: coder se je jinak dozví až z gate). Duplicita (kód 3):
+  (arch R1, R2; podnět SPAI-136 @jaroslav: coder se je jinak dozví až z gate), a „end every background shell before
+  the final report“: běžící shell drží stav `working` a `agent wait` pak nedoběhne (SPAI-138 @jaroslav). Duplicita (kód 3):
   ukážu kandidáty uživateli, `--force` jen s jeho souhlasem. Výjimka (uživatel, 2026-12-09): zadání se štítkem
   `:agent:`, jehož jediný kandidát je úkol, pro který je zadání psané, zapíšu s `--force` bez ptaní.
 - Agent dostane jen odkaz, na jednom řádku: `--message "Read SPAI-NNN @velin-herdr (spai show SPAI-NNN --project
