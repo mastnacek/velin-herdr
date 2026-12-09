@@ -39,6 +39,17 @@ export default class Insights extends View {
       } catch (e) { this.error = String(e?.message ?? e); this.notes = []; }
       cx.notify();
     });
+    // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
+    const key = (l) => (l ?? []).map((n) => `${n.id}|${n.status}|${n.timestamp}`).join(";");
+    cx.timer.every(8000, () => cx.spawn(async (cx) => {
+      let next, seen;
+      try { [next, seen] = await Promise.all([loadNotes(project), loadSeen(project)]); } catch { return; } // keep the list
+      seen = [...new Set([...seen, ...this.seen])]; // a note opened here may not be written to the file yet
+      const changed = key(next) !== key(this.notes) || seen.length !== this.seen.length;
+      this.notes = next; this.seen = seen;
+      if (this.openId && !next.some((n) => n.id === this.openId)) this.openId = null;
+      if (changed) cx.notify();
+    }));
   }
 
   pick(note, cx) {
