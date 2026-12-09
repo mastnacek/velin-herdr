@@ -287,6 +287,8 @@ def chk_sed(args):
     if not re.fullmatch(r"(\d+|\$)(,(\d+|\$))?p", args[1]):
         deny("sed: script must be like 5p or 5,20p")
     for p in args[2:]:
+        if p.startswith("-"):
+            deny("sed: no options after the script: " + p)
         check(p)
 
 
