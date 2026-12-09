@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:42:12",
-  "lastId": "SPAI-121",
+  "lastUpdated": "2026-12-09 16:47:45",
+  "lastId": "SPAI-122",
   "records": [
     {
       "id": "SPAI-001",
@@ -1980,6 +1980,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-121-coder-brief-spai-076-repo-guard-denies-shell-edits.md"
+    },
+    {
+      "id": "SPAI-122",
+      "title": "velin-agent start opens the agent tab in the shown project, not the starter's",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 16:43:44",
+      "tags": [
+        "bug",
+        "agent"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-122-velin-agent-start-opens-the-agent-tab-in-the-shown.md"
     }
   ]
 }

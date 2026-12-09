@@ -88,6 +88,9 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
    tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
    nástrojem Read po částech: jeho strážce (`reviewer-guard.sh`) odmítá `cd`, `echo`, `awk`, `cut` i uvozovky.
+   Reviewer nic nespustí. U změny hooku nebo strážce mu proto dám i tabulku sond, které jsem spustil já
+   (příkazy ze zadání a běžné příkazy codera, každý s výsledkem allow/deny). Další sondy smí vypsat ve zprávě,
+   spustím je a výsledek mu pošlu (podnět SPAI-135 @jaroslav).
 5. Každý nález Critical a Important ověřím sám. Platný jde coderovi (`send`), oprava je nový commit navrch a
    jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jako úkoly. Při `Approve` jdu dál.
 6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
