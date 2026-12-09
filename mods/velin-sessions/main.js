@@ -13,7 +13,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, exec, appHome, layout, settings as look } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, shared, setShared, exec, appHome, layout, settings as look } from "herdr";
 import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { showCentre } from "./shared/layout.js";
 import { glass, settings } from "./shared/settings.js";
@@ -135,12 +135,12 @@ export default class Sessions extends View {
   /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `popup()` gives its overlay, or null */
   hover(tabId, on, cx, popup) {
     this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
-    if (!on || this.shownFor === tabId) { if (!on) this.shownFor = null; return; }
+    setShared("velin.hover.row", this.hovered !== null); // velin-insights polls it; its heartbeat "alive" = a popup is open
+    if (!on) this.shownFor = null;
+    if (!on || this.shownFor === tabId || Date.now() - (shared("velin.hover.alive") ?? 0) < 600) return;
     cx.timer.after(400, () => {
       const overlay = this.hovered === tabId && this.shownFor !== tabId ? popup() : null;
-      if (!overlay) return;
-      this.shownFor = tabId;
-      openOverlay({ kind: "popup", ...overlay });
+      if (overlay) { this.shownFor = tabId; openOverlay({ kind: "popup", ...overlay }); }
     });
   }
 

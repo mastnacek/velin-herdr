@@ -9,8 +9,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, props, closeOverlay, checking, spaces, panes } from "herdr";
-import { loadNotes, loadBody, loadSeen, markSeen, projectOf, RESOLVED } from "./shared/insights.js";
+import { theme, props, closeOverlay, checking, spaces, panes, shared, setShared } from "herdr";
+import { loadNotes, loadBody, loadSeen, markSeen, projectOf, shouldClose, RESOLVED } from "./shared/insights.js";
 import { statusColor, statusBg } from "./shared/status.js";
 
 const STATUS = {
@@ -40,6 +40,14 @@ export default class Insights extends View {
       cx.notify();
     });
     // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
+    // Velín's HoverPopup.poll: every 150 ms close when the pointer is over neither the Kolega's row (shared, set by
+    // velin-sessions) nor this popup; "alive" tells velin-sessions that a popup is open
+    let awaySince = Date.now();
+    cx.timer.every(150, () => {
+      setShared("velin.hover.alive", Date.now());
+      if (shared("velin.hover.row") || this.popupHover) awaySince = Date.now();
+      else if (shouldClose(false, false, Date.now() - awaySince)) closeOverlay(props().overlay);
+    });
     const key = (l) => (l ?? []).map((n) => `${n.id}|${n.status}|${n.timestamp}`).join(";");
     cx.timer.every(8000, () => cx.spawn(async (cx) => {
       let next, seen;
@@ -90,7 +98,8 @@ export default class Insights extends View {
         .when(open, (el) => el.child(v_flex().gap(3).pl(18).pt(4).text_size(12).text_color(sub)
           .children(this.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))));
     };
-    return v_flex().id("insights").track_focus(this.handle).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
+    return v_flex().id("insights").track_focus(this.handle)
+      .on_hover((on) => { this.popupHover = on; }).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
         .child(div().flex_none().w(28)) // as wide as "Esc": keeps the title in the middle

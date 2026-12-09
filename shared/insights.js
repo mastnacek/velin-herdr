@@ -39,6 +39,9 @@ export function projectOf(space, panes) {
 /** How many open (not resolved) notes the person has not opened yet. */
 export const unseen = (notes, seen) => notes.filter((n) => !seen.includes(n.id) && !RESOLVED.includes(n.status)).length;
 
+/** Velín's HoverPopup.away: close when the pointer is over neither the row nor the popup; `awayMs` (one poll) rides out row -> popup. */
+export const shouldClose = (rowHovered, popupHovered, awayMs) => !rowHovered && !popupHovered && awayMs >= 150;
+
 // -- reading (herdr) -------------------------------------------------------------------------------
 
 const SEEN = () => `${home()}/.cache/velin-herdr/kolega-seen.json`;
