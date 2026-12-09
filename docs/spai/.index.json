@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:12:32",
-  "lastId": "SPAI-119",
+  "lastUpdated": "2026-12-09 16:13:58",
+  "lastId": "SPAI-120",
   "records": [
     {
       "id": "SPAI-001",
@@ -1946,6 +1946,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-119-guard-file-arguments-may-be-globs-that-expand-into.md"
+    },
+    {
+      "id": "SPAI-120",
+      "title": "Warn when agent/bundled differs from the Velin repo copy",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 16:13:58",
+      "tags": [
+        "agent",
+        "roles",
+        "hooks"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-120-warn-when-agentbundled-differs-from-the-velin-repo.md"
     }
   ]
 }
