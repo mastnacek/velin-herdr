@@ -19,4 +19,10 @@ assert.equal(step({ live: false, state: "ended" }).fail[1], "ended");
 assert.deepEqual(step({ until: "approval", state: "blocked" }), { done: { ok: true, state: "blocked" } });
 assert.deepEqual(step({ until: "approval", state: "idle", elapsedMs: 99999 }), { next: true });
 assert.deepEqual(step({ until: "ended", state: "idle", elapsedMs: 99999 }), { next: true });
+// A short timeout shrinks the grace to half of it, so an idle agent still returns idle before the timeout.
+const short = { name: "a", until: "idle", live: true, sawWorking: false, timeoutMs: 10000 };
+assert.deepEqual(waitStep({ ...short, state: "idle", elapsedMs: 5000 }), { done: { ok: true, state: "idle" } }, "10 s timeout");
+assert.deepEqual(waitStep({ ...short, state: "idle", elapsedMs: 4000 }), { next: true }, "10 s timeout, within grace");
+assert.deepEqual(waitStep({ ...short, timeoutMs: 1800000, state: "idle", elapsedMs: 29000 }), { next: true }, "default timeout keeps 30 s");
+assert.deepEqual(waitStep({ ...short, timeoutMs: 1800000, state: "idle", elapsedMs: 30000 }), { done: { ok: true, state: "idle" } });
 console.log("wait ok");

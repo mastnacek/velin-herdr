@@ -399,16 +399,16 @@ function agent(args) {
   if (cmd === "wait") {
     const until = opt(args, "--until", "idle");
     const start = Date.now();
-    const end = start + Number(opt(args, "--timeout", "1800000"));
+    const timeoutMs = Number(opt(args, "--timeout", "1800000"));
     let sawWorking = false;
     for (;;) {
       const t = terminal(name);
       const s = stateOf(t);
       if (s === "working") sawWorking = true;
-      const r = waitStep({ name, until, state: s, live: t.state === "live", sawWorking, elapsedMs: Date.now() - start });
+      const r = waitStep({ name, until, state: s, live: t.state === "live", sawWorking, elapsedMs: Date.now() - start, timeoutMs });
       if (r.done) return markSeen(t.address, r.done);
       if (r.fail) throw new Fail(...r.fail);
-      if (Date.now() > end) throw new Fail(`${name}: timeout`, "timeout");
+      if (Date.now() > start + timeoutMs) throw new Fail(`${name}: timeout`, "timeout");
       sleep(1000);
     }
   }
