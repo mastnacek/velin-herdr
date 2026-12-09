@@ -1,0 +1,26 @@
+---
+type: Todo
+title: "repo-guard: deny shell edits of repo files for coder and tester"
+timestamp: 2026-12-09 14:42:42
+status: todo
+source: claude-code
+tags: [hooks, gate]
+facets:
+  priority: medium
+  project: velin-herdr
+  project_path: D:/01_programovani/velin-herdr
+spai_symbol: '.'
+lang: en
+title_cs: "repo-guard: zakázat shell úpravy souborů repozitáře pro coder a tester"
+---
+
+# SPAI-076: repo-guard: deny shell edits of repo files for coder and tester
+
+. repo-guard: deny shell edits of repo files for coder and tester !medium @velin-herdr :hooks:gate:
+
+Insight SPAI-120 @jaroslav: the coder of SPAI-072 edited files twice with a script (node, sed -i) although its role allows only Edit/Write (Velín coder.md, item 10). Nothing enforces the rule, and a shell edit skips the Edit hooks, so it also bypasses the gate-files guard (SPAI-061).
+
+## Plan
+- [ ] A Bash/PowerShell check in .claude/hooks/repo-guard.mjs for coder and tester: deny sed -i, perl -i, a > or >> redirect, tee, Set-Content, Out-File, and node -e / python -c that write a file, when the target is in the repo outside .claude/tmp.
+- [ ] Let generators run as scripts (node tools/robot.mjs, node tools/avatars/eye.mjs) and output into .claude/tmp.
+- [ ] Tests in tools/repo-guard.test.mjs: each denied form, each allowed one; a guard against mistakes, not a security boundary.
