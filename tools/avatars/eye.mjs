@@ -35,7 +35,8 @@ function buildEye({ magick, frames, parts, zparts, cell }) {
   const dims = (f) => magick("identify", "-format", "%w %h", f).split(" ").map(Number);
   const helmet = mk(parts, "helmet", HELMET, `${HELMET_SCALE}%`, true);
   const [hw, hh] = dims(helmet);
-  const hx = Math.round((W - hw) / 2), hy = H - hh; // bottom-centred like the other figures
+  const hx = Math.round((W - hw) / 2), hy = Math.round((H - hh) / 2);
+  const dy = hy - (H - hh); // centred (an eye, not legs); dy = how far it moved up from the bottom line
   const vx = hx + Math.round(VISOR[0] * HELMET_SCALE / 100), vy = hy + Math.round(VISOR[1] * HELMET_SCALE / 100), vr = VISOR[2];
   // the pale peach rim of the source turns white when brightened: keep only the dark-red disc (source px: centre 146,142, r 124)
   const disc = ["(", "+clone", "-alpha", "transparent", "+antialias", "-fill", "white", "-draw", "circle 146,142 270,142",
@@ -113,11 +114,12 @@ function buildEye({ magick, frames, parts, zparts, cell }) {
   seq("think", 24, "loop", (f) => ({ x: 7, y: -6, glow: Math.round((1 + sin(f, 24)) * 10) / 10 }));
   seq("blocked", 24, "loop", (f) => ({ x: 0, y: 3, lid: 0.45, blink: f % 12 < 6 }));
   seq("done", 24, "loop", (f) => ({ x: 0, y: 0, bright: Math.round((1.4 - 0.4 * clamp(f / 10, 0, 1)) * 10) / 10, glow: f < 10 ? 2 : 1,
-    over: f >= 3 && f < 11 ? [[spark, f % 2 ? 66 : 70, f % 2 ? 18 : 22]] : [] }));
+    over: f >= 3 && f < 11 ? [[spark, f % 2 ? 66 : 70, (f % 2 ? 18 : 22) + dy]] : [] }));
   seq("error", 24, "loop", (f) => ({ x: f < 16 ? [-3, 3, -2, 3, -3, 2][f % 6] : 0, y: f < 16 ? [1, -1, 0, -1, 1, 0][f % 6] : 0, red: 1 }));
   seq("sleep", 32, "loop", (f) => ({ lid: 1, over: [0, 16].map((o) => {
     const q = ((f + o) % 32) / 32; // a Z rises from the right shoulder, growing
-    return [zs[`z${q < 0.34 ? 0 : q < 0.67 ? 1 : 2}`], 58 + q * 9, 28 - q * 24];
+    // ends at y 4 so the big Z stays inside the cell
+    return [zs[`z${q < 0.34 ? 0 : q < 0.67 ? 1 : 2}`], 58 + q * 9, 28 + dy - q * (24 + dy)];
   }) }));
   seq("wake", 17, "once", (f) => ({ lid: clamp(1 - f / 7, 0, 1), x: f < 8 ? 0 : [-6, -6, -2, 6, 6, 3, 0, 0, 0][f - 8], y: 0 }));
   seq("talk", 16, "loop", (f) => ({ bright: Math.round((1.15 + 0.2 * sin(f, 16)) * 100) / 100,
