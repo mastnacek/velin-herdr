@@ -15,7 +15,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRig } from "./rig.mjs";
 import { buildCarpenter } from "./carpenter.mjs";
-
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const base = join(root, "avatars", "meiji");
 const tmp = join(root, ".claude", "tmp");
@@ -29,6 +28,12 @@ const place = (built, target) => {
   const cmp = existsSync(target) && spawnSync("magick", ["compare", "-metric", "AE", target, built, "null:"], { encoding: "utf8" });
   if (cmp && cmp.stderr.trim().startsWith("0")) return;
   copyFileSync(built, target);
+};
+
+// Writes a sheet's json only when its content differs, so a checkout's line endings (CRLF) are left alone.
+const putJson = (file, json) => {
+  if (existsSync(file) && JSON.stringify(JSON.parse(readFileSync(file, "utf8"))) === JSON.stringify(JSON.parse(json))) return;
+  writeFileSync(file, json);
 };
 
 const CELL = [80, 72];
@@ -157,7 +162,7 @@ for (const fig of FIGURES) {
   magick(...rowFiles, "-append", "+repage", "-depth", "8", built);
   place(built, `${sheet}.png`);
   const json = `${JSON.stringify({ cell: CELL, cols: COLS, fps: 10, seq })}\n`;
-  if (!existsSync(`${sheet}.json`) || readFileSync(`${sheet}.json`, "utf8") !== json) writeFileSync(`${sheet}.json`, json);
+  putJson(`${sheet}.json`, json);
 
   // 4: one preview row per sequence, a frame every half bob period (the rig: rows x3 in rig-preview.png + a GIF each)
   if (fig.rig) {
