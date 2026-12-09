@@ -86,6 +86,7 @@ for (const p of ["tools/check.sh", "tools/arch.test.mjs", "tools/repo-guard.test
 for (const p of ["Tools/check.sh", "TOOLS/arch.test.mjs", ".Claude/settings.json", ".GITHOOKS/pre-commit"]) {
   assert.match(gate(p, "coder"), /gate file/, `deny coder ${p}, letter case is ignored (Windows)`);
 }
+assert.match(gate(".Claude/Worktrees/x/tools/check.sh", "coder"), /gate file/, "worktree prefix in other letter case");
 assert.match(gate(".claude/settings.json", "tester", "Write"), new RegExp(".claude/settings.json"), "tester, path named");
 assert.match(gate("tools/check.sh", "coder", "MultiEdit"), /gate file/);
 assert.match(run("gate-files", "NotebookEdit", { notebook_path: `${root}/.claude/x.ipynb` }, "coder"), /gate file/);

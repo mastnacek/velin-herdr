@@ -24,7 +24,7 @@ function relative(input, cwd) {
   const rel = path.relative(path.resolve(root), path.resolve(cwd || root, file)).replaceAll("\\", "/");
   if (rel.startsWith("..") || path.isAbsolute(rel)) return "";
   // a worktree of this repo (.claude/worktrees/<name>/...) counts as the repo itself
-  return rel.replace(/^\.claude\/worktrees\/[^/]+\//, "");
+  return rel.replace(/^\.claude\/worktrees\/[^/]+\//i, "");
 }
 
 // shortcut: a quote scanner, not a shell parser; escapes inside quotes and here-docs are not understood.
