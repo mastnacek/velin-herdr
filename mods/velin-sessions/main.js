@@ -18,7 +18,7 @@ import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { showCentre } from "./shared/layout.js";
 import { glass, settings } from "./shared/settings.js";
 import { Avatar } from "./features/avatar/robot.js";
-import { conversation, toolKind, KIND_LABEL } from "./shared/agent.js";
+import { conversation, kolegaMoment, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
 import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
 import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
@@ -203,7 +203,7 @@ export default class Sessions extends View {
 
   readAll(cx) {
     cx.spawn(async (cx) => {
-      let changed = false;
+      let changed = false; try { this.nudge = JSON.parse(await readTextFile(`${home()}/.cache/velin-herdr/kolega-nudge.json`)); } catch {}
       for (const a of agents()) {
         let text = null;
         try { text = await readTextFile(`${this.dir}/${a.address}.json`); } catch {}
@@ -343,7 +343,7 @@ export default class Sessions extends View {
     const sleep = Number(settings().robotSleep ?? 5);
     const robot = this.avatar.robot(agent.address, role ?? "", (Number.isFinite(sleep) ? sleep : 5) * 60000, settings().avatars);
     robot.zoom = Number(look()?.zoom) || 1; // drawn one sheet pixel to one screen pixel
-    robot.follow(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
+    robot.follow(conv, role === "kolega" ? kolegaMoment(conv, this.hook[agent.address], this.nudge) : null);
     const shown = this.avatar.element(t, robot, settings().robot !== false && !checking(), `robot-${tab.id}`);
     return { el: shown.el, word: shown.word, kind: conv.tool ? toolKind(conv.tool) : null, tool: conv.tool };
   }

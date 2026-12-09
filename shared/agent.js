@@ -33,6 +33,19 @@ export function conversation(agent, term, hook, status, now = Date.now()) {
   }
 }
 
+/**
+ * What the Kolega's turn has done so far: {kind, wrote, blocked}. kind = "read" | "search" | "write" | null, of the last tool
+ * of THIS turn (the hook's own "kind" for Bash, else a read tool); wrote = the turn added or logged an insight (hook "wrote");
+ * blocked = the nudge that began this turn named an agent waiting for approval (nudge: kolega-nudge.json {reasons, ts}).
+ */
+export function kolegaMoment(conv, hook, nudge, now = Date.now()) {
+  const start = now - conv.workingMs;
+  const mine = Boolean(hook) && hook.ts >= start - 2000 && (hook.event === "PreToolUse" || hook.event === "PostToolUse");
+  const kind = mine ? hook.kind ?? (READ_TOOLS.has(hook.tool) ? "read" : null) : null;
+  const blocked = Boolean(nudge?.reasons?.includes("BLOCKED")) && Math.abs(nudge.ts - start) < 15000;
+  return { kind, wrote: Boolean(hook?.wrote), blocked };
+}
+
 /** Velín's ToolRules.toolKind: "edit", "read", "search", "run" or "other" */
 export function toolKind(name) {
   switch (name) {

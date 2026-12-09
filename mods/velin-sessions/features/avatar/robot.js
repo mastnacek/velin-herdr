@@ -5,12 +5,12 @@
 // Sequences: idle, event, read, think, blocked, done, error, sleep (loops), wake and ride (once, then
 // back to idle), glasses_on / read_g / glasses_off (glasses while the agent reads). A waiting robot
 // sometimes goes for a ride and falls asleep after sleepMin minutes (0 = never). A click wakes a
-// sleeping robot or makes an idle one jump. Velín's "talk" (the voice) has no counterpart here.
-// Rules: model/sequence.js. The slice imports no other slice.
+// sleeping robot or makes an idle one jump. Velín's "talk" (the voice) has no counterpart here, except for the Kolega.
+// The Kolega's "talk" is writing an insight (spai add|log). Rules: model/sequence.js. The slice imports no other slice.
 
 import { div, image } from "gpui-kit";
 import { SHEETS, SETS } from "./sheets/sheets.js";
-import { choose, fallsAsleep, goesForRide } from "./model/sequence.js";
+import { choose, chooseKolega, fallsAsleep, goesForRide } from "./model/sequence.js";
 
 /** the sheet of a role in the chosen set (a figure), else its robot (robot_<role>_sheet), else the default robot */
 export function sheetOf(role, set = "robot") {
@@ -31,6 +31,7 @@ export class Robot {
     this.sleepMs = sleepMs;
     this.cur = "idle";
     this.want = "";
+    this.then = "idle"; // where a short state (done, error, event) leads
     this.pending = null; // after a sleeping robot has woken up: the sequence it was asked for meanwhile
     this.frame = 0;
     this.wearing = false; // glasses on (it wears them while the agent reads)
@@ -46,18 +47,20 @@ export class Robot {
   }
 
   /** the robot follows the agent: the sequence its state asks for (RobotSequence) */
-  follow(state, workingMs, lastToolReads, last) {
-    const ch = choose(state, workingMs, lastToolReads, last);
-    this.setState(ch.name, ch.ttlMs);
+  follow(conv, moment) {
+    // moment (shared/agent.js kolegaMoment) only for the Kolega: its own workflow; every other role the generic rules
+    const ch = moment ? chooseKolega(conv, moment) : choose(conv.state, conv.workingMs, conv.lastToolReads, conv.last);
+    this.setState(ch.name, ch.ttlMs, ch.then);
   }
 
   /**
    * The sequence the agent's state asks for. The same name again changes nothing; ttlMs > 0 makes it
-   * a short one (done, error, event): after it the robot goes back to idle until a different state is asked for.
+   * a short one (done, error, event): after it the robot goes to `then` (default idle) until a different state is asked for.
    */
-  setState(name, ttlMs) {
+  setState(name, ttlMs, then = "idle") {
     if (!this.sheet.seq[name] || name === this.want) return;
     this.want = name;
+    this.then = then;
     this.expiresAt = ttlMs > 0 ? Date.now() + ttlMs : 0;
     if (this.cur === "glasses_on" || this.cur === "glasses_off") {
       this.pending = name; // putting the glasses on or off is not interrupted; the wanted state follows
@@ -102,7 +105,7 @@ export class Robot {
   /** a click: wakes a sleeping robot, makes a waiting one jump */
   click() {
     if (this.cur === "sleep") {
-      this.pending = this.want === "sleep" ? "idle" : this.want;
+      this.pending = this.then === "sleep" ? "sleep" : this.want === "sleep" ? "idle" : this.want; // the Kolega dozes off again
       this.start("wake");
     } else if (this.cur === "idle") {
       this.expiresAt = Date.now() + 1500;
@@ -133,10 +136,10 @@ export class Robot {
       this.start("sleep");
       return;
     }
-    // a short state is over: back to idle (the wanted state stays, so it does not restart)
-    if (this.expiresAt > 0 && now > this.expiresAt && this.cur !== "idle") {
+    // a short state is over: back to idle, the Kolega's to sleep (the wanted state stays, so it does not restart)
+    if (this.expiresAt > 0 && now > this.expiresAt && this.cur !== this.then) {
       this.expiresAt = 0;
-      this.start("idle");
+      this.start(this.then);
       return;
     }
     // a waiting robot sometimes goes for a ride (60-180 s of idling, as in the tamagotchi)
@@ -152,7 +155,7 @@ export class Robot {
     const now = Date.now();
     let name = this.want || "idle";
     if (name === "wake" || name === "ride") name = "idle";
-    if (this.expiresAt > 0 && now > this.expiresAt) name = "idle";
+    if (this.expiresAt > 0 && now > this.expiresAt) name = this.then;
     if (name === "idle" && this.sleepMs > 0 && now - this.idleSince > this.sleepMs) name = "sleep";
     if (name !== this.lastStill && name === "idle") this.idleSince = now;
     this.lastStill = name;
@@ -181,7 +184,7 @@ export class Robot {
 const WORDS = {
   idle: "Připraven", event: "Pracuje", read: "Čte", read_g: "Čte", glasses_on: "Čte", think: "Přemýšlí",
   blocked: "Čeká na vás", done: "Hotovo", error: "Chyba", sleep: "Spí", wake: "Probouzí se",
-  ride: "Projíždí se", glasses_off: "Připraven",
+  ride: "Projíždí se", talk: "Zapisuje", glasses_off: "Připraven",
 };
 
 /**
