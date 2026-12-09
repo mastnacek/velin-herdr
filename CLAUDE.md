@@ -60,6 +60,10 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 - **Uživatel schvaluje každé zadání předem:** ukážu celé zadání v odpovědi a počkám na OK, teprve potom spustím
   `agent start`. Totéž platí pro `send`, který mění úkol. Tato relace není role orchestrátor, takže ji Claude Code
   sám nezastaví; schvalovací dotaz (`hook approve`) mají jen orchestrátoři spuštění přes `velin-agent`.
+- Soubory brány (`tools/check.sh`, `tools/arch.test.mjs`, testy z `main`, `.githooks/`, `.claude/` mimo `tmp/`)
+  coder ani tester upravit nesmějí (hook `gate-files`, SPAI-061). Povolí-li je zadání v `ALLOWED_PATHS`, zapíšu je
+  po založení worktree a před první zprávou coderovi do `<wt>/.claude/allow-gate` (jedna cesta na řádek, git ho
+  ignoruje): coder start bez `--message`, `allow-gate`, pak `agent send` se zadáním.
 - Úkol dělá coder ve vlastním worktree (`--worktree <úkol>`). Nikdy do worktree nepřecházím příkazem `cd`;
   používám `git -C <worktree>` a absolutní cesty.
 

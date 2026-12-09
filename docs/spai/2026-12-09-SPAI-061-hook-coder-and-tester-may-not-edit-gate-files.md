@@ -2,20 +2,21 @@
 type: Todo
 title: "Hook: coder and tester may not edit gate files unless the orchestrator allows the path"
 timestamp: 2026-12-09 08:49:26
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, orchestration, gate, hooks]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Hook: kodér a tester nesmí upravovat soubory brány, pokud orchestrátor nepovolí cestu"
+done_evidence: "67dbaed, merge 57e1708, bash tools/check.sh exit 0, live deny in coder session"
 ---
 
 # SPAI-061: Hook: coder and tester may not edit gate files unless the orchestrator allows the path
 
-. Hook: coder and tester may not edit gate files unless the orchestrator allows the path @velin-herdr :agent:coder:orchestration:gate:hooks:
+x Hook: coder and tester may not edit gate files unless the orchestrator allows the path @velin-herdr :agent:coder:orchestration:gate:hooks:
 
 Source: role review 2026-12-08, recommendation 3. Today a coder or tester can edit the checks that judge its own branch (tools/check.sh, tools/arch.test.mjs, existing tests, .githooks, .claude hooks and settings). SPAI-060 guards raised arch exceptions; this guards the rest. A guard against mistakes, not a security boundary: Bash writes stay possible and are caught by the orchestrator's gate-file diff (CLAUDE.md, After DONE step 2).
 
@@ -41,3 +42,7 @@ Steps:
 
 Report: red output of step 1, the diff summary, the gate output tail, anything left open (e.g. what happens in a worktree where CLAUDE_PROJECT_DIR is the worktree).
 Commit proposal: 🔒 feat(hooks): coder and tester may not edit gate files unless allowed
+
+## Log
+- 2026-12-09 09:08 (claude-code) Review Approve (reviewer-gate-files); F1 (case-sensitive path match) filed as its own task. Live: the hook denied the coder its own Edit on tools/repo-guard.test.mjs until the orchestrator wrote .claude/allow-gate; CLAUDE.md now says to write allow-gate before the first message. Orchestrator red: unknown check gate-files on main.
+- 2026-12-09 09:08 (spai) done: 67dbaed, merge 57e1708, bash tools/check.sh exit 0, live deny in coder session
