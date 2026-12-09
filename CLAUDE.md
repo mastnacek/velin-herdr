@@ -71,6 +71,13 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
    Červený běh reprodukčního testu ověřím sám, coderovo tvrzení nestačí: kód z `main` před opravou
    (`git archive <commit> <cesty> | tar -x -C <scratchpad>`) a nový test vedle něj; musí spadnout. Nejde-li to
    (test volá modul, který před opravou nebyl), napíšu to do `spai log` úkolu.
+   Větev nesoudí brána, kterou si sama mohla upravit (hodnocení rolí 2026-12-08, doporučení 1):
+   - `bash <wt>/tools/check.sh` spustí testy větve, pravidla kódu ale ověří kontrola z `main`:
+     `node tools/arch.test.mjs <wt> <wt>/tools/arch-exceptions.txt` (spuštěno z hlavního repa).
+   - `git -C <wt> diff --stat main...HEAD -- tools .githooks .claude` ukáže každou změnu brány. Změna
+     `tools/check.sh`, `tools/arch.test.mjs`, existujícího testu, `.githooks` nebo `.claude` musí být v zadání;
+     jinak ji vrátím coderovi. V `tools/arch-exceptions.txt` smějí čísla jen klesat (`git -C <wt> diff main...HEAD
+     -- tools/arch-exceptions.txt`), nový řádek nebo vyšší číslo je nález.
 3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
    tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
