@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 09:08:08",
-  "lastId": "SPAI-062",
+  "lastUpdated": "2026-12-09 09:37:38",
+  "lastId": "SPAI-063",
   "records": [
     {
       "id": "SPAI-001",
@@ -714,8 +714,8 @@
       "id": "SPAI-047",
       "title": "Agent sessions load about 72k tokens of tools, skills and MCP they never use",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-08 10:42:51",
       "tags": [
         "orchestration",
@@ -980,6 +980,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-062-repo-guard-gate-files-match-gate-paths-case.md"
+    },
+    {
+      "id": "SPAI-063",
+      "title": "Let velin-agent roles set write a role's plugins map",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-09 09:30:39",
+      "tags": [
+        "agent",
+        "coder",
+        "orchestration",
+        "tokens"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-063-let-velin-agent-roles-set-write-a-roles-plugins.md"
     }
   ]
 }
