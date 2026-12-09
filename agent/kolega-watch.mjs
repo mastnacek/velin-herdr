@@ -64,7 +64,13 @@ if (!kolegaOf(terminals() || [])) {
 const cursors = readJson(CURSORS) || {};
 const saveCursors = () => { const tmp = `${CURSORS}.${process.pid}`; writeFileSync(tmp, JSON.stringify(cursors)); renameSync(tmp, CURSORS); };
 const known = new Map(); // address -> { state, name, transcript }
-let burst = null;        // { first, last, urgent, events: Map(address -> { name, transcript, reasons:Set }) }
+const NUDGE = join(CACHE, "kolega-nudge.json");
+const saveNudge = (reasons) => {
+  const tmp = `${NUDGE}.${process.pid}`;
+  writeFileSync(tmp, JSON.stringify({ reasons, ts: Date.now() }));
+  renameSync(tmp, NUDGE);
+};
+let burst = null;       // { first, last, urgent, events: Map(address -> { name, transcript, reasons:Set }) }
 let missing = 0, kolegaWas = null;
 
 function add(address, info, reason, now) {
@@ -86,9 +92,11 @@ function prompt() {
     const why = ["BLOCKED", "TURN", "ENDED"].filter((r) => e.reasons.has(r)).map((r) => REASON[r]).join(", ");
     parts.push(`sezení ${e.name} | důvod: ${why} | přepis ${e.transcript} | čti řádky ${from}–${total}`);
   }
+  const reasons = [...new Set([...burst.events.values()].flatMap((e) => [...e.reasons]))];
   burst = null;
   if (!parts.length) return null;
   saveCursors();
+  try { saveNudge(reasons); } catch {} // the side panel's Kolega eye reads why it was nudged
   return `Pobídka hlídače: ${parts.join("; ")}. Přečti jen tyto řádky přes python ${READ_PY} <přepis> <od> <do> a napiš další poznámku.`;
 }
 

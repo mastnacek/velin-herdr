@@ -23,6 +23,30 @@ export function choose(state, workingMs, lastToolReads, last) {
   }
 }
 
+/** the Kolega's nudge for an agent that waits for approval shows "blocked" this long */
+export const NUDGE_BLOCKED_MS = 3000;
+
+/**
+ * The Kolega's eye by its real workflow (conv: shared/agent.js conversation, moment: kolegaMoment).
+ * No turn running = sleep at once; a turn: blocked first if the nudge was an approval, then talk (spai add|log),
+ * think (searching, nothing yet) or read (the transcript); after a turn that wrote: done 3 s, then sleep;
+ * an error: error 4 s, then sleep. A sleeping robot wakes by itself (Robot.setState). `then` = what follows a short state.
+ */
+export function chooseKolega(conv, moment) {
+  switch (conv.state) {
+    case "starting": return { name: "wake", ttlMs: 0 };
+    case "approval": return { name: "blocked", ttlMs: 0 };
+    case "working":
+      if (moment.blocked && conv.workingMs < NUDGE_BLOCKED_MS) return { name: "blocked", ttlMs: 0 };
+      return { name: { write: "talk", read: "read" }[moment.kind] ?? "think", ttlMs: 0 };
+    case "ready":
+      if (conv.last === "error") return { name: "error", ttlMs: 4000, then: "sleep" };
+      if (conv.last === "turn_end" && moment.wrote) return { name: "done", ttlMs: 3000, then: "sleep" };
+      return { name: "sleep", ttlMs: 0, then: "sleep" };
+    default: return { name: "sleep", ttlMs: 0, then: "sleep" };
+  }
+}
+
 /** an idle robot falls asleep by itself after sleepMs (0 = never) */
 export function fallsAsleep(cur, want, sleepMs, idleMs) {
   return cur === "idle" && want === "idle" && sleepMs > 0 && idleMs > sleepMs;
