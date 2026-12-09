@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 14:44:58",
-  "lastId": "SPAI-078",
+  "lastUpdated": "2026-12-09 14:46:37",
+  "lastId": "SPAI-079",
   "records": [
     {
       "id": "SPAI-001",
@@ -1260,6 +1260,26 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-078-toolsred-checksh-run-a-branchs-new-tests-against.md",
+      "steps": {
+        "done": 0,
+        "total": 3
+      }
+    },
+    {
+      "id": "SPAI-079",
+      "title": "Long-running watchers pick up new code after install.sh",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 14:46:37",
+      "tags": [
+        "orchestration",
+        "bug"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-079-long-running-watchers-pick-up-new-code-after.md",
       "steps": {
         "done": 0,
         "total": 3
