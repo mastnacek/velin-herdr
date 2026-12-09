@@ -1,5 +1,6 @@
 // Decision of `agent wait`, kept pure so it can be tested without a terminal.
-export function waitStep({ name = "agent", until, state, live, sawWorking, elapsedMs, graceMs = 30000 }) {
+export function waitStep({ name = "agent", until, state, live, sawWorking, elapsedMs, timeoutMs = Infinity, graceMs }) {
+  graceMs ??= Math.min(30000, timeoutMs / 2); // a short timeout must still leave room to report idle
   if (!live) {
     if (until === "ended") return { done: { ok: true, state: "ended" } };
     return { fail: [`${name} has ended`, "ended"] };
