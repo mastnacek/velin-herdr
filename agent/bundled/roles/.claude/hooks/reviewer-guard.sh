@@ -166,6 +166,9 @@ def chk_generic(cmd, args):
 def chk_sed(args):
     if len(args) < 2 or args[0] != "-n" or not re.fullmatch(r"(\d+|\$)(,(\d+|\$))?p", args[1]):
         deny("sed: only 'sed -n <N[,M]p> [files]' allowed")
+    for a in args[2:]:
+        if a.startswith("-"):
+            deny("sed: no options after the script: " + a)
 
 
 GIT_SUBS = {"diff", "show", "log", "status", "rev-parse", "merge-base"}
