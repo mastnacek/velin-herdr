@@ -12,6 +12,8 @@ figure or rig names this file, and its coder checks each point before reporting.
 - Headless (`agy -p`) the image tool needs the `custom` permission, and allow rules (`custom`, `custom(*)`) do
   not grant it. What works: run `agy --dangerously-skip-permissions -p "..."` from a new empty folder in the
   scratchpad, the prompt forbidding any command and asking only for the image path (SPAI-116 @jaroslav).
+- Reworking an existing figure: put its current frames, enlarged (`magick ... -scale 1000%`), into that folder
+  and tell agy to use them as the design reference; a text description alone invents a new figure (SPAI-118).
 - Copy every approved source into `avatars/meiji/source/` (tracked in git); attempts, previews and GIFs go to
   `avatars/meiji/wip/<figure>/` (tracked in git too). Nothing stays only in a scratchpad or temp folder.
 - A coder writes its previews and GIFs to `avatars/meiji/wip/<figure>/`, not to its scratch folder.
