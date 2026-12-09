@@ -27,6 +27,7 @@ mods/velin-centre/      záložky nad středem: Chat, SPAI Kanban, Agenti (přep
 mods/velin-settings/    dialog Nastavení Velínu (motiv, vzhled, robot, programy); ukládá shared/settings.js
 mods/velin-sessions/    seznam sezení (Velín SessionList) s kontextem v čipech; nahoře robot (features/avatar)
 mods/velin-task/        okno se záznamem SPAI úkolu sezení (hover nad řádkem agenta spuštěného s --task; shared/tasks.js)
+mods/velin-weather/     okno s předpovědí počasí (čip v velin-centre/features/weather; data api.met.no přes shared/weather.js)
 mods/velin-pane/        hlavička sezení: stav, složka, git čip, Zastavit, Ukončit relaci
 mods/velin-side/        boční panel: features/sidepanel (akce agenta, limity, info, MCP, skilly)
 mods/velin-kanban/     SPAI Kanban jen ke čtení (model/ třídění a filtr, features/board, features/detail)
@@ -36,7 +37,7 @@ mods/velin-confirm/     potvrzovací dialog
 agent/                  bundled/ = kopie souborů rolí Velínu (roles.json, prompty, hooky); velinRepo v settings.json je přebije
                         velin-agent.mjs (Node): vrstvy rolí Velínu, `launch <role>`, `agent start|send|wait|read|stop|end`,
                         `roles`, `prompt`, šablony hc; control-prompt.md pro orchestrátora
-shared/                 kód a ikony pro všechny mody (settings.js, theme.js, git.js, roles.js, layout.js, icons/); install.sh je kopíruje
+shared/                 kód a ikony pro všechny mody (settings.js, theme.js, git.js, roles.js, layout.js, weather.js, icons/); install.sh je kopíruje
                         do shared/ každého modu
 themes/velin-*.json     motivy, generuje tools/themes.mjs z palet Velínu (needitovat ručně)
 tools/                  themes.mjs, contrast.mjs, robot.mjs, palette.mjs (Node), herdr-docs.sh

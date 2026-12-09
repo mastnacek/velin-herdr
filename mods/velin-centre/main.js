@@ -5,7 +5,8 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, run, layout } from "herdr";
+import { theme, run, layout, checking } from "herdr";
+import { WeatherChip } from "./features/weather/weather.js";
 import { activeChild, showCentre, findNode, togglePanel, isFullScreen, toggleFullScreen } from "./shared/layout.js";
 import { glass } from "./shared/settings.js";
 
@@ -28,6 +29,12 @@ export default class Centre extends View {
     set: (v) => localStorage.setItem("fullscreen-restore", JSON.stringify(v)),
   };
 
+  weather = new WeatherChip(); // after the tabs: the current weather, its forecast in a popup (mods/velin-weather)
+
+  init(_props, cx) {
+    if (!checking()) this.weather.start(cx);
+  }
+
   render() {
     const t = theme();
     const shown = activeChild(layout(), "center") ?? "chat";
@@ -44,7 +51,7 @@ export default class Centre extends View {
           .tooltip(tab.hint)
           .child(svg(tab.icon).size(13).text_color(active ? t.accent : t.dim))
           .child(div().child(tab.label));
-      }), div().flex_1(), ...PANELS.map((p) => {
+      }), this.weather.chip(t), div().flex_1(), ...PANELS.map((p) => {
         const on = !!panel && !panel.hidden && body?.active === p.id;
         return h_flex().id(`panel-${p.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
           .border(1).border_color(on ? t.border : t.chrome).bg(glass(on ? t.surface : t.chrome))
