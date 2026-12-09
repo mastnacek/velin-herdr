@@ -9,8 +9,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, props, closeOverlay, checking, spaces, panes } from "herdr";
-import { loadNotes, loadBody, loadSeen, markSeen, projectOf, RESOLVED } from "./shared/insights.js";
+import { theme, props, closeOverlay, checking, spaces, panes, shared, setShared } from "herdr";
+import { loadNotes, loadBody, loadSeen, markSeen, projectOf, shouldClose, RESOLVED } from "./shared/insights.js";
 import { statusColor, statusBg } from "./shared/status.js";
 
 const STATUS = {
@@ -40,17 +40,33 @@ export default class Insights extends View {
       cx.notify();
     });
     // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
+    // Velín's HoverPopup.poll: every 150 ms close when the pointer is over neither the Kolega's row (shared, set by
+    // velin-sessions) nor this popup; "open" tells velin-sessions not to open a second one. The first 300 ms are
+    // grace: no hover event has arrived yet. (No setShared on a timer: it re-renders every mod.)
+    // Only a popup opened by the row (props.hover) does this; from the palette only Esc and a click beside close it.
+    this.hover = Boolean(props()?.hover);
+    this.timers = [];
+    let awaySince = Date.now() + 300;
+    if (this.hover) setShared("velin.hover.open", true);
+    if (this.hover) this.timers.push(cx.timer.every(150, () => {
+      if (shared("velin.hover.row") || this.popupHover) awaySince = Date.now();
+      else if (!this.closed && shouldClose(false, false, Date.now() - awaySince)) { this.closed = true; closeOverlay(props().overlay); }
+    }));
     const key = (l) => (l ?? []).map((n) => `${n.id}|${n.status}|${n.timestamp}`).join(";");
-    cx.timer.every(8000, () => cx.spawn(async (cx) => {
+    this.timers.push(cx.timer.every(8000, () => cx.spawn(async (cx) => {
       let next, seen;
+      if (this.closed) return;
       try { [next, seen] = await Promise.all([loadNotes(project), loadSeen(project)]); } catch { return; } // keep the list
       seen = [...new Set([...seen, ...this.seen])]; // a note opened here may not be written to the file yet
       const changed = key(next) !== key(this.notes) || seen.length !== this.seen.length || this.error !== "";
       this.notes = next; this.seen = seen; this.error = "";
       if (this.openId && !next.some((n) => n.id === this.openId)) this.openId = null;
       if (changed) cx.notify();
-    }));
+    })));
   }
+
+  /** the host closes this copy (Esc, a click beside, the poll): stop the timers, tell velin-sessions */
+  close() { this.closed = true; this.timers?.forEach((t) => t.cancel()); if (this.hover) setShared("velin.hover.open", false); }
 
   pick(note, cx) {
     const project = this.project;
@@ -90,7 +106,8 @@ export default class Insights extends View {
         .when(open, (el) => el.child(v_flex().gap(3).pl(18).pt(4).text_size(12).text_color(sub)
           .children(this.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))));
     };
-    return v_flex().id("insights").track_focus(this.handle).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
+    return v_flex().id("insights").track_focus(this.handle)
+      .on_hover((on) => { this.popupHover = on; }).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
         .child(div().flex_none().w(28)) // as wide as "Esc": keeps the title in the middle

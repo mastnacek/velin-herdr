@@ -13,7 +13,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, exec, appHome, layout, settings as look } from "herdr";
+import { spaces, agents, terminals, panes, theme, run, setAgentOrder, home, readTextFile, watchFolder, checking, window, props, openOverlay, closeOverlay, shared, setShared, exec, appHome, layout, settings as look } from "herdr";
 import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { showCentre } from "./shared/layout.js";
 import { glass, settings } from "./shared/settings.js";
@@ -91,7 +91,7 @@ export default class Sessions extends View {
     this.readAll(cx);
     // the Kolega's notes of the shown project: the badge `★ n` on its row counts the unopened ones
     this.insights = { project: "", count: 0 };
-    this.hovered = null;
+    this.hovered = null; setShared("velin.hover.open", false); // a crash may have left it true
     cx.timer.every(8000, (cx) => this.refreshInsights(cx));
     this.refreshInsights(cx);
     cx.timer.every(15000, (cx) => this.refreshTasks(cx, true));
@@ -135,12 +135,12 @@ export default class Sessions extends View {
   /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `popup()` gives its overlay, or null */
   hover(tabId, on, cx, popup) {
     this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
-    if (!on || this.shownFor === tabId) { if (!on) this.shownFor = null; return; }
+    if ((this.hovered !== null) !== this.rowOn) setShared("velin.hover.row", this.rowOn = this.hovered !== null);
+    this.shownFor = on ? this.shownFor : null;
+    if (!on || this.shownFor === tabId || shared("velin.hover.open")) return;
     cx.timer.after(400, () => {
       const overlay = this.hovered === tabId && this.shownFor !== tabId ? popup() : null;
-      if (!overlay) return;
-      this.shownFor = tabId;
-      openOverlay({ kind: "popup", ...overlay });
+      if (overlay) { this.shownFor = tabId; openOverlay({ kind: "popup", ...overlay }); }
     });
   }
 
@@ -298,7 +298,7 @@ export default class Sessions extends View {
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
-        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
+        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project, hover: true } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
