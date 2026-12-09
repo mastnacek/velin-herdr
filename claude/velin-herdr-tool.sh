@@ -9,7 +9,7 @@ dir="${XDG_CACHE_HOME:-$HOME/.cache}/velin-herdr/tool"
 mkdir -p "$dir" 2>/dev/null || exit 0
 # kind (Bash/PowerShell only): the Kolega's work (write wins, its note may quote the others); wrote: carried from our own
 # previous file from the first write until the next UserPromptSubmit
-prev=$(cat "$dir/$HC_TERMINAL_ID.json" 2>/dev/null)
+prev=$(jq -c . "$dir/$HC_TERMINAL_ID.json" 2>/dev/null || echo null) # a corrupt file counts as none
 jq -c --argjson ts "$(date +%s%3N)" --argjson prev "${prev:-null}" '
   (if .tool_name == "Bash" or .tool_name == "PowerShell" then (.tool_input.command // "")
     | if test("\\bspai\\s+(add|log)\\b") then "write" elif test("kolega-read") then "read"

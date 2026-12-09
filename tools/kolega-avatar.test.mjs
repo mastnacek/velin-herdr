@@ -2,7 +2,7 @@
 // Pure functions only (no Herdr), plus the tool hook run as a child process (needs bash and jq).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { choose, chooseKolega } from "../mods/velin-sessions/features/avatar/model/sequence.js";
 import { conversation, kolegaMoment } from "../shared/agent.js";
 
@@ -92,6 +92,11 @@ if (jq.status === 0) {
   assert.equal(bash("spai log SPAI-1 'x'").kind, "write");
   assert.equal(fire({ hook_event_name: "UserPromptSubmit" }).wrote, false); // the next turn starts clean
   assert.equal(bash("spai log SPAI-1 'x'").wrote, true);
+  // a previous file that is not JSON does not stick the hook
+  writeFileSync(`${cache}/velin-herdr/tool/t1.json`, "{broken");
+  assert.equal(bash("spai log SPAI-1 'x'").wrote, true);
+  writeFileSync(`${cache}/velin-herdr/tool/t1.json`, "");
+  assert.equal(bash("ls").wrote, false);
   rmSync(cache, { recursive: true, force: true });
 }
 console.log("kolega-avatar ok");

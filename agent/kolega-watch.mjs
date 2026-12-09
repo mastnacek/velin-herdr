@@ -96,7 +96,7 @@ function prompt() {
   burst = null;
   if (!parts.length) return null;
   saveCursors();
-  saveNudge(reasons); // the side panel's Kolega eye reads why it was nudged
+  try { saveNudge(reasons); } catch {} // the side panel's Kolega eye reads why it was nudged
   return `Pobídka hlídače: ${parts.join("; ")}. Přečti jen tyto řádky přes python ${READ_PY} <přepis> <od> <do> a napiš další poznámku.`;
 }
 
