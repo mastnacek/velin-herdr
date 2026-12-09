@@ -54,10 +54,10 @@ const checks = {
     }
   },
   "spai-files"(input, cwd) {
-    if (relative(input, cwd).startsWith("docs/spai/")) deny("Do not edit docs/spai by hand: use the spai CLI.");
+    if (relative(input, cwd).toLowerCase().startsWith("docs/spai/")) deny("Do not edit docs/spai by hand: use the spai CLI.");
   },
   "generated-themes"(input, cwd) {
-    if (/^themes\/velin-[^/]*\.json$/.test(relative(input, cwd))) {
+    if (/^themes\/velin-[^/]*\.json$/.test(relative(input, cwd).toLowerCase())) {
       deny("themes/velin-*.json is generated: change tools/palette.mjs or tools/themes.mjs and run node tools/themes.mjs.");
     }
   },
@@ -68,19 +68,20 @@ const checks = {
     const rel = relative(input, cwd);
     if (!rel) return;
     const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
-    let gated = rel === "tools/check.sh" || rel === "tools/arch.test.mjs" || rel.startsWith(".githooks/") ||
-      (rel.startsWith(".claude/") && !rel.startsWith(".claude/tmp/") && !rel.startsWith(".claude/worktrees/"));
-    if (!gated && /^tools\/[^/]*\.test\.mjs$/.test(rel)) {
+    const low = rel.toLowerCase(); // the Windows filesystem ignores letter case
+    let gated = low === "tools/check.sh" || low === "tools/arch.test.mjs" || low.startsWith(".githooks/") ||
+      (low.startsWith(".claude/") && !low.startsWith(".claude/tmp/") && !low.startsWith(".claude/worktrees/"));
+    if (!gated && /^tools\/[^/]*\.test\.mjs$/.test(low)) {
       // shortcut: a test file counts as existing when main has it; without git or main every test file is gated.
-      const git = (...a) => spawnSync("git", ["-C", root, ...a], { stdio: "ignore" }).status;
-      gated = git("rev-parse", "--verify", "-q", "main") !== 0 || git("cat-file", "-e", `main:${rel}`) === 0;
+      const ls = spawnSync("git", ["-C", root, "ls-tree", "--name-only", "main", "tools/"], { encoding: "utf8" });
+      gated = ls.status !== 0 || ls.stdout.split(/\r?\n/).some((f) => f.toLowerCase() === low);
     }
     if (!gated) return;
     let allowed = [];
     try {
-      allowed = readFileSync(path.join(root, ".claude", "allow-gate"), "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim());
+      allowed = readFileSync(path.join(root, ".claude", "allow-gate"), "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim().toLowerCase());
     } catch { /* no list: nothing allowed */ }
-    if (rel !== ".claude/allow-gate" && allowed.includes(rel)) return;
+    if (low !== ".claude/allow-gate" && allowed.includes(low)) return;
     deny(`${rel} is a gate file: ask the orchestrator to list it in .claude/allow-gate`);
   },
   "no-cd-worktree"(input) {

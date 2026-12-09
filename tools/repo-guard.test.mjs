@@ -49,10 +49,12 @@ assert.equal(edit("no-code-edit", `${root}/mods/a.js`, "tester"), "");
 assert.match(edit("spai-files", `${root}/docs/spai/2026-x.md`), /spai/);
 assert.match(edit("spai-files", `${root}/docs/spai/2026-x.md`, "coder", "MultiEdit"), /spai/);
 assert.equal(edit("spai-files", `${root}/docs/herdr/AGENTS.md`), "");
+assert.match(edit("spai-files", `${root}/Docs/SPAI/x.md`), /spai/, "letter case is ignored (Windows)");
 
 // 4. generated-themes (every role)
 assert.match(edit("generated-themes", `${root}/themes/velin-light.json`), /themes\.mjs/);
 assert.match(edit("generated-themes", `${root}/themes/velin-dark.json`, "coder"), /themes\.mjs/);
+assert.match(edit("generated-themes", `${root}/Themes/Velin-dark.json`), /themes\.mjs/, "letter case is ignored (Windows)");
 assert.equal(edit("generated-themes", `${root}/themes/other.json`), "");
 assert.equal(edit("generated-themes", `${root}/tools/themes.mjs`), "");
 
@@ -81,6 +83,9 @@ for (const p of ["tools/check.sh", "tools/arch.test.mjs", "tools/repo-guard.test
   ".claude/hooks/repo-guard.mjs"]) {
   assert.match(gate(p, "coder"), /gate file: ask the orchestrator to list it in \.claude\/allow-gate/, `deny coder ${p}`);
 }
+for (const p of ["Tools/check.sh", "TOOLS/arch.test.mjs", ".Claude/settings.json", ".GITHOOKS/pre-commit"]) {
+  assert.match(gate(p, "coder"), /gate file/, `deny coder ${p}, letter case is ignored (Windows)`);
+}
 assert.match(gate(".claude/settings.json", "tester", "Write"), new RegExp(".claude/settings.json"), "tester, path named");
 assert.match(gate("tools/check.sh", "coder", "MultiEdit"), /gate file/);
 assert.match(run("gate-files", "NotebookEdit", { notebook_path: `${root}/.claude/x.ipynb` }, "coder"), /gate file/);
@@ -93,6 +98,8 @@ for (const role of ["", "orchestrator", "reviewer", "advisor"]) {
 writeFileSync(allowFile, "# listed by the orchestrator\ntools/check.sh\n.claude/hooks/repo-guard.mjs\n.claude/allow-gate\n");
 assert.equal(gate("tools/check.sh", "coder"), "", "listed path");
 assert.equal(gate(".claude/hooks/repo-guard.mjs", "tester"), "", "listed path, tester");
+assert.equal(gate("Tools/check.sh", "coder"), "", "listed path, edit in other letter case");
+assert.match(gate(".Claude/Allow-Gate", "coder"), /gate file/, "the list stays gated in any letter case");
 assert.match(gate("tools/arch.test.mjs", "coder"), /gate file/, "unlisted path still denied");
 assert.match(gate(".claude/allow-gate", "coder"), /gate file/, "the list itself stays gated, even when listed");
 } finally {
