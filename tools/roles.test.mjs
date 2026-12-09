@@ -48,6 +48,30 @@ try {
   assert.deepEqual(settings.enabledPlugins, { "cc-prompt-translate@mastnacek": false, ...map });
   assert.equal(run("roles", "set", "coder", "plugins", "null").ok, true);
   assert.equal(userRoles().coder?.plugins, undefined);
+  // claudeMd: false makes the launch settings skip the CLAUDE.md files and load AGENTS.md instead
+  const home = join(tmp, "home").replace(/\\/g, "/");
+  const homeEnv = { ...env, HOME: join(tmp, "home"), USERPROFILE: join(tmp, "home") };
+  const settingsOf = () => {
+    const r = spawnSync(process.execPath, [cli, "argv", "coder"], { env: homeEnv, encoding: "utf8" });
+    const a = JSON.parse(r.stdout).argv;
+    return JSON.parse(read(a[a.indexOf("--settings") + 1], "utf8"));
+  };
+  const before = settingsOf();
+  assert.equal("claudeMdExcludes" in before || "pluginConfigs" in before, false);
+  assert.equal(run("roles", "set", "coder", "claudeMd", "false").ok, true);
+  assert.equal(userRoles().coder.claudeMd, false);
+  for (const bad of ['"no"', "0", "1", '"false"', "{}"]) {
+    const r = run("roles", "set", "coder", "claudeMd", bad);
+    assert.equal(r.ok, false, bad);
+    assert.equal(r.code, "refused", bad);
+  }
+  assert.equal(userRoles().coder.claudeMd, false); // refused values changed nothing
+  const off = settingsOf();
+  assert.deepEqual(off.claudeMdExcludes, [`${home}/.claude/CLAUDE.md`, "**/CLAUDE.md", "**/CLAUDE.local.md"]);
+  assert.deepEqual(off.pluginConfigs, { "cc-plugin-agents-md@builtin": { options: { instructionFiles: "claude-md-and-agents-md" } } });
+  assert.equal(run("roles", "set", "coder", "claudeMd", "null").ok, true);
+  assert.equal(userRoles().coder?.claudeMd, undefined);
+  assert.deepEqual(settingsOf(), before); // back to today's settings file
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 
 console.log("roles.test: ok");
