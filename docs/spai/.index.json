@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 16:01:46",
-  "lastId": "SPAI-116",
+  "lastUpdated": "2026-12-09 16:05:27",
+  "lastId": "SPAI-117",
   "records": [
     {
       "id": "SPAI-001",
@@ -1894,6 +1894,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-116-repo-guard-lets-a-worktree-session-edit-main-repo.md"
+    },
+    {
+      "id": "SPAI-117",
+      "title": "velin-agent launch fails silently when sh is on PATH",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-09 16:05:27",
+      "tags": [
+        "review",
+        "bug",
+        "agent",
+        "windows"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-09-SPAI-117-velin-agent-launch-fails-silently-when-sh-is-on.md"
     }
   ]
 }
