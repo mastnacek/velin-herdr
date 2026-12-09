@@ -2,6 +2,7 @@
 // (JSON deny output, exit 0, like agent/bundled/roles/.claude/hooks/*.sh). No output = allowed.
 // CC_ROLE is the role of the agent; empty or "orchestrator" = the orchestrator or a plain user session.
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 const check = process.argv[2];
@@ -59,6 +60,28 @@ const checks = {
     if (/^themes\/velin-[^/]*\.json$/.test(relative(input, cwd))) {
       deny("themes/velin-*.json is generated: change tools/palette.mjs or tools/themes.mjs and run node tools/themes.mjs.");
     }
+  },
+  // Coder and tester may not edit the files that judge their own branch, unless the orchestrator lists the path in
+  // .claude/allow-gate (one repo-relative path per line, # comments). A guard against mistakes, not a security boundary.
+  "gate-files"(input, cwd) {
+    if (role !== "coder" && role !== "tester") return;
+    const rel = relative(input, cwd);
+    if (!rel) return;
+    const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
+    let gated = rel === "tools/check.sh" || rel === "tools/arch.test.mjs" || rel.startsWith(".githooks/") ||
+      (rel.startsWith(".claude/") && !rel.startsWith(".claude/tmp/") && !rel.startsWith(".claude/worktrees/"));
+    if (!gated && /^tools\/[^/]*\.test\.mjs$/.test(rel)) {
+      // shortcut: a test file counts as existing when main has it; without git or main every test file is gated.
+      const git = (...a) => spawnSync("git", ["-C", root, ...a], { stdio: "ignore" }).status;
+      gated = git("rev-parse", "--verify", "-q", "main") !== 0 || git("cat-file", "-e", `main:${rel}`) === 0;
+    }
+    if (!gated) return;
+    let allowed = [];
+    try {
+      allowed = readFileSync(path.join(root, ".claude", "allow-gate"), "utf8").split(/\r?\n/).map((l) => l.replace(/#.*/, "").trim());
+    } catch { /* no list: nothing allowed */ }
+    if (rel !== ".claude/allow-gate" && allowed.includes(rel)) return;
+    deny(`${rel} is a gate file: ask the orchestrator to list it in .claude/allow-gate`);
   },
   "no-cd-worktree"(input) {
     if (!orchestrator) return;

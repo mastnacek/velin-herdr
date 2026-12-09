@@ -1,6 +1,7 @@
 // .claude/hooks/repo-guard.mjs run as a child process, one allow and one deny case per rule: node tools/repo-guard.test.mjs
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 const guard = `${root}/.claude/hooks/repo-guard.mjs`;
@@ -68,5 +69,35 @@ assert.equal(bash("no-cd-worktree", "Set-Location -Path D:\\x\\mods; ls .claude\
 assert.equal(bash("no-cd-worktree", "git -C D:/x/.claude/worktrees/t status"), "");
 assert.equal(bash("no-cd-worktree", "cd D:/x/mods && ls .claude/worktrees"), "");
 assert.equal(bash("no-cd-worktree", "ls .claude/worktrees"), "");
+
+// 6. gate-files (coder and tester only)
+const gate = (p, role, tool) => edit("gate-files", `${root}/${p}`, role, tool);
+// the orchestrator's real list must not influence the cases: set it aside and put it back afterwards
+const allowFile = `${root}/.claude/allow-gate`;
+const realAllow = existsSync(allowFile) ? readFileSync(allowFile) : null;
+rmSync(allowFile, { force: true });
+try {
+for (const p of ["tools/check.sh", "tools/arch.test.mjs", "tools/repo-guard.test.mjs", ".githooks/pre-commit", ".claude/allow-gate",
+  ".claude/hooks/repo-guard.mjs"]) {
+  assert.match(gate(p, "coder"), /gate file: ask the orchestrator to list it in \.claude\/allow-gate/, `deny coder ${p}`);
+}
+assert.match(gate(".claude/settings.json", "tester", "Write"), new RegExp(".claude/settings.json"), "tester, path named");
+assert.match(gate("tools/check.sh", "coder", "MultiEdit"), /gate file/);
+assert.match(run("gate-files", "NotebookEdit", { notebook_path: `${root}/.claude/x.ipynb` }, "coder"), /gate file/);
+for (const p of ["tools/x-new.test.mjs", "tools/arch-exceptions.txt", ".claude/tmp/a.txt", "mods/a.js", ".claude/worktrees/t/a.txt"]) {
+  assert.equal(gate(p, "coder"), "", `allow coder ${p}`);
+}
+for (const role of ["", "orchestrator", "reviewer", "advisor"]) {
+  assert.equal(gate("tools/check.sh", role), "", `no gate-files for ${role || "plain"}`);
+}
+writeFileSync(allowFile, "# listed by the orchestrator\ntools/check.sh\n.claude/hooks/repo-guard.mjs\n.claude/allow-gate\n");
+assert.equal(gate("tools/check.sh", "coder"), "", "listed path");
+assert.equal(gate(".claude/hooks/repo-guard.mjs", "tester"), "", "listed path, tester");
+assert.match(gate("tools/arch.test.mjs", "coder"), /gate file/, "unlisted path still denied");
+assert.match(gate(".claude/allow-gate", "coder"), /gate file/, "the list itself stays gated, even when listed");
+} finally {
+  if (realAllow) writeFileSync(allowFile, realAllow);
+  else rmSync(allowFile, { force: true });
+}
 
 console.log("repo-guard tests ok");

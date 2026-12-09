@@ -8,3 +8,6 @@
 # scratch of the agents and of tools/hooks.test.mjs
 .claude/tmp/
 
+# gate files the orchestrator allows a coder to edit (written per worktree)
+.claude/allow-gate
+
