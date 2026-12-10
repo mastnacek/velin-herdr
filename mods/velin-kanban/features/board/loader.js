@@ -3,6 +3,7 @@
 
 import { readTextFile, watchFolder } from "herdr";
 import { parse } from "../../model/board.js";
+import { ancestors, projectName } from "../../model/root.js";
 import { split } from "../../model/spai.js";
 
 // the options argument only when the folder is on another machine (an explicit undefined never answers)
@@ -52,7 +53,7 @@ export class Loader {
         cx.notify();
         return;
       }
-      this.project = root.split("/").filter(Boolean).pop() ?? root;
+      this.project = projectName(root);
       this.dir = `${root}/docs/spai`;
       await this.read(gen, null);
       cx.notify();
@@ -71,14 +72,10 @@ export class Loader {
   /** the nearest folder at or above a candidate that has docs/spai/.index.json */
   async find(folders, machine) {
     for (const f of folders) {
-      let dir = f.replace(/\/+$/, "");
-      for (let n = 0; dir && n < 8; n++) {
+      for (const dir of ancestors(f)) {
         let text = null;
         try { text = await read(`${dir}/docs/spai/.index.json`, machine); } catch {}
         if (text != null) return dir;
-        const up = dir.slice(0, dir.lastIndexOf("/"));
-        if (up === dir || !up.includes("/")) break;
-        dir = up;
       }
     }
     return null;
