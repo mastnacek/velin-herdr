@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 09:48:40",
-  "lastId": "SPAI-138",
+  "lastUpdated": "2026-12-10 12:39:06",
+  "lastId": "SPAI-139",
   "records": [
     {
       "id": "SPAI-001",
@@ -2260,6 +2260,26 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-138-coder-brief-spai-137-accent-border-on-the-active.md"
+    },
+    {
+      "id": "SPAI-139",
+      "title": "Agents come back after a reboot in their role, with their guards",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 12:39:06",
+      "tags": [
+        "agent",
+        "security"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-139-agents-come-back-after-a-reboot-in-their-role-with.md",
+      "steps": {
+        "done": 0,
+        "total": 4
+      }
     }
   ]
 }
