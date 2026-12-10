@@ -138,6 +138,21 @@ const checks = {
       deny("no-shell-edit: do not edit repo files or .claude/allow-gate through the shell; edit with the Edit/Write tools, put outputs in .claude/tmp.");
     }
   },
+  // Coder and tester: python without a script reads its program from stdin and hangs the agent (a heredoc sent through PowerShell).
+  // shortcut: text matching; here-doc bodies are dropped, "< file" counts as fed, "&" and "2>&1" split a segment. Upgrade if it blocks real work.
+  "no-stdin-python"(input) {
+    if (role !== "coder" && role !== "tester") return;
+    const cmd = (input.command ?? "").replace(/(<<-?\s*(['"]?)(\w+)\2[^\n]*\n)[\s\S]*?(\n\s*\3\b)/g, "$1$4");
+    const parts = cmd.split(/(\|\||&&|[;&|\n])/);
+    for (let i = 0; i < parts.length; i += 2) {
+      const piped = i > 0 && parts[i - 1] === "|";
+      const [prog = "", first] = parts[i].trim().split(/\s+/);
+      if (piped || !/^(?:.*[\\/])?(?:python[\d.]*|py)(?:\.exe)?["']?$/i.test(prog) || /(?<!<)<(?!<)/.test(parts[i])) continue;
+      if (first === undefined || first === "-") {
+        deny("no-stdin-python: python waiting on stdin hangs the agent; write the script to .claude/tmp/<name>.py and run python on that file.");
+      }
+    }
+  },
 };
 
 if (!checks[check]) {
