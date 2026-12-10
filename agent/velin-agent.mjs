@@ -9,14 +9,14 @@
 // velinRepo: ~/.config/herdr-app/velin/settings.json "velinRepo", else $VELIN_REPO; optional (a path without roles.json is ignored).
 //
 // Commands (one JSON line out; exit 0 = ok, 1 = {"ok":false,"error":...,"code":...}):
-//   launch <role> [--model m]          exec claude for the role (Velín's LaunchPlan.local)
+//   launch <role> [--model m] [--resume id]   exec claude for the role (Velín's LaunchPlan.local)
 //   argv <role> [--model m]            that command and its environment, nothing started
 //   agent list [--all]
 //   agent start <name> --role r [--cwd d] [--worktree task] [--task SPAI-NNN] [--project repo] [--model m] [--message text]
 //               [--notify parent|blocked|none] [--pane right|down] [--no-kolega]   (blocked: BLOCKED lines, no DONE lines)
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
-//   agent read <name> [--last n] | stop <name> | end <name>
+//   agent read <name> [--last n] | stop <name> | end <name> | restore <name> (a recovered shell: relaunch in its role)
 //   roles show | set <role> <field> <json> | add <id> | duplicate <id> | delete <id> | default <id>
 //   prompt show <role> | save <role> <file> | reset <role> | diff <role> <file>
 //   templates                          Herdr templates velin-<role> (hc run velin-coder "task")
@@ -29,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { focusTerminal, markSeen, CACHE } from "./watch-lib.mjs";
 import { waitStep } from "./wait.mjs";
 import { tabLabels, nameTab } from "./place.mjs";
+import { restoreAgent } from "./restore.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -39,11 +40,9 @@ const APP = process.env.HERDR_APP_HOME || join(HOME, ".config", "herdr-app");
 const TEMPLATES = process.platform === "win32" && process.env.APPDATA
   ? join(process.env.APPDATA, "herdr-core", "templates")
   : join(process.env.XDG_CONFIG_HOME || join(HOME, ".config"), "herdr-core", "templates");
-const ME = realpathSync(fileURLToPath(import.meta.url));
-const HERE = dirname(ME);
+const ME = realpathSync(fileURLToPath(import.meta.url)), HERE = dirname(ME);
 const ROLES_DIR_TOKEN = "{ROLES_DIR}";
-const ID = /^[a-z][a-z0-9-]{1,31}$/;
-const NAME = /^[a-z0-9_-]{1,32}$/;
+const ID = /^[a-z][a-z0-9-]{1,31}$/, NAME = /^[a-z0-9_-]{1,32}$/;
 const ORDER = ["orchestrator", "coder", "tester", "advisor", "reviewer", "kolega", "maintainer"];
 // the fields the editor may write; the rest of a role stays as the layers say
 const FIELDS = new Set(["label", "color", "icon", "robot", "disabled", "model", "effort", "permissionMode", "tools",
@@ -396,6 +395,7 @@ function agent(args) {
     return { ok: true, name, address, role, cwd, place: pane || "tab", sent, ...(message && !sent ? { state: state ?? "starting" } : {}) };
   }
   if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }
+  if (cmd === "restore") return restoreAgent(terminal(name), { cli: ME, Fail, send: (x) => hc(["send", name, x]) });
   if (cmd === "wait") {
     const until = opt(args, "--until", "idle");
     const start = Date.now();
@@ -700,12 +700,12 @@ function main(argv) {
   try {
     if (!cmd) out({ ok: false, error: "launch|argv|agent|roles|prompt|templates", code: "bad_args" }, 1);
     if (cmd === "launch" || cmd === "argv") {
-      const id = args.shift();
+      const id = args.shift(), repo = opt(args, "--repo"), me = process.env.HC_TERMINAL_ID;
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
-      const repo = opt(args, "--repo"), me = process.env.HC_TERMINAL_ID;
       if (flag(args, "--no-kolega")) process.env.NO_KOLEGA = "1";
       if (repo) process.env.VELIN_REPO = repo; // the starter's Velín repo (the setting still wins)
-      const p = plan(id, process.cwd(), opt(args, "--model"));
+      const p = plan(id, process.cwd(), opt(args, "--model")), resume = opt(args, "--resume");
+      if (resume) p.argv.push("--resume", resume);
       if (cmd === "argv") out({ ok: true, ...p }); else if (me) hc(["label", me, `velin.role=${id}`], false); // the list badges by it
       if (id === "orchestrator" || catalog().merged.roles?.[id]?.orchestrator) { try { ensureKolega(p.cwd); } catch {} }
       // Node cannot exec: run claude with the terminal and pass its exit code on. Ctrl+C and Ctrl+\ are

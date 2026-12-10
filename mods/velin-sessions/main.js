@@ -8,8 +8,7 @@
 // SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre), not buttons here as in Velín.
 // Model, effort and context come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json); the
 // context fills the row from the left. Each agent's row has its own small robot (features/avatar, Velín's
-// RobotAvatar) in place of the role badge; it follows the hook file (~/.cache/velin-herdr/tool/<terminal>.json).
-// Robot options are in Nastavení Velínu: smooth robot (10 frames a second) and falls asleep after (minutes).
+// RobotAvatar) in place of the role badge; it follows the hook file (~/.cache/velin-herdr/tool/<terminal>.json); features/restore.
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -18,6 +17,7 @@ import { ROLES, roleOf, roleColour, badge } from "./shared/roles.js";
 import { showCentre } from "./shared/layout.js";
 import { glass, settings } from "./shared/settings.js";
 import { Avatar } from "./features/avatar/robot.js";
+import { restoreRow } from "./features/restore/button.js";
 import { conversation, kolegaMoment, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
 import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
@@ -303,7 +303,7 @@ export default class Sessions extends View {
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
           .when(status !== "working", (e) => e.opacity(0.55))))
-      .child(main)
+      .child(main).children(restoreRow(t, agent?.address ?? pane?.terminal))
       .when(open && Boolean(agent), (el) => el.child(this.details(t, s, fillPct, pane?.cwd)));
   }
 
