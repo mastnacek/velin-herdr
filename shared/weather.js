@@ -107,6 +107,24 @@ export function parse(body, now = Date.now()) {
 export const isFresh = (cache, { lat, lon }, now = Date.now()) =>
   Boolean(cache?.body) && cache.lat === lat && cache.lon === lon && now - cache.fetched_at < TTL_MS;
 
+// -- places (pure): the 9 places of the TUI plugin (weather_live.rs), coordinates = lat_x10k / 10000 ------
+
+export const PLACES = [
+  ["otovice", "Otovice u Broumova", 505936, 163231], ["spindleruv", "Špindlerův Mlýn", 507238, 156244],
+  ["hradec", "Hradec Králové", 502092, 158328], ["praha", "Praha", 500755, 144378], ["plzen", "Plzeň", 497384, 133736],
+  ["budejovice", "České Budějovice", 489757, 144749], ["brno", "Brno", 491951, 166068], ["zlin", "Zlín", 492268, 176687],
+  ["ostrava", "Ostrava", 498209, 182609],
+].map(([id, name, lat, lon]) => ({ id, name, lat: lat / 10000, lon: lon / 10000 }));
+
+const indexOf = (id) => Math.max(0, PLACES.findIndex((p) => p.id === id)); // unknown: the first, as the TUI
+
+export const placeOf = (id) => PLACES[indexOf(id)];
+
+export const nextPlace = (id) => PLACES[(indexOf(id) + 1) % PLACES.length].id;
+
+/** The cached entry of a place; the old single-entry file (no `entries`) counts as empty. */
+export const cachedEntry = (cache, id) => cache?.entries?.[id] ?? null;
+
 // -- fetch and cache (herdr) -----------------------------------------------------------------------
 
 const cacheFile = () => `${appHome()}/velin/weather-cache.json`;
@@ -142,16 +160,36 @@ async function writeCache(cache) {
  */
 export async function load(place) {
   const cache = await readCache();
-  const same = cache?.body && cache.lat === place.lat && cache.lon === place.lon;
-  if (same && isFresh(cache, place)) return { ...parse(cache.body), fetchedAt: cache.fetched_at, stale: false };
+  const hit = cachedEntry(cache, place.id);
+  const same = hit?.body && hit.lat === place.lat && hit.lon === place.lon ? hit : null;
+  if (same && isFresh(same, place)) return { ...parse(same.body), fetchedAt: same.fetched_at, stale: false };
   try {
     const body = await fetchForecast(place);
     const data = parse(body);
     const fetchedAt = Date.now();
-    await writeCache({ lat: place.lat, lon: place.lon, fetched_at: fetchedAt, body });
+    // re-read: another popup or the chip may have written meanwhile
+    const now = await readCache();
+    const entries = { ...(now?.entries ?? {}), [place.id]: { lat: place.lat, lon: place.lon, fetched_at: fetchedAt, body } };
+    await writeCache({ place: now?.place, entries });
     return { ...data, fetchedAt, stale: false };
   } catch (e) {
-    if (same) return { ...parse(cache.body), fetchedAt: cache.fetched_at, stale: true };
+    if (same) return { ...parse(same.body), fetchedAt: same.fetched_at, stale: true };
     throw e;
   }
+}
+
+/** The chosen place id (unknown or none: the first place). */
+export async function chosenPlace() {
+  return placeOf((await readCache())?.place).id;
+}
+
+export async function choosePlace(id) {
+  const cache = await readCache();
+  await writeCache({ place: id, entries: cache?.entries ?? {} });
+}
+
+/** The cached forecast of a place without any fetch (for an instant switch), or null. */
+export async function cachedForecast(place) {
+  const hit = cachedEntry(await readCache(), place.id);
+  return hit?.body ? { ...parse(hit.body), fetchedAt: hit.fetched_at, stale: !isFresh(hit, place) } : null;
 }
