@@ -27,7 +27,19 @@ function relative(input, cwd) {
   return rel.replace(/^\.claude\/worktrees\/[^/]+\//i, "");
 }
 
+// True when root is a worktree (<main>/.claude/worktrees/<name>) and file is inside <main> but not inside that worktree.
+function outsideWorktree(file, root, cwd) {
+  const norm = (p) => path.resolve(cwd || root, p).replaceAll("\\", "/").toLowerCase().replace(/\/$/, "");
+  const wt = norm(root);
+  const main = /^(.*)\/\.claude\/worktrees\/[^/]+$/.exec(wt)?.[1];
+  if (!file || main === undefined) return false;
+  const abs = norm(file);
+  const inside = (dir) => abs === dir || abs.startsWith(dir + "/");
+  return inside(main) && !inside(wt);
+}
+
 // shortcut: a quote scanner, not a shell parser; escapes inside quotes and here-docs are not understood.
+// Scans one command only: stops at the first unquoted ; & | or newline.
 function newlineInQuotes(text) {
   let quote = "";
   for (const ch of text) {
@@ -35,6 +47,7 @@ function newlineInQuotes(text) {
       if (ch === quote) quote = "";
       else if (ch === "\n") return true;
     } else if (ch === '"' || ch === "'") quote = ch;
+    else if (";&|\n".includes(ch)) return false;
   }
   return false;
 }
@@ -49,7 +62,7 @@ const checks = {
   // The orchestrator may make small Edits (at most 5 lines each side) of code on main; never in a worktree or in gate/guard files.
   "no-code-edit"(input, cwd, tool) {
     if (!orchestrator) return;
-    const rel = relative(input, cwd);
+    const rel = relative(input, cwd).toLowerCase();
     if (!/^(mods|shared|agent|tools|layouts|claude|\.githooks|\.claude\/hooks)\//.test(rel)) return;
     const small = (e) => typeof e?.old_string === "string" && typeof e?.new_string === "string" &&
       e.old_string.split("\n").length <= 5 && e.new_string.split("\n").length <= 5;
@@ -74,9 +87,10 @@ const checks = {
   // .claude/allow-gate (one repo-relative path per line, # comments). A guard against mistakes, not a security boundary.
   "gate-files"(input, cwd) {
     if (role !== "coder" && role !== "tester") return;
+    const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
+    if (outsideWorktree(input.file_path ?? input.notebook_path, root, cwd)) deny(`outside your worktree: edit only files of ${root}`);
     const rel = relative(input, cwd);
     if (!rel) return;
-    const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
     const low = rel.toLowerCase(); // the Windows filesystem ignores letter case
     let gated = low === "tools/check.sh" || low === "tools/arch.test.mjs" || low.startsWith(".githooks/") ||
       (low.startsWith(".claude/") && !low.startsWith(".claude/tmp/") && !low.startsWith(".claude/worktrees/"));
@@ -95,7 +109,7 @@ const checks = {
   },
   "no-cd-worktree"(input) {
     if (!orchestrator) return;
-    if (/(?:^|[;&|(\s])(?:cd|chdir|pushd|push-location|set-location|sl)\s+(?:-\w+\s+)?["']?[^;&|\n]*\.claude[\\/]+worktrees/i.test(input.command ?? "")) {
+    if (/(?:^|[;&|(\s])(?:cd|chdir|pushd|push-location|set-location|sl)\s+(?:-\w+(?::\S+)?\s+)*["']?[^;&|\n]*\.claude[\\/]+worktrees/i.test(input.command ?? "")) {
       deny("Do not cd into a worktree: use git -C <worktree> and absolute paths.");
     }
   },
@@ -114,6 +128,7 @@ const checks = {
       // normalized first, so ".." cannot climb out of .claude/tmp; a relative path is only judged by its own form
       // (the real cwd of the command is unknown, e.g. after cd)
       if (!/^([A-Za-z]:)?\//.test(t)) return path.posix.normalize(t).startsWith(".claude/tmp/");
+      if (outsideWorktree(t, root, cwd)) return false;
       const abs = path.resolve(t);
       if (abs.replaceAll("\\", "/").includes("/.claude/tmp/")) return true;
       const rel = path.relative(path.resolve(root), abs);
