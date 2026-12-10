@@ -70,6 +70,8 @@ Barvy (`tools/themes.mjs`) drží role Velínu (`Palette`) celé:
   pracujících sezení, plné tlačítko Zastavit, `+` nového sezení a projektu.
 - Výběr v terminálu: akcent namíchaný do pozadí, co nejsytější, aby text na něm měl 4,5:1 a výběr byl
   od pozadí vidět (aspoň 1,6:1).
+- **Obnovit v roli.** Po restartu vrátí herdr-core agenta jako holý shell; jeho řádek v seznamu sezení má tlačítko „Obnovit v roli“,
+  které ho znovu spustí přes `velin-agent launch <role> --resume <sezení>` (role, ochrany i konverzace se vrátí).
 - **Agenti a orchestrátor.** „+“ v seznamu sezení spustí sezení role Velínu (orchestrátor, coder, tester, …)
   nebo Claude Code bez role. Role a jejich prompty jsou soubory Velínu (`~/.velin/roles.json`,
   `~/.velin/roles/prompts/`), takže úprava na stránce Agenti platí i ve Velínu. Orchestrátor spouští pomocníky
