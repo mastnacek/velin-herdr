@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-092: a broken or unread settings.json is never overwritten with defaults"
 timestamp: 2026-12-10 19:40:37
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, settings]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis pro SPAI-092: poškozený nebo nečitelný soubor settings.json není nikdy přepsán výchozím nastavením"
+done_evidence: "ed533bb (382e7ab), bash tools/check.sh exit 0, arch from main ok, install ok, herdr status [], reviewer Approve"
 ---
 
 # SPAI-158: Coder brief SPAI-092: a broken or unread settings.json is never overwritten with defaults
 
-. Coder brief SPAI-092: a broken or unread settings.json is never overwritten with defaults @velin-herdr :agent:coder:settings:
+x Coder brief SPAI-092: a broken or unread settings.json is never overwritten with defaults @velin-herdr :agent:coder:settings:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-092
 ALLOWED_PATHS: shared/settings.js, shared/settings-model.js (new, if needed), mods/velin-settings/main.js, tools/settings.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -39,3 +40,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, and what you could not verify (the orchestrator checks the dialog live with a copy of the settings file, never by breaking the real one).
 Commit proposal: 🐛 fix(settings): a broken or unread settings.json is never overwritten with defaults (SPAI-092)
+
+## Log
+- 2026-12-10 19:58 (spai) done: ed533bb (382e7ab), bash tools/check.sh exit 0, arch from main ok, install ok, herdr status [], reviewer Approve
