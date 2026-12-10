@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief: tools/check.sh runs the tests without the hook's GIT_* variables"
 timestamp: 2026-12-10 19:13:44
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, gate]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra: tools/check.sh spustí testy bez GIT_* proměnných hooku"
+done_evidence: "629321b, gate plain 0 and with bogus GIT_* 0 (main: 1), arch ok"
 ---
 
 # SPAI-157: Coder brief: tools/check.sh runs the tests without the hook's GIT_* variables
 
-. Coder brief: tools/check.sh runs the tests without the hook's GIT_* variables @velin-herdr :agent:coder:gate:
+x Coder brief: tools/check.sh runs the tests without the hook's GIT_* variables @velin-herdr :agent:coder:gate:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/check-gitenv
 ALLOWED_PATHS: tools/check.sh (listed in .claude/allow-gate by the orchestrator)
@@ -32,3 +33,7 @@ Steps:
 
 Report: the output of step 1, the diff, both GATE runs, and anything you could not do.
 Commit proposal: 🐛 fix(gate): check.sh runs the tests without the commit hook's GIT_* variables
+
+## Log
+- 2026-12-10 19:24 (claude-code) Reviewer skipped (2-line gate change, no new logic). Red: on main GIT_DIR=.claude/tmp/nogit GIT_INDEX_FILE=.claude/tmp/noindex bash tools/check.sh exits 1; branch exits 0 both plain and with them.
+- 2026-12-10 19:24 (spai) done: 629321b, gate plain 0 and with bogus GIT_* 0 (main: 1), arch ok
