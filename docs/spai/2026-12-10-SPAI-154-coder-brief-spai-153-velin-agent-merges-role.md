@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key"
 timestamp: 2026-12-10 16:09:57
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, roles]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key"
+done_evidence: "8a06c3a (4e27697), bash tools/check.sh exit 0, arch from main ok, red verified on main, reviewer Approve"
 ---
 
 # SPAI-154: Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key
 
-. Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key @velin-herdr :agent:coder:roles:
+x Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key @velin-herdr :agent:coder:roles:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-153
 ALLOWED_PATHS: agent/project-layer.mjs, tools/role-merge.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -42,3 +43,6 @@ Commit proposal: 🐛 fix(agent): role layers merge maps key by key like Velín 
 ## Původní znění
 
 Coder brief SPAI-153: velin-agent merges role layers like Velín, maps key by key
+
+## Log
+- 2026-12-10 16:15 (spai) done: 8a06c3a (4e27697), bash tools/check.sh exit 0, arch from main ok, red verified on main, reviewer Approve
