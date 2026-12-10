@@ -2,21 +2,22 @@
 type: Todo
 title: "Coder brief SPAI-139 (v2): Obnovit v roli button relaunches a restored agent in its role"
 timestamp: 2026-12-10 12:53:41
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, security]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis pro SPAI-139 (v2): Tlačítko Obnovit v roli znovu spustí agenta v jeho roli"
+done_evidence: "809aa11 (a49316f), bash tools/check.sh exit 0, arch from main ok, probes: restore relaunched a shell as launch tester, refused a live agent, --resume in argv; reviewer Approve"
 ---
 
 # SPAI-141: Coder brief SPAI-139 (v2): Obnovit v roli button relaunches a restored agent in its role
 
-. Coder brief SPAI-139 (v2): Obnovit v roli button relaunches a restored agent in its role !high @velin-herdr :agent:coder:security:
+x Coder brief SPAI-139 (v2): Obnovit v roli button relaunches a restored agent in its role !high @velin-herdr :agent:coder:security:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-139
 ALLOWED_PATHS: agent/velin-agent.mjs, agent/restore.mjs (new), mods/velin-sessions/main.js, mods/velin-sessions/features/restore/ (new), tools/restore.test.mjs (new), README.md (one line), tools/arch-exceptions.txt (only to lower a limit)
@@ -41,3 +42,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, how the row decides to show the button, and what you could not verify (the orchestrator checks the button and a real relaunch live).
 Commit proposal: 🔒 fix(agent): Obnovit v roli relaunches a restored agent in its role (SPAI-139)
+
+## Log
+- 2026-12-10 13:27 (spai) done: 809aa11 (a49316f), bash tools/check.sh exit 0, arch from main ok, probes: restore relaunched a shell as launch tester, refused a live agent, --resume in argv; reviewer Approve
