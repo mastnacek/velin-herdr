@@ -33,6 +33,9 @@ for (const role of ["", "orchestrator"]) {
   assert.match(edit("tools/arch.test.mjs", 1, role), /coder/, "gate file");
   assert.match(edit(".claude/hooks/repo-guard.mjs", 1, role), /coder/, "guard file");
   assert.match(edit(".githooks/pre-commit", 1, role), /coder/, "git hook");
+  assert.match(edit("agent/bundled/roles/.claude/hooks/reviewer-guard.sh", 1, role), /coder/, "nested hooks folder");
+  assert.match(edit("tools/arch-exceptions.txt", 1, role), /coder/, "arch exceptions");
+  assert.match(edit("tools/repo-guard.test.mjs", 1, role), /coder/, "any test file");
   assert.match(edit(`${root}/.claude/worktrees/t/mods/a.js`, 1, role), /coder/, "worktree");
 }
 assert.equal(edit("mods/x.js", 1, "coder"), "", "coder is not affected");

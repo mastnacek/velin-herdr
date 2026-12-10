@@ -55,7 +55,8 @@ const checks = {
       e.old_string.split("\n").length <= 5 && e.new_string.split("\n").length <= 5;
     const edits = tool === "Edit" ? [input] : tool === "MultiEdit" && Array.isArray(input.edits) && input.edits.length ? input.edits : null;
     const low = rel.toLowerCase();
-    const guarded = low === "tools/check.sh" || low === "tools/arch.test.mjs" || /^\.(githooks|claude\/hooks)\//.test(low) ||
+    const guarded = low === "tools/check.sh" || low === "tools/arch-exceptions.txt" || /^tools\/[^/]*\.test\.mjs$/.test(low) ||
+      low.startsWith(".githooks/") || /(^|\/)\.claude\/hooks\//.test(low) ||
       /\.claude[\\/]+worktrees[\\/]/i.test(input.file_path ?? "");
     if (edits?.every(small) && !guarded) return;
     deny(`Do not edit code yourself (${rel}). Small edits only (at most 5 lines, no worktree, no gate or guard file): ` +
