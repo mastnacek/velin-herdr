@@ -2,21 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-139: an agent restored after a reboot comes back in its role through velin-agent launch"
 timestamp: 2026-12-10 12:42:17
-status: todo
+status: cancelled
 source: claude-code
 tags: [agent, coder, security]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'z'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-139: agent obnovený po restartu se vrací do své role prostřednictvím spuštění velin-agent"
 ---
 
 # SPAI-140: Coder brief SPAI-139: an agent restored after a reboot comes back in its role through velin-agent launch
 
-. Coder brief SPAI-139: an agent restored after a reboot comes back in its role through velin-agent launch !high @velin-herdr :agent:coder:security:
+z Coder brief SPAI-139: an agent restored after a reboot comes back in its role through velin-agent launch !high @velin-herdr :agent:coder:security:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-139
 ALLOWED_PATHS: agent/velin-agent.mjs, agent/resume.mjs (new), tools/resume.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -34,3 +34,6 @@ Steps:
 
 Report: where the OSC 7577 format is documented (quote), the red output of step 2, the diff summary, the green test and GATE output, how and when the resume command is registered, and what you could not verify (the live reboot check is the orchestrator's).
 Commit proposal: 🔒 fix(agent): a restored agent comes back in its role through launch --resume (SPAI-139)
+
+## Log
+- 2026-12-10 12:50 (claude-code) Replaced by brief v2 (user decision 2026-12-10): OSC 7577 is undocumented (coder-139 stopped after step 1 as told; hc --help, --skill, schema, herdr.dev checked); use a button that relaunches through hc send.
