@@ -9,8 +9,8 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState } from "gpui-base";
-import { theme, run, props, closeOverlay, exec, home, pickFiles, checking } from "herdr";
-import { settings, save, file, PLACES, OPACITY } from "./shared/settings.js";
+import { theme, run, props, closeOverlay, exec, home, pickFiles, checking, shared } from "herdr";
+import { settings, save, file, ERROR_KEY, PLACES, OPACITY } from "./shared/settings.js";
 import { AUTO, CYCLE, LABEL, choice, choose, slotNow } from "./shared/theme.js";
 import { section, row, toggle, choices, button } from "./shared/ui.js";
 
@@ -34,6 +34,7 @@ export default class Settings extends View {
     this.lat = InputState.new({ placeholder: "zeměpisná šířka", value: String(s.lat) });
     this.lon = InputState.new({ placeholder: "zeměpisná délka", value: String(s.lon) });
     const own = (_e, cx) => {
+      if (!this.lat.value().trim() || !this.lon.value().trim()) return; // empty would be Number("") = 0
       const lat = Number(this.lat.value().replace(",", "."));
       const lon = Number(this.lon.value().replace(",", "."));
       if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
@@ -131,6 +132,7 @@ export default class Settings extends View {
   render() {
     const t = theme();
     const s = settings();
+    const bad = shared(ERROR_KEY);
     const close = () => closeOverlay(props()?.overlay);
     return v_flex().id("root").size_full().bg(t.popover ?? t.background).text_color(t.foreground)
       .child(h_flex().flex_none().h(44).px(16).items_center().border_b(1).border_color(t.border)
@@ -139,6 +141,8 @@ export default class Settings extends View {
           .text_color(t.muted).hover((st) => st.bg(t.hover).text_color(t.foreground)).tooltip("Zavřít (Esc)")
           .on_click(close).child(svg("mods/workspace-chrome/x.svg").size(13))))
       .child(v_flex().id("body").flex_1().min_h(0).overflow_y_scrollbar().px(16).pb(12)
+        .when(Boolean(bad), (el) => el.child(div().flex_none().mt(10).text_size(12).font_semibold().text_color(t.velin_err ?? t.blocked)
+          .child(`settings.json nejde přečíst (${bad}): oprav soubor ručně, jinak se změna neuloží`)))
         .child(this.look(t, s))
         .child(this.robot(t, s))
         .child(this.approval(t, s))
