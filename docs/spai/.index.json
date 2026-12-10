@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 16:53:47",
+  "lastUpdated": "2026-12-10 17:06:42",
   "lastId": "SPAI-156",
   "records": [
     {
@@ -1323,8 +1323,8 @@
       "id": "SPAI-082",
       "title": "Reviewer and tester load local settings and prompts a coder left in the worktree",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:30",
       "tags": [
         "review",
@@ -2545,8 +2545,8 @@
       "id": "SPAI-156",
       "title": "Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 16:53:47",
       "tags": [
         "agent",

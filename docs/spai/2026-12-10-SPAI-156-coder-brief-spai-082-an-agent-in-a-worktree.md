@@ -2,21 +2,22 @@
 type: Todo
 title: "Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry"
 timestamp: 2026-12-10 16:53:47
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, security]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-082: agent ve worktree ignoruje lokální nastavení a lokální prompty, které může worktree obsahovat"
+done_evidence: "38ca3ce (1d8f267), bash tools/check.sh exit 0, arch from main ok, probes: main root and subfolder no flag, worktree user,project; reviewer approved after the env fix"
 ---
 
 # SPAI-156: Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry
 
-. Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry !high @velin-herdr :agent:coder:security:
+x Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry !high @velin-herdr :agent:coder:security:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-082
 ALLOWED_PATHS: agent/velin-agent.mjs, agent/project-layer.mjs, tools/worktree-launch.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -40,3 +41,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, and anything you could not do (the orchestrator checks a real reviewer start).
 Commit proposal: 🔒 fix(agent): an agent in a worktree loads no local settings or local prompt from it (SPAI-082)
+
+## Log
+- 2026-12-10 17:06 (spai) done: 38ca3ce (1d8f267), bash tools/check.sh exit 0, arch from main ok, probes: main root and subfolder no flag, worktree user,project; reviewer approved after the env fix
