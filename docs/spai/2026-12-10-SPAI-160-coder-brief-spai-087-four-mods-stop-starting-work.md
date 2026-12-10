@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-087: four mods stop starting work from render, and the gate catches it"
 timestamp: 2026-12-10 21:43:20
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, mods, gate]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro SPAI-087: čtyři modifikace zastavují zahájení práce z renderu a brána to zachytí"
+done_evidence: "6424595 (34bd68d), bash tools/check.sh exit 0, arch from main ok, R7 red on main (4 mods) and clean on the branch, install ok, herdr status [], reviewer Approve"
 ---
 
 # SPAI-160: Coder brief SPAI-087: four mods stop starting work from render, and the gate catches it
 
-. Coder brief SPAI-087: four mods stop starting work from render, and the gate catches it @velin-herdr :agent:coder:mods:gate:
+x Coder brief SPAI-087: four mods stop starting work from render, and the gate catches it @velin-herdr :agent:coder:mods:gate:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-087
 ALLOWED_PATHS: mods/velin-side/main.js, mods/velin-sessions/main.js, mods/velin-pane/main.js, mods/velin-projects/main.js, tools/arch.test.mjs (listed in .claude/allow-gate by the orchestrator), tools/arch-render.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -38,3 +39,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary per file, the green tests and GATE output, what R7 cannot see, and what you could not verify (the orchestrator checks the side panel, git chip and Nastavení change live).
 Commit proposal: 🐛 fix(mods): no work started from render; arch rule R7 catches it (SPAI-087)
+
+## Log
+- 2026-12-10 21:51 (spai) done: 6424595 (34bd68d), bash tools/check.sh exit 0, arch from main ok, R7 red on main (4 mods) and clean on the branch, install ok, herdr status [], reviewer Approve

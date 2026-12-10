@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 21:43:20",
+  "lastUpdated": "2026-12-10 21:51:33",
   "lastId": "SPAI-160",
   "records": [
     {
@@ -1406,8 +1406,8 @@
       "id": "SPAI-087",
       "title": "Four mods start reads with cx.spawn in render, which never runs; add an arch rule",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:48",
       "tags": [
         "review",
@@ -2610,8 +2610,8 @@
       "id": "SPAI-160",
       "title": "Coder brief SPAI-087: four mods stop starting work from render, and the gate catches it",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 21:43:20",
       "tags": [
         "agent",
