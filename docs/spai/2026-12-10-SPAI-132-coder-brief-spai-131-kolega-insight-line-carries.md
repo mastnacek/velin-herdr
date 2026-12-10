@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-131: kolega INSIGHT line carries the command to read its record"
 timestamp: 2026-12-10 07:46:04
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, kolega]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Coder brief SPAI-131: kolega INSIGHT line nese příkaz ke čtení svého záznamu"
+done_evidence: "a1df7e4 (c853839), bash tools/check.sh exit 0, arch from main ok, red verified, reviewer Approve"
 ---
 
 # SPAI-132: Coder brief SPAI-131: kolega INSIGHT line carries the command to read its record
 
-. Coder brief SPAI-131: kolega INSIGHT line carries the command to read its record @velin-herdr :agent:coder:kolega:
+x Coder brief SPAI-131: kolega INSIGHT line carries the command to read its record @velin-herdr :agent:coder:kolega:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-131
 ALLOWED_PATHS: agent/kolega-watch.mjs, agent/insight-line.mjs (new), tools/insight-line.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -32,3 +33,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, and what you could not verify (the live line is checked by the orchestrator on the next insight).
 Commit proposal: ✨ feat(kolega): INSIGHT line carries the spai show command of its record (SPAI-131)
+
+## Log
+- 2026-12-10 08:11 (spai) done: a1df7e4 (c853839), bash tools/check.sh exit 0, arch from main ok, red verified, reviewer Approve
