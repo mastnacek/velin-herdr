@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 15:37:16",
-  "lastId": "SPAI-149",
+  "lastUpdated": "2026-12-10 15:39:42",
+  "lastId": "SPAI-150",
   "records": [
     {
       "id": "SPAI-001",
@@ -2443,6 +2443,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-149-project-roles-layer-report-a-bad-file-at-launch.md"
+    },
+    {
+      "id": "SPAI-150",
+      "title": "no-shell-edit allows inline node/python writes into .claude/tmp",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 15:39:42",
+      "tags": [
+        "hooks"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-150-no-shell-edit-allows-inline-nodepython-writes-into.md"
     }
   ]
 }
