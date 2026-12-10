@@ -1,6 +1,6 @@
 {
   "place": "none",
   "title": "Velín · předpověď počasí",
-  "overlay": { "width": 380, "height": 360 },
+  "overlay": { "width": 380, "height": 420 },
   "palette": [{ "title": "Předpověď počasí", "command": "mod.open", "args": { "name": "velin-weather" }, "words": "pocasi predpoved weather yr" }]
 }
