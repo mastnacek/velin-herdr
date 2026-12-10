@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 19:58:47",
-  "lastId": "SPAI-158",
+  "lastUpdated": "2026-12-10 21:24:01",
+  "lastId": "SPAI-159",
   "records": [
     {
       "id": "SPAI-001",
@@ -2589,6 +2589,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-158-coder-brief-spai-092-a-broken-or-unread.md"
+    },
+    {
+      "id": "SPAI-159",
+      "title": "Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 21:24:01",
+      "tags": [
+        "agent",
+        "coder",
+        "kanban"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-159-coder-brief-spai-088-kanban-finds-the-project-root.md"
     }
   ]
 }
