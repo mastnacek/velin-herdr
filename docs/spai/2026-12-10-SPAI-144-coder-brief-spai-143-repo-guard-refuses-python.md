@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-143: repo-guard refuses python reading its program from stdin for coder and tester"
 timestamp: 2026-12-10 13:41:43
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, hooks]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis pro SPAI-143: repo-guard odmítá čtení python programu ze stdin pro coder a tester"
+done_evidence: "1bddc6a (dda48db), bash tools/check.sh exit 0, arch from main ok, 12-command probe table as expected, reviewer Approve"
 ---
 
 # SPAI-144: Coder brief SPAI-143: repo-guard refuses python reading its program from stdin for coder and tester
 
-. Coder brief SPAI-143: repo-guard refuses python reading its program from stdin for coder and tester @velin-herdr :agent:coder:hooks:
+x Coder brief SPAI-143: repo-guard refuses python reading its program from stdin for coder and tester @velin-herdr :agent:coder:hooks:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-143
 ALLOWED_PATHS: .claude/hooks/repo-guard.mjs, .claude/settings.json (both listed in .claude/allow-gate by the orchestrator), tools/repo-guard-python.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -37,3 +38,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, the cases you judged ambiguous, and anything you could not do.
 Commit proposal: 🐛 fix(repo-guard): refuse python reading its program from stdin for coder and tester (SPAI-143)
+
+## Log
+- 2026-12-10 13:48 (spai) done: 1bddc6a (dda48db), bash tools/check.sh exit 0, arch from main ok, 12-command probe table as expected, reviewer Approve
