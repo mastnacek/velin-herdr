@@ -4,6 +4,7 @@
 // The theme choice stays in shared "velin.theme" (mods/velin-projects/theme.js).
 
 import { appHome, readTextFile, writeTextFile, shared, setShared } from "herdr";
+import { DEFAULTS, parseFile, nextSettings } from "./settings-model.js";
 
 export const KEY = "velin.settings";
 
@@ -18,18 +19,8 @@ export const PLACES = {
 
 export const OPACITY = [0.6, 0.7, 0.78, 0.85, 0.92, 1];
 
-export const DEFAULTS = {
-  wallpaper: false, // the theme's wallpaper under the window
-  terminalOpacity: 0.78, // with the wallpaper: how much the theme's background covers it behind the terminal
-  robot: true, // smooth robot (frame timer)
-  robotSleep: 5, // minutes of quiet before the robot falls asleep (0 = never)
-  avatars: "robot", // figure set of the session list: "robot" | "meiji" (a role without a figure in the set keeps its robot)
-  focusOnApproval: true, // show the terminal of an agent or the orchestrator that waits for approval
-  place: "praha",
-  lat: 50.08,
-  lon: 14.42,
-  spai: "", // the spai program; empty = from PATH
-};
+export { DEFAULTS };
+export const ERROR_KEY = "velin.settings.error"; // why the file is not read ("" = fine), shown by the dialog
 
 export const file = () => `${appHome()}/velin/settings.json`;
 
@@ -50,24 +41,33 @@ export function location(s = settings()) {
 export async function load() {
   let text = null;
   try { text = await readTextFile(file()); } catch {}
-  if (!text) return;
-  try {
-    const saved = JSON.parse(text);
-    if (JSON.stringify(saved) !== JSON.stringify(shared(KEY))) setShared(KEY, saved);
-  } catch {}
+  const { saved, error } = parseFile(text);
+  setError(error);
+  if (text && !error && JSON.stringify(saved) !== JSON.stringify(shared(KEY))) setShared(KEY, saved);
 }
 
-/** Changes some settings: shown at once, then written to the file (a stale file is read again once). */
-export async function save(patch) {
-  const next = { ...settings(), ...patch };
-  setShared(KEY, next);
-  const text = `${JSON.stringify(next, null, 2)}\n`;
+const setError = (e) => { if ((shared(ERROR_KEY) ?? "") !== (e ?? "")) setShared(ERROR_KEY, e ?? ""); };
+
+let queue = Promise.resolve(); // saves run one after another, so a later one never loses to an earlier one
+
+async function write(patch) {
   for (let i = 0; i < 2; i++) {
     let old = null;
     try { old = await readTextFile(file()); } catch {}
-    try { await writeTextFile(file(), text, old); return true; } catch {}
+    const { next, error } = nextSettings(old, patch);
+    setError(error);
+    if (error) return false; // an unreadable file is left alone
+    try { await writeTextFile(file(), `${JSON.stringify(next, null, 2)}\n`, old); return true; } catch {}
   }
   return false;
+}
+
+/** Changes some settings: shown at once, then written on top of the file as it is now (a stale file is read again once). */
+export function save(patch) {
+  setShared(KEY, { ...settings(), ...patch });
+  const done = queue.then(() => write(patch));
+  queue = done.catch(() => {});
+  return done;
 }
 
 /** a theme colour, a little transparent while the wallpaper is on (bars and panels let it through) */
