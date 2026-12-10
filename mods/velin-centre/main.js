@@ -43,7 +43,7 @@ export default class Centre extends View {
       .children([...TABS.map((tab) => {
         const active = tab.id === shown;
         return h_flex().id(`tab-${tab.id}`).flex_none().h(28).px(10).gap(6).items_center().rounded(6)
-          .border(1).border_color(active ? t.border : t.chrome).bg(glass(active ? t.surface : t.chrome))
+          .border(1).border_color(active ? t.accent : t.chrome).bg(glass(active ? t.surface : t.chrome))
           .when(active, (el) => el.font_semibold())
           .text_color(active ? t.foreground : t.muted)
           .when(!active, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover).text_color(t.foreground))

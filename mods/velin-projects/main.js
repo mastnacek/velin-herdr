@@ -74,7 +74,7 @@ export default class Projects extends View {
         return h_flex().id(`p-${s.id}`).flex_none().max_w(220).h(28).px(10).gap(6).items_center().rounded(6)
           .cursor_pointer()
           .bg(active ? t.surface : t.chrome)
-          .border(1).border_color(active ? t.border : t.chrome)
+          .border(1).border_color(active ? t.accent : t.chrome)
           .text_color(active ? t.foreground : t.muted)
           .hover((st) => st.bg(active ? t.surface : t.hover))
           .on_click(() => run("space.select", { id: s.id }))
