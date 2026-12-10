@@ -101,17 +101,20 @@ const checks = {
   },
   // Coder and tester may not edit repo files or .claude/allow-gate through the shell (that skips gate-files and the others).
   // shortcut: text matching, not a shell parser; a ">" inside a quoted string counts as a redirect, node -e / python -c
-  // with a write is allowed only when every quoted path-like string is in .claude/tmp or outside the repo (a variable target is denied).
-  // Upgrade only if it blocks real work.
+  // with a write is allowed only when the first argument of every write call is one quoted literal in .claude/tmp or outside
+  // the repo (variables, expressions, templates are denied). Upgrade only if it blocks real work.
   "no-shell-edit"(input, cwd) {
     if (role !== "coder" && role !== "tester") return;
     const cmd = input.command ?? "";
     const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
     const outside = (target) => {
       const t = target.replace(/^["']|["']$/g, "").replaceAll("\\", "/");
-      if (!t.trim() ||/^(\/dev\/null|nul|\$null|&\d+)$/i.test(t) || t.includes(".claude/tmp/")) return true;
-      if (/[$%]/.test(t) || !/^([A-Za-z]:)?\//.test(t)) return false;
-      const rel = path.relative(path.resolve(root), path.resolve(t));
+      if (!t.trim() || /^(\/dev\/null|nul|\$null|&\d+)$/i.test(t)) return true;
+      if (/[$%]/.test(t)) return t.includes(".claude/tmp/") && !t.includes("..");
+      // normalized first, so ".." cannot climb out of .claude/tmp
+      const abs = path.resolve(root, t);
+      if (abs.replaceAll("\\", "/").includes("/.claude/tmp/")) return true;
+      const rel = path.relative(path.resolve(root), abs);
       return rel.startsWith("..") || path.isAbsolute(rel);
     };
     // scan = cmd without here-doc bodies and quoted contents (a ">" or "sed -i" inside a string is data), except a quoted
@@ -141,12 +144,26 @@ const checks = {
       const target = named >= 0 ? t[named + 1] : t.find((x) => !x.startsWith("-"));
       if (target) targets.push(target);
     }
-    // inline code that writes is fine when it has quoted path literals and all of them are outside the repo or in .claude/tmp
-    const code = /\s(?:-e|--eval|-p|--print|-c)\s+(["'])([\s\S]*)\1/.exec(cmd)?.[2] ?? "";
-    const paths = [...code.matchAll(/(["'])((?:(?!\1)[^\n])*)\1/g)].map((m) => m[2]).filter((s) => /[\\/]|\.\w+$/.test(s));
-    const inline = (/\bnode(?:js)?(?:\s+-\S+)*\s+(?:-e|--eval|-p|--print)\b/.test(cmd) && /writeFile|appendFile|createWriteStream|writeSync/.test(cmd) ||
-      /\bpython3?\s+-c\b/.test(cmd) && /open\([^)]*,\s*['"][wa]|write_text|write_bytes/.test(cmd)) &&
-      (!paths.length || !paths.every(outside));
+    // inline code that writes is fine when the first argument of every write call is one quoted literal that passes outside()
+    const code = /\s(?:-e|--eval|-p|--print|-c)\s+(["'])([\s\S]*)\1/.exec(cmd)?.[2] || cmd;
+    // "(" + one quoted literal + "," or ")" right at position `at`; true when that literal is a safe target
+    const literalArg = (at) => {
+      const re = /\s*\(\s*(["'])((?:(?!\1)[^\n])*)\1\s*[,)]/y;
+      re.lastIndex = at;
+      const m = re.exec(code);
+      return !!m && outside(m[2]);
+    };
+    const nodeWrites = [...code.matchAll(/\b(?:writeFileSync|writeFile|appendFileSync|appendFile|createWriteStream|writeSync)\b/g)];
+    const pyWrites = [...code.matchAll(/\bopen(?=\([^)]*,\s*['"][wa])|\bwrite_(?:text|bytes)\b/g)];
+    // pathlib: only Path('literal').write_text(...) is understood
+    const pathLiteral = (at) => {
+      const m = /Path\(\s*(["'])((?:(?!\1)[^\n])*)\1\s*\)\.$/.exec(code.slice(0, at));
+      return !!m && outside(m[2]);
+    };
+    const inline = /\bnode(?:js)?(?:\s+-\S+)*\s+(?:-e|--eval|-p|--print)\b/.test(cmd) &&
+        !nodeWrites.every((w) => literalArg(w.index + w[0].length)) ||
+      /\bpython3?\s+-c\b/.test(cmd) &&
+        !pyWrites.every((w) => w[0] === "open" ? literalArg(w.index + 4) : pathLiteral(w.index));
     if (/allow-gate/i.test(cmd) || /\b(?:sed|perl)\b[^;&|\n]*\s(?:-[a-z]*i[a-z]*|--in-place)(?![\w-])/.test(scan) ||
       inline || targets.some((t) => !outside(t))) {
       deny("no-shell-edit: do not edit repo files or .claude/allow-gate through the shell; edit with the Edit/Write tools, put outputs in .claude/tmp.");

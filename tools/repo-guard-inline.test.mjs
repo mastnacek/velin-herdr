@@ -25,6 +25,14 @@ const denied = [
   `node -e "require('fs').writeFileSync(p,'x')"`,
   `node -e "require('fs').writeFileSync('.claude/tmp/a','x');require('fs').appendFileSync('shared/b.js','x')"`,
   `python -c "open('mods/x.js','w').write('a')"`,
+  // review bypasses: only the first argument of a write call counts, and it must be one quoted literal
+  `node -e "require('fs').writeFileSync(process.argv[1],'/tmp/a.txt')" mods/x.js`, // A
+  `node -e "const d='mods';require('fs').writeFileSync(d+'/x.js','x')"`, // B
+  `python -c "d='mods';open(d+'/x.js','w').write('a')"`, // C
+  "node -e \"require('fs').writeFileSync(`mods/${1}.js`,'/tmp/a.txt')\"", // D
+  `node -e "require('fs').writeFileSync('.claude/tmp/../../mods/x.js','x')"`, // E
+  `node -e "const w=require('fs').writeFileSync;w('mods/x.js','x')"`,
+  `echo x > .claude/tmp/../mods/x.js`, // redirect climbing out of .claude/tmp
 ];
 for (const tool of ["Bash", "PowerShell"]) {
   for (const c of allowed) assert.equal(run(tool, c), "", `${tool} allow: ${c}`);
