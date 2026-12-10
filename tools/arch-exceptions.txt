@@ -5,7 +5,6 @@ mods/velin-agents/model/form.js R5=7  # PALETTE is Velín's RoleForm palette: th
 agent/velin-agent.mjs R1=723  # existing, to split later
 agent/velin-agent.mjs R2=12  # existing, to split later
 agent/kolega-watch.mjs R2=4  # existing, to split later
-mods/velin-sessions/main.js R1=401  # existing, to split later
 mods/velin-agents/main.js R2=13  # existing, to split later
 mods/velin-agents/model/form.js R2=4  # existing, to split later
 mods/velin-centre/main.js R2=1  # existing, to split later

@@ -37,7 +37,10 @@ export default class VelinPane extends View {
     this.readGit(cx, true);
     // the SPAI task of the agent: a new label is picked up within a second, the record reloaded every 15 s
     this.tasks = new TaskCache();
-    cx.timer.every(1000, (cx) => this.readTask(cx, false));
+    cx.timer.every(1000, (cx) => {
+      if (this.forceGit) { this.forceGit = false; this.readGit(cx, true); } // render noted that a turn ended
+      this.readTask(cx, false);
+    });
     cx.timer.every(15000, (cx) => this.readTask(cx, true));
     this.readTask(cx, true);
   }
@@ -84,7 +87,7 @@ export default class VelinPane extends View {
       .child(label);
   }
 
-  render(cx) {
+  render() {
     const t = theme();
     const p = this.me();
     if (!p) return div();
@@ -94,7 +97,7 @@ export default class VelinPane extends View {
     const pic = icon(p.program, 14, t.muted);
     const isAgent = Boolean(p.status);
     if (p.status !== this.lastStatus) { // a turn ended or the pane changed: the tree may have changed
-      if (this.lastStatus !== undefined && !checking()) this.readGit(cx, true);
+      if (this.lastStatus !== undefined) this.forceGit = true; // read by the timer in init (a spawn in render does not run)
       this.lastStatus = p.status;
     }
     const g = this.git.get(p.cwd);

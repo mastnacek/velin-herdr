@@ -46,7 +46,11 @@ export default class Side extends View {
       }
     });
     cx.timer.every(FALLBACK_PERIOD, (cx) => this.readAll(cx));
-    cx.timer.every(1000, (cx) => cx.notify()); // the actions' ages, the limits' resets
+    cx.timer.every(1000, (cx) => { // the actions' ages, the limits' resets; a newly shown agent is read (render only shows it)
+      const address = this.shownAgent()?.address;
+      if (address !== this.shown) { this.shown = address; this.readAll(cx); }
+      cx.notify();
+    });
     this.readAll(cx);
   }
 
@@ -79,10 +83,9 @@ export default class Side extends View {
     return shownAgent(agents(), focused(), spaces());
   }
 
-  render(cx) {
+  render() {
     const t = theme();
     const agent = this.shownAgent();
-    if (agent && this.shown !== agent.address && !checking()) { this.shown = agent.address; this.readAll(cx); }
     const sess = agent ? this.sessions?.get(agent.address) : null;
     const line = agent ? this.data.status[agent.address] : null;
     // the transcript is the source; the statusline (when installed, same session) adds limits and exact cost

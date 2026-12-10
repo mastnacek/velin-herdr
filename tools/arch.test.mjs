@@ -61,6 +61,68 @@ function imports(code) {
   return found;
 }
 
+const skipString = (code, i) => {
+  let j = i + 1;
+  while (j < code.length && code[j] !== code[i]) j += code[j] === "\\" ? 2 : 1;
+  return j;
+};
+
+// Index of the bracket closing the one at `open`; with `stop`, the end of an expression (first , or ; at depth 0, or an extra close).
+function closing(code, open, stop = false) {
+  let depth = 0;
+  for (let i = open; i < code.length; i++) {
+    const c = code[i];
+    if (c === '"' || c === "'" || c === "`") i = skipString(code, i);
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c) && --depth === (stop ? -1 : 0)) return i;
+    else if (stop && depth === 0 && (c === "," || c === ";")) return i;
+  }
+  return code.length;
+}
+
+// R7: render must not start work with its own cx (Herdr never runs a spawn or timer made in render); handlers with their own cx are fine.
+// shortcut: text-based. Sees cx.spawn/cx.timer in render and a call this.m(..cx..) to a method of the same file that spawns with its
+// parameter; not a helper that passes cx on again, a helper in another file, an alias (const c = cx) or a regex literal with quotes.
+function renderSpawns(source) {
+  let code = source; // the same text with the inside of every string blanked
+  for (let i = 0; i < code.length; i++) {
+    if (!['"', "'", "`"].includes(code[i])) continue;
+    const j = skipString(code, i);
+    code = code.slice(0, i + 1) + code.slice(i + 1, j).replace(/[^\n]/g, " ") + code.slice(j);
+    i = j;
+  }
+  const found = [];
+  const methods = [...code.matchAll(/^ {2}(?!(?:for|if|while|switch|catch)\b)(\w+)\s*\(([\w\s,]*)\)\s*\{/gm)].map((m) => {
+    const open = m.index + m[0].length - 1;
+    return { name: m[1], params: m[2].split(",").map((p) => p.trim()), open, end: closing(code, open) };
+  });
+  const spawning = new Map(); // method -> true when it spawns with one of its parameters
+  for (const m of methods) {
+    const body = code.slice(m.open, m.end);
+    if (m.params.some((p) => p && new RegExp(`\\b${p}\\.(spawn|timer)\\b`).test(body))) spawning.set(m.name, true);
+  }
+  for (const m of methods.filter((x) => x.name === "render" && x.params[0])) {
+    const cx = m.params[0];
+    const body = code.slice(m.open, m.end);
+    const own = new RegExp(`\\b${cx}\\b`);
+    const shadowed = []; // arrow functions that take their own cx
+    for (const a of body.matchAll(/(?:\(([^()]*)\)|\b(\w+))\s*=>\s*/g)) {
+      if (!own.test(a[1] ?? a[2])) continue;
+      const at = a.index + a[0].length;
+      shadowed.push([a.index, body[at] === "{" ? closing(body, at) : closing(body, at, true)]);
+    }
+    const hit = (index, what) => {
+      if (!shadowed.some(([from, to]) => index >= from && index <= to)) found.push({ index: m.open + index, what });
+    };
+    for (const s of body.matchAll(new RegExp(`\\b${cx}\\.(spawn|timer)\\b`, "g"))) hit(s.index, `${cx}.${s[1]} in render`);
+    for (const c of body.matchAll(/\bthis\.(\w+)\(/g)) {
+      const args = body.slice(c.index + c[0].length - 1, closing(body, c.index + c[0].length - 1));
+      if (spawning.has(c[1]) && own.test(args)) hit(c.index, `this.${c[1]}(${cx}) spawns, called from render`);
+    }
+  }
+  return found;
+}
+
 export function check(root) {
   const files = [];
   for (const d of SCAN) walk(join(root, d), files);
@@ -93,6 +155,9 @@ export function check(root) {
         for (const n of imp.names.filter((x) => BASE_ONLY.includes(x))) add(path, imp.line, "R6", `${n} must come from gpui-base`);
       }
     }
+    if (parts[0] === "mods") {
+      for (const f of renderSpawns(code)) add(path, lineOf(code, f.index), "R7", f.what);
+    }
     if (parts[0] === "mods" || parts[0] === "shared") {
       code.split("\n").forEach((l, i) => {
         for (const m of l.matchAll(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_])/g)) {
@@ -114,7 +179,7 @@ export function parseExceptions(text, file = "exceptions") {
     const l = raw.replace(/#.*/, "").trim();
     if (!l) continue;
     const [path, rule, ...rest] = l.split(/\s+/);
-    const m = /^(R[1-6])=(\d+)$/.exec(rule ?? "");
+    const m = /^(R[1-7])=(\d+)$/.exec(rule ?? "");
     if (!path || !m || rest.length) throw new Error(`${file}:${i + 1}: expected '<path> <rule>=<n>  # reason'`);
     out.push({ path, rule: m[1], n: Number(m[2]), line: i + 1 });
   }
