@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp"
 timestamp: 2026-12-10 15:41:47
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, hooks]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Coder brief SPAI-150: no-shell-edit umožňuje inline zápisy node/python do .claude/tmp"
+done_evidence: "517c78c, bash tools/check.sh exit 0, arch from main ok, 13-command probe table (all repo writes denied incl. cd and .. forms), reviewer F1-F3 fixed, F4 fixed and probed"
 ---
 
 # SPAI-151: Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp
 
-. Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp @velin-herdr :agent:coder:hooks:
+x Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp @velin-herdr :agent:coder:hooks:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-150
 ALLOWED_PATHS: .claude/hooks/repo-guard.mjs (listed in .claude/allow-gate by the orchestrator), tools/repo-guard-inline.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -37,3 +38,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green tests and GATE output, and anything you could not do.
 Commit proposal: 🐛 fix(repo-guard): inline node/python writes into .claude/tmp are allowed (SPAI-150)
+
+## Log
+- 2026-12-10 15:55 (spai) done: 517c78c, bash tools/check.sh exit 0, arch from main ok, 13-command probe table (all repo writes denied incl. cd and .. forms), reviewer F1-F3 fixed, F4 fixed and probed

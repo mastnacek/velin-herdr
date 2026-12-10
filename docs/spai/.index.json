@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 15:41:47",
-  "lastId": "SPAI-151",
+  "lastUpdated": "2026-12-10 15:55:01",
+  "lastId": "SPAI-152",
   "records": [
     {
       "id": "SPAI-001",
@@ -2448,8 +2448,8 @@
       "id": "SPAI-150",
       "title": "no-shell-edit allows inline node/python writes into .claude/tmp",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 15:39:42",
       "tags": [
         "hooks"
@@ -2463,8 +2463,8 @@
       "id": "SPAI-151",
       "title": "Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 15:41:47",
       "tags": [
         "agent",
@@ -2474,6 +2474,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-151-coder-brief-spai-150-no-shell-edit-allows-inline.md"
+    },
+    {
+      "id": "SPAI-152",
+      "title": "no-shell-edit misses computed write names and other fs writers",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 15:54:58",
+      "tags": [
+        "review",
+        "hooks"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-152-no-shell-edit-misses-computed-write-names-and.md"
     }
   ]
 }
