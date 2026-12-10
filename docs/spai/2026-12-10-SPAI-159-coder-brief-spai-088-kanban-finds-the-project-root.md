@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder"
 timestamp: 2026-12-10 21:24:01
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, kanban]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis pro SPAI-088: Kanban najde kořen projektu z podsložky Windows"
+done_evidence: "2510253 (b3d0359), bash tools/check.sh exit 0, arch from main ok, install ok, herdr status [], reviewer Approve"
 ---
 
 # SPAI-159: Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder
 
-. Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder @velin-herdr :agent:coder:kanban:
+x Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder @velin-herdr :agent:coder:kanban:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-088
 ALLOWED_PATHS: mods/velin-kanban/features/board/loader.js, mods/velin-kanban/model/ (one new pure file or an existing one), tools/kanban-root.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -32,3 +33,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green test and GATE output, and what you could not verify (the orchestrator checks the board live from a subfolder terminal).
 Commit proposal: 🐛 fix(kanban): find the project root from a Windows subfolder (SPAI-088)
+
+## Log
+- 2026-12-10 21:36 (spai) done: 2510253 (b3d0359), bash tools/check.sh exit 0, arch from main ok, install ok, herdr status [], reviewer Approve

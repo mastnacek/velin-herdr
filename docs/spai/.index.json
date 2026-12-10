@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 21:24:01",
+  "lastUpdated": "2026-12-10 21:36:18",
   "lastId": "SPAI-159",
   "records": [
     {
@@ -1423,8 +1423,8 @@
       "id": "SPAI-088",
       "title": "Kanban finds no project root for a Windows cwd in a subfolder",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:52",
       "tags": [
         "review",
@@ -2594,8 +2594,8 @@
       "id": "SPAI-159",
       "title": "Coder brief SPAI-088: Kanban finds the project root from a Windows subfolder",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 21:24:01",
       "tags": [
         "agent",
