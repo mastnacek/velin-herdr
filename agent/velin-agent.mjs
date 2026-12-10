@@ -6,6 +6,7 @@
 //            else the copy in agent/bundled (installed beside this file)
 //   repo     <orchestrationRepo>/.velin/roles.json (when the bundled or user file names one)
 //   user     ~/.velin/roles.json, prompt copies ~/.velin/roles/prompts/<role>.md (user > repo > bundled)
+//   project  ~/.velin/projects/<key>/roles.json of the main checkout (project-layer.mjs), wins over all
 // velinRepo: ~/.config/herdr-app/velin/settings.json "velinRepo", else $VELIN_REPO; optional (a path without roles.json is ignored).
 //
 // Commands (one JSON line out; exit 0 = ok, 1 = {"ok":false,"error":...,"code":...}):
@@ -17,7 +18,7 @@
 //         a new session (a tab in the starter's project); a pane beside it only with --pane
 //   agent send <name> <text> | wait <name> [--until idle|approval|ended] [--timeout ms]
 //   agent read <name> [--last n] | stop <name> | end <name> | restore <name> (a recovered shell: relaunch in its role)
-//   roles show | set <role> <field> <json> | add <id> | duplicate <id> | delete <id> | default <id>
+//   roles show [--project d] | set <role> <field> <json> | add <id> | duplicate <id> | delete <id> | default <id>
 //   prompt show <role> | save <role> <file> | reset <role> | diff <role> <file>
 //   templates                          Herdr templates velin-<role> (hc run velin-coder "task")
 
@@ -30,6 +31,7 @@ import { focusTerminal, markSeen, CACHE } from "./watch-lib.mjs";
 import { waitStep } from "./wait.mjs";
 import { tabLabels, nameTab } from "./place.mjs";
 import { restoreAgent } from "./restore.mjs";
+import { merge, mainCheckout, projectLayer } from "./project-layer.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -97,25 +99,10 @@ function velinRepo() {
 const resources = () => (velinRepo() ? join(velinRepo(), "src", "main", "resources") : join(HERE, "bundled"));
 const bundledDir = () => join(resources(), "roles");
 
-/** roles merged per role and field; null removes; other top-level keys replace */
-function merge(base, over) {
-  const res = { ...base };
-  for (const [k, v] of Object.entries(over || {})) {
-    if (k === "roles") {
-      const roles = Object.fromEntries(Object.entries(base.roles || {}).map(([r, f]) => [r, { ...f }]));
-      for (const [r, fields] of Object.entries(v || {})) {
-        if (fields === null) { delete roles[r]; continue; }
-        const cur = (roles[r] ??= {});
-        for (const [f, val] of Object.entries(fields)) {
-          if (val === null) delete cur[f]; else cur[f] = val;
-        }
-      }
-      res.roles = roles;
-    } else if (v === null) delete res[k];
-    else res[k] = v;
-  }
-  return res;
-}
+// The project whose layer (<Velín folder>/projects/<key>/roles.json) wins over the user's: set by launch, argv,
+// agent start and roles show --project; none otherwise. A bad file is listed in `problems` (reported in the reply).
+let projectDir = null;
+const problems = [];
 
 function layers() {
   const bundled = readJson(join(resources(), "roles.json"));
@@ -123,12 +110,14 @@ function layers() {
   const user = readJson(USER_FILE) || {};
   const repoDir = String(user.orchestrationRepo || bundled.orchestrationRepo || "").trim();
   const repo = repoDir ? readJson(join(expand(repoDir), ".velin", "roles.json")) : null;
-  return { bundled, repo: repo || {}, user, repoDir: repoDir ? expand(repoDir) : null };
+  const mine = projectDir ? projectLayer(VELIN_HOME, projectDir) : { layer: {} };
+  if (mine.problem && !problems.includes(mine.problem)) problems.push(mine.problem);
+  return { bundled, repo: repo || {}, user, project: mine.layer, repoDir: repoDir ? expand(repoDir) : null };
 }
 
 function catalog() {
   const L = layers();
-  const merged = merge(merge(L.bundled, L.repo), L.user);
+  const merged = merge(merge(merge(L.bundled, L.repo), L.user), L.project);
   const roles = merged.roles || {};
   const ids = [...ORDER.filter((r) => r in roles), ...Object.keys(roles).filter((r) => !ORDER.includes(r))];
   return { merged, ids, L };
@@ -360,6 +349,7 @@ function agent(args) {
       try { found = s.status === 0 && JSON.parse(s.stdout).ok !== false; } catch {}
       if (!found) throw new Fail(`no SPAI record ${spaiId} in project ${project}`, "no_task");
     }
+    projectDir = mainCheckout(project || cwd);
     if (task) cwd = worktree(cwd, task);
     plan(role, cwd, model); // a bad role is refused before anything starts
     const common = ["run", "--bg", "--name", name, "--cwd", cwd, "--label", `velin.role=${role}`, "--json"];
@@ -392,7 +382,8 @@ function agent(args) {
         if (state === "blocked" || state === "ended") break;
       }
     }
-    return { ok: true, name, address, role, cwd, place: pane || "tab", sent, ...(message && !sent ? { state: state ?? "starting" } : {}) };
+    return { ok: true, name, address, role, cwd, place: pane || "tab", sent, ...(message && !sent ? { state: state ?? "starting" } : {}),
+      ...(problems.length ? { problems } : {}) };
   }
   if (cmd === "send") { hc(["send", name, args.join(" ")]); return { ok: true }; }
   if (cmd === "restore") return restoreAgent(terminal(name), { cli: ME, Fail, send: (x) => hc(["send", name, x]) });
@@ -438,6 +429,8 @@ const saveUser = (u) => writeAtomic(USER_FILE, `${JSON.stringify(u, null, 2)}\n`
 function roles(args) {
   const cmd = args.shift();
   if (!cmd) throw new Fail("roles show|set|add|duplicate|delete|default", "bad_args");
+  const where = cmd === "show" ? opt(args, "--project") : undefined;
+  if (where) projectDir = mainCheckout(resolve(expand(where)));
   const { merged, ids, L } = catalog();
   const all = merged.roles || {};
   const lower = merge(L.bundled, L.repo).roles || {};
@@ -447,10 +440,12 @@ function roles(args) {
       const source = sourceOf(id, L);
       const mine = (L.user.roles || {})[id] || {};
       const repoMine = (L.repo.roles || {})[id] || {};
+      const projMine = (L.project.roles || {})[id] || {};
       return { id, role, source, overridden: source !== "custom" && Object.keys(mine).length > 0,
-        fields: Object.fromEntries(Object.keys(role).map((f) => [f, f in mine ? "user" : f in repoMine ? "repo" : "bundled"])),
+        fields: Object.fromEntries(Object.keys(role).map((f) =>
+          [f, f in projMine ? "project" : f in mine ? "user" : f in repoMine ? "repo" : "bundled"])),
         prompt: promptApplying(id, role, L.repoDir).where, orchestrator: Boolean(role.orchestrator || id === "orchestrator") };
-    }) };
+    }), ...(problems.length ? { problems } : {}) };
   }
   const id = args.shift();
   if (!id) throw new Fail(`roles ${cmd} needs a role id`, "bad_args");
@@ -704,6 +699,7 @@ function main(argv) {
       if (!id) throw new Fail(`${cmd} <role>`, "bad_args");
       if (flag(args, "--no-kolega")) process.env.NO_KOLEGA = "1";
       if (repo) process.env.VELIN_REPO = repo; // the starter's Velín repo (the setting still wins)
+      projectDir = mainCheckout(process.cwd()); // inside the agent's worktree: its main checkout
       const p = plan(id, process.cwd(), opt(args, "--model")), resume = opt(args, "--resume");
       if (resume) p.argv.push("--resume", resume);
       if (cmd === "argv") out({ ok: true, ...p }); else if (me) hc(["label", me, `velin.role=${id}`], false); // the list badges by it

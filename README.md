@@ -74,7 +74,8 @@ Barvy (`tools/themes.mjs`) drží role Velínu (`Palette`) celé:
   které ho znovu spustí přes `velin-agent launch <role> --resume <sezení>` (role, ochrany i konverzace se vrátí).
 - **Agenti a orchestrátor.** „+“ v seznamu sezení spustí sezení role Velínu (orchestrátor, coder, tester, …)
   nebo Claude Code bez role. Role a jejich prompty jsou soubory Velínu (`~/.velin/roles.json`,
-  `~/.velin/roles/prompts/`), takže úprava na stránce Agenti platí i ve Velínu. Orchestrátor spouští pomocníky
+  `~/.velin/roles/prompts/`), takže úprava na stránce Agenti platí i ve Velínu. Vrstva projektu
+  `~/.velin/projects/<klíč>/roles.json` (hlavní checkout složky) má přednost před `~/.velin/roles.json`. Orchestrátor spouští pomocníky
   `velin-agent agent start <jméno> --role coder --worktree <úkol> --message "…"` (stejné jako `velin agent` ve Velínu):
   každý je nové sezení (záložka s normálním terminálem), panel vedle jen s `--pane right|down`. `wait`, `read`
   (z transkriptu), `send`, `stop`, `end`; konec pomocníka se orchestrátorovi napíše sám (`<hc>… exited`).
