@@ -51,6 +51,16 @@ export function mainCheckout(folder) {
   return git("rev-parse", "--show-toplevel") || resolve(folder);
 }
 
+/** settings sources for an agent in `cwd`: a worktree may carry an untracked settings.local.json, so it never loads "local" */
+export function settingSources(cwd, listed) {
+  const git = (a) => {
+    const r = spawnSync("git", ["-C", cwd, "rev-parse", a], { encoding: "utf8", windowsHide: true });
+    return r.status === 0 ? resolve(cwd, r.stdout.trim()).toLowerCase() : "";
+  };
+  if (git("--git-dir") === git("--git-common-dir")) return listed?.length ? listed : null; // a subfolder is not a worktree
+  return (listed?.length ? listed : ["user", "project", "local"]).filter((s) => s !== "local");
+}
+
 /** the layer of a local project folder: { layer } (empty when there is no file) or { layer: {}, problem } when unreadable or invalid */
 export function projectLayer(velinHome, folder) {
   const file = join(velinHome, "projects", projectKey("", resolve(folder)), "roles.json");

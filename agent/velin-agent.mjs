@@ -31,7 +31,7 @@ import { focusTerminal, markSeen, CACHE } from "./watch-lib.mjs";
 import { waitStep } from "./wait.mjs";
 import { tabLabels, nameTab } from "./place.mjs";
 import { restoreAgent } from "./restore.mjs";
-import { merge, mainCheckout, projectLayer } from "./project-layer.mjs";
+import { merge, mainCheckout, projectLayer, settingSources } from "./project-layer.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -164,7 +164,7 @@ function plan(id, cwd, modelOverride) {
   const env = {};
 
   let text = promptApplying(id, role, L.repoDir).text;
-  const local = join(cwd, "prompts", `${id}.local.md`);
+  const local = join(mainCheckout(cwd), "prompts", `${id}.local.md`); // not the worktree's: it is not in the reviewed diff
   if (isFile(local)) text += `\n\n${readText(local)}`;
   if (role.orchestrator || id === "orchestrator") text += `\n\n${readText(join(HERE, "control-prompt.md")) ?? ""}`;
   if (text.trim()) {
@@ -219,7 +219,7 @@ function plan(id, cwd, modelOverride) {
   for (const d of role.pluginDirs || []) args.push("--plugin-dir", expand(d));
   if (role.isolation === "safe") args.push("--safe-mode");
   else if (role.isolation === "restricted") args.push("--restricted");
-  if (role.settingSources?.length) args.push("--setting-sources", role.settingSources.join(","));
+  if (settingSources(cwd, role.settingSources)) args.push("--setting-sources", settingSources(cwd, role.settingSources).join(","));
   if (role.noSlashCommands) args.push("--disable-slash-commands");
   if (role.maxBudgetUsd > 0) args.push("--max-budget-usd", String(role.maxBudgetUsd));
   if (role.noPersistence) args.push("--no-session-persistence");
