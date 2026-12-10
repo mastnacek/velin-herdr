@@ -46,12 +46,20 @@ const checks = {
       deny("Keep the --message or send text on one line: velin-agent.cmd cuts it at the first newline.");
     }
   },
-  "no-code-edit"(input, cwd) {
+  // The orchestrator may make small Edits (at most 5 lines each side) of code on main; never in a worktree or in gate/guard files.
+  "no-code-edit"(input, cwd, tool) {
     if (!orchestrator) return;
     const rel = relative(input, cwd);
-    if (/^(mods|shared|agent|tools|layouts|claude|\.githooks|\.claude\/hooks)\//.test(rel)) {
-      deny(`Do not edit code yourself (${rel}): every code change goes to a coder (CLAUDE.md, Orchestrace).`);
-    }
+    if (!/^(mods|shared|agent|tools|layouts|claude|\.githooks|\.claude\/hooks)\//.test(rel)) return;
+    const small = (e) => typeof e?.old_string === "string" && typeof e?.new_string === "string" &&
+      e.old_string.split("\n").length <= 5 && e.new_string.split("\n").length <= 5;
+    const edits = tool === "Edit" ? [input] : tool === "MultiEdit" && Array.isArray(input.edits) && input.edits.length ? input.edits : null;
+    const low = rel.toLowerCase();
+    const guarded = low === "tools/check.sh" || low === "tools/arch.test.mjs" || /^\.(githooks|claude\/hooks)\//.test(low) ||
+      /\.claude[\\/]+worktrees[\\/]/i.test(input.file_path ?? "");
+    if (edits?.every(small) && !guarded) return;
+    deny(`Do not edit code yourself (${rel}). Small edits only (at most 5 lines, no worktree, no gate or guard file): ` +
+      "give this change to a coder (CLAUDE.md, Orchestrace).");
   },
   "spai-files"(input, cwd) {
     if (relative(input, cwd).toLowerCase().startsWith("docs/spai/")) deny("Do not edit docs/spai by hand: use the spai CLI.");
@@ -165,4 +173,4 @@ try {
 } catch {
   process.exit(0); // unreadable input: never block the session
 }
-checks[check](event.tool_input ?? {}, event.cwd);
+checks[check](event.tool_input ?? {}, event.cwd, event.tool_name);
