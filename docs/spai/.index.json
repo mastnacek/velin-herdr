@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 15:39:42",
-  "lastId": "SPAI-150",
+  "lastUpdated": "2026-12-10 15:41:47",
+  "lastId": "SPAI-151",
   "records": [
     {
       "id": "SPAI-001",
@@ -2458,6 +2458,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-150-no-shell-edit-allows-inline-nodepython-writes-into.md"
+    },
+    {
+      "id": "SPAI-151",
+      "title": "Coder brief SPAI-150: no-shell-edit allows inline node/python writes into .claude/tmp",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 15:41:47",
+      "tags": [
+        "agent",
+        "coder",
+        "hooks"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-151-coder-brief-spai-150-no-shell-edit-allows-inline.md"
     }
   ]
 }
