@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-09 21:19:03",
-  "lastId": "SPAI-129",
+  "lastUpdated": "2026-12-10 07:36:05",
+  "lastId": "SPAI-131",
   "records": [
     {
       "id": "SPAI-001",
@@ -2112,6 +2112,41 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-09-SPAI-129-agent-wait-timeout-hides-a-finished-report-behind.md"
+    },
+    {
+      "id": "SPAI-130",
+      "title": "agent start refuses a coder or tester brief without the required header lines",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 07:35:48",
+      "tags": [
+        "agent"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-130-agent-start-refuses-a-coder-or-tester-brief.md",
+      "steps": {
+        "done": 0,
+        "total": 3
+      }
+    },
+    {
+      "id": "SPAI-131",
+      "title": "Kolega INSIGHT line carries the command to read the record",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 07:36:05",
+      "tags": [
+        "agent",
+        "kolega"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-131-kolega-insight-line-carries-the-command-to-read.md"
     }
   ]
 }
