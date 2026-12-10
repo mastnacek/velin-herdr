@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 08:11:31",
-  "lastId": "SPAI-132",
+  "lastUpdated": "2026-12-10 08:14:01",
+  "lastId": "SPAI-134",
   "records": [
     {
       "id": "SPAI-001",
@@ -2163,6 +2163,37 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-132-coder-brief-spai-131-kolega-insight-line-carries.md"
+    },
+    {
+      "id": "SPAI-133",
+      "title": "Weather: the sidebar's 9 places, w cycles them in the popup",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 08:12:54",
+      "tags": [
+        "feature",
+        "weather"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-133-weather-the-sidebars-9-places-w-cycles-them-in-the.md"
+    },
+    {
+      "id": "SPAI-134",
+      "title": "Coder brief SPAI-133: weather places of the sidebar, w cycles them in the forecast popup",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 08:14:01",
+      "tags": [
+        "agent",
+        "coder",
+        "weather"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-134-coder-brief-spai-133-weather-places-of-the-sidebar.md"
     }
   ]
 }
