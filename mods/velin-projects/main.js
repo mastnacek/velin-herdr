@@ -57,14 +57,16 @@ export default class Projects extends View {
     // Show the chosen theme now, and let "auto" follow the sun.
     cx.spawn(async () => { await load(); apply(); });
     cx.timer.every(60000, () => { if (choice() === AUTO) apply(); });
+    // a setting changed the look (wallpaper, terminal opacity, place of the sun): show it within a second
+    cx.timer.every(1000, () => {
+      const want = JSON.stringify(look());
+      if (this.look !== undefined && this.look !== want) apply();
+      this.look = want;
+    });
   }
 
-  render(cx) {
+  render() {
     const t = theme();
-    // a setting changed the look (wallpaper, terminal opacity, place of the sun): show it at once
-    const want = JSON.stringify(look());
-    if (!checking() && this.look !== undefined && this.look !== want) cx.spawn(async () => apply());
-    this.look = want;
     const list = spaces();
     const key = paletteKey();
     return h_flex().id("root").size_full().px(8).gap(4).items_center().bg(glass(t.chrome)).border_b(1).border_color(t.border)

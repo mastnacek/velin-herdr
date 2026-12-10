@@ -87,7 +87,10 @@ export default class Sessions extends View {
     // the elapsed time ticks every second, as in Velín; not while the window is not presented
     // (it also picks up the task of a new agent within a second: timers live in init, a spawn in render does not run)
     this.tasks = new TaskCache(); // the SPAI tasks of the shown space's agents
-    cx.timer.every(1000, (cx) => { if (window()?.visible !== false) { this.refreshTasks(cx, false); cx.notify(); } });
+    cx.timer.every(1000, (cx) => {
+      if (agents().some((a) => !(a.address in this.raw))) this.readAll(cx); // a new session: its files are read once
+      if (window()?.visible !== false) { this.refreshTasks(cx, false); cx.notify(); }
+    });
     this.readAll(cx);
     // the Kolega's notes of the shown project: the badge `★ n` on its row counts the unopened ones
     this.insights = { project: "", count: 0 };
@@ -207,6 +210,7 @@ export default class Sessions extends View {
       for (const a of agents()) {
         let text = null;
         try { text = await readTextFile(`${this.dir}/${a.address}.json`); } catch {}
+        this.raw[a.address] ??= null; // tried: a session without a file is not read again every second
         if (text && text !== this.raw[a.address]) {
           try { this.status[a.address] = JSON.parse(text); this.raw[a.address] = text; changed = true; } catch {}
         }
@@ -360,7 +364,7 @@ export default class Sessions extends View {
       .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.muted).child(label));
   }
 
-  render(cx) {
+  render() {
     const t = theme();
     if (props()?.menu === "new") return this.newMenu(t);
     const space = spaces().find((s) => s.active);
@@ -371,11 +375,6 @@ export default class Sessions extends View {
     // Agents in this space's tab order; that is also agent.next/prev's order.
     const ordered = tabs.flatMap((tab) => all.filter((a) => a.tab === tab.id));
     setAgentOrder(ordered.map((a) => a.address));
-    if (!checking() && ordered.some((a) => !(a.address in this.raw)) && !this.reading) {
-      this.reading = true; // a new session: read its statusline file once
-      this.readAll(cx);
-      cx.spawn(async () => { this.reading = false; });
-    }
     this.avatar.keep(all.map((a) => a.address)); // robots of ended sessions go
 
     const helpersOf = (address, depth = 0) => depth > 3 ? [] : live
