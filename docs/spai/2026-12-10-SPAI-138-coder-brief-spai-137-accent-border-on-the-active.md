@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-137: accent border on the active project tab and the active centre tab"
 timestamp: 2026-12-10 09:42:52
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, ui]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-137: zvýrazněný okraj u aktivní karty projektu a aktivní středové karty"
+done_evidence: "8312152 (7949be5), bash tools/check.sh exit 0, arch from main ok, screenshot dark theme, reviewer Approve"
 ---
 
 # SPAI-138: Coder brief SPAI-137: accent border on the active project tab and the active centre tab
 
-. Coder brief SPAI-137: accent border on the active project tab and the active centre tab @velin-herdr :agent:coder:ui:
+x Coder brief SPAI-137: accent border on the active project tab and the active centre tab @velin-herdr :agent:coder:ui:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-137
 ALLOWED_PATHS: mods/velin-projects/main.js, mods/velin-centre/main.js, tools/arch-exceptions.txt (only to lower a limit)
@@ -32,3 +33,6 @@ Steps:
 
 Report: the diff summary, the GATE output, anything you could not do.
 Commit proposal: 💄 style(tabs): accent border on the active project and centre tab (SPAI-137)
+
+## Log
+- 2026-12-10 09:48 (spai) done: 8312152 (7949be5), bash tools/check.sh exit 0, arch from main ok, screenshot dark theme, reviewer Approve

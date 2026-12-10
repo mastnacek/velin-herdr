@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 09:42:52",
+  "lastUpdated": "2026-12-10 09:48:40",
   "lastId": "SPAI-138",
   "records": [
     {
@@ -2235,8 +2235,8 @@
       "id": "SPAI-137",
       "title": "Active tab gets an accent border in the project bar and the centre tabs",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 09:42:11",
       "tags": [
         "ui"
@@ -2249,8 +2249,8 @@
       "id": "SPAI-138",
       "title": "Coder brief SPAI-137: accent border on the active project tab and the active centre tab",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 09:42:52",
       "tags": [
         "agent",
