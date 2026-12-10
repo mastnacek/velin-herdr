@@ -100,8 +100,9 @@ const checks = {
     }
   },
   // Coder and tester may not edit repo files or .claude/allow-gate through the shell (that skips gate-files and the others).
-  // shortcut: text matching, not a shell parser; a ">" inside a quoted string counts as a redirect, node/python -e
-  // with a write is denied whatever the target. Upgrade only if it blocks real work.
+  // shortcut: text matching, not a shell parser; a ">" inside a quoted string counts as a redirect, node -e / python -c
+  // with a write is allowed only when every quoted path-like string is in .claude/tmp or outside the repo (a variable target is denied).
+  // Upgrade only if it blocks real work.
   "no-shell-edit"(input, cwd) {
     if (role !== "coder" && role !== "tester") return;
     const cmd = input.command ?? "";
@@ -140,8 +141,12 @@ const checks = {
       const target = named >= 0 ? t[named + 1] : t.find((x) => !x.startsWith("-"));
       if (target) targets.push(target);
     }
-    const inline = /\bnode(?:js)?(?:\s+-\S+)*\s+(?:-e|--eval|-p|--print)\b/.test(cmd) && /writeFile|appendFile|createWriteStream|writeSync/.test(cmd) ||
-      /\bpython3?\s+-c\b/.test(cmd) && /open\([^)]*,\s*['"][wa]|write_text|write_bytes/.test(cmd);
+    // inline code that writes is fine when it has quoted path literals and all of them are outside the repo or in .claude/tmp
+    const code = /\s(?:-e|--eval|-p|--print|-c)\s+(["'])([\s\S]*)\1/.exec(cmd)?.[2] ?? "";
+    const paths = [...code.matchAll(/(["'])((?:(?!\1)[^\n])*)\1/g)].map((m) => m[2]).filter((s) => /[\\/]|\.\w+$/.test(s));
+    const inline = (/\bnode(?:js)?(?:\s+-\S+)*\s+(?:-e|--eval|-p|--print)\b/.test(cmd) && /writeFile|appendFile|createWriteStream|writeSync/.test(cmd) ||
+      /\bpython3?\s+-c\b/.test(cmd) && /open\([^)]*,\s*['"][wa]|write_text|write_bytes/.test(cmd)) &&
+      (!paths.length || !paths.every(outside));
     if (/allow-gate/i.test(cmd) || /\b(?:sed|perl)\b[^;&|\n]*\s(?:-[a-z]*i[a-z]*|--in-place)(?![\w-])/.test(scan) ||
       inline || targets.some((t) => !outside(t))) {
       deny("no-shell-edit: do not edit repo files or .claude/allow-gate through the shell; edit with the Edit/Write tools, put outputs in .claude/tmp.");
