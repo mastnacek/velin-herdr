@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 13:29:10",
-  "lastId": "SPAI-143",
+  "lastUpdated": "2026-12-10 13:41:43",
+  "lastId": "SPAI-144",
   "records": [
     {
       "id": "SPAI-001",
@@ -2347,6 +2347,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-143-guard-refuses-python-reading-its-program-from.md"
+    },
+    {
+      "id": "SPAI-144",
+      "title": "Coder brief SPAI-143: repo-guard refuses python reading its program from stdin for coder and tester",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 13:41:43",
+      "tags": [
+        "agent",
+        "coder",
+        "hooks"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-144-coder-brief-spai-143-repo-guard-refuses-python.md"
     }
   ]
 }
