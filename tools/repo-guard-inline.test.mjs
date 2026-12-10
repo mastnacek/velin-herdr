@@ -33,6 +33,8 @@ const denied = [
   `node -e "require('fs').writeFileSync('.claude/tmp/../../mods/x.js','x')"`, // E
   `node -e "const w=require('fs').writeFileSync;w('mods/x.js','x')"`,
   `echo x > .claude/tmp/../mods/x.js`, // redirect climbing out of .claude/tmp
+  `cd .claude/tmp && node -e "require('fs').writeFileSync('../../mods/x.js','x')"`, // relative to a changed cwd
+  `cd .claude/tmp && echo x > ../../mods/x.js`,
 ];
 for (const tool of ["Bash", "PowerShell"]) {
   for (const c of allowed) assert.equal(run(tool, c), "", `${tool} allow: ${c}`);

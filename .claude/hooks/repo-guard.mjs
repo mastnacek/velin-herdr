@@ -111,8 +111,10 @@ const checks = {
       const t = target.replace(/^["']|["']$/g, "").replaceAll("\\", "/");
       if (!t.trim() || /^(\/dev\/null|nul|\$null|&\d+)$/i.test(t)) return true;
       if (/[$%]/.test(t)) return t.includes(".claude/tmp/") && !t.includes("..");
-      // normalized first, so ".." cannot climb out of .claude/tmp
-      const abs = path.resolve(root, t);
+      // normalized first, so ".." cannot climb out of .claude/tmp; a relative path is only judged by its own form
+      // (the real cwd of the command is unknown, e.g. after cd)
+      if (!/^([A-Za-z]:)?\//.test(t)) return path.posix.normalize(t).startsWith(".claude/tmp/");
+      const abs = path.resolve(t);
       if (abs.replaceAll("\\", "/").includes("/.claude/tmp/")) return true;
       const rel = path.relative(path.resolve(root), abs);
       return rel.startsWith("..") || path.isAbsolute(rel);
