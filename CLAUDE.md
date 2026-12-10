@@ -55,8 +55,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
   hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. `ALLOWED_PATHS`
   změny kódu vždy obsahuje i `tools/arch-exceptions.txt (only to lower a limit)`: gate vyžaduje snížit výjimku,
   když soubor zkrátí. `HARD_CONSTRAINTS` vždy uvádí pravidla kódu: řádek nejvýš 140 znaků, soubor nejvýš 400 řádků
-  (arch R1, R2; podnět SPAI-136 @jaroslav: coder se je jinak dozví až z gate), a „end every background shell before
-  the final report“: běžící shell drží stav `working` a `agent wait` pak nedoběhne (SPAI-138 @jaroslav). Duplicita (kód 3):
+  (arch R1, R2; coder se je jinak dozví až z gate), a „end every background shell before
+  the final report“: běžící shell drží stav `working` a `agent wait` pak nedoběhne. Duplicita (kód 3):
   ukážu kandidáty uživateli, `--force` jen s jeho souhlasem. Výjimka (uživatel, 2026-12-09): zadání se štítkem
   `:agent:`, jehož jediný kandidát je úkol, pro který je zadání psané, zapíšu s `--force` bez ptaní.
 - Agent dostane jen odkaz, na jednom řádku: `--message "Read SPAI-NNN @velin-herdr (spai show SPAI-NNN --project
@@ -67,7 +67,7 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
   `agent start`. Totéž platí pro `send`, který mění úkol. Tato relace není role orchestrátor, takže ji Claude Code
   sám nezastaví; schvalovací dotaz (`hook approve`) mají jen orchestrátoři spuštění přes `velin-agent`.
 - Soubory brány (`tools/check.sh`, `tools/arch.test.mjs`, testy z `main`, `.githooks/`, `.claude/` mimo `tmp/`)
-  coder ani tester upravit nesmějí (hook `gate-files`, SPAI-061). Povolí-li je zadání v `ALLOWED_PATHS`, zapíšu je
+  coder ani tester upravit nesmějí (hook `gate-files`). Povolí-li je zadání v `ALLOWED_PATHS`, zapíšu je
   po založení worktree a před první zprávou coderovi do `<wt>/.claude/allow-gate` (jedna cesta na řádek, git ho
   ignoruje): coder start bez `--message`, `allow-gate`, pak `agent send` se zadáním.
 - Úkol dělá coder ve vlastním worktree (`--worktree <úkol>`). Nikdy do worktree nepřecházím příkazem `cd`;
@@ -92,14 +92,14 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`), kromě malého diffu bez nové logiky (do ~20 řádků) a bajtově
    shodné kopie už schválené změny (uživatel, 2026-12-10); vynechání napíšu do `spai log`. Hooky, strážci a jiný
    bezpečnostní kód jdou recenzentovi vždy, i malý diff: tam reviewer opakovaně našel skutečné obcházení, které
-   gate i sondy pustily (SPAI-155 @jaroslav, SPAI-150). Dostane zadání, soubor s diffem, zprávu codera (jeho
+   gate i sondy pustily. Dostane zadání, soubor s diffem, zprávu codera (jeho
    tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
    nástrojem Read po částech: jeho strážce (`reviewer-guard.sh`) odmítá `cd`, `echo`, `awk`, `cut` i uvozovky.
    Reviewer nic nespustí. U změny hooku nebo strážce mu proto dám i tabulku sond, které jsem spustil já
    (příkazy ze zadání a běžné příkazy codera, každý s výsledkem allow/deny). Další sondy smí vypsat ve zprávě,
-   spustím je a výsledek mu pošlu (podnět SPAI-135 @jaroslav).
+   spustím je a výsledek mu pošlu.
 5. Každý nález Critical a Important ověřím sám. Platný jde coderovi (`send`), oprava je nový commit navrch a
-   jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jako úkoly. Při `Approve` jdu dál.
+   jedno opakované review jen otevřených nálezů. Drobnosti zapíšu jen do `spai log` úkolu, nový záznam z nich nezakládám. Při `Approve` jdu dál.
 6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
    se změna týká mods nebo agentů.
 7. `git merge --no-ff agent/<úkol> -m "🔀 merge: … (SPAI-NNN)"` na `main`, push. Commity s gitmoji podle `AGENTS.md`
