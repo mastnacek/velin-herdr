@@ -13,6 +13,7 @@ import { homedir, userInfo } from "node:os";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { insightLine } from "./insight-line.mjs";
 import { CACHE, hc, sleep, stateOf, inside, readJson, terminals, statusOf, singleton, lastTurnText } from "./watch-lib.mjs";
 
 const [NAME, PROJECT, READ_PY] = process.argv.slice(2);
@@ -33,7 +34,8 @@ function countLines(path) {
 
 // INSIGHT (Velín's KolegaWatch.insights): when a turn of the Kolega ends, the ids SPAI-NNN of its answer are looked
 // up in the home backlog; an id that is a note (not reported yet) becomes one line for the orchestrator, the Kolega's
-// parent: `INSIGHT SPAI-NNN @<user>: <title>`. An id that is no note is forgotten, so a later answer may name it again.
+// parent: `INSIGHT SPAI-NNN @<user>: <title> (spai show SPAI-NNN --project <home> --json)`.
+// An id that is no note is forgotten, so a later answer may name it again.
 const HOME = process.env.KOLEGA_HOME || homedir();
 const REPORTED = join(CACHE, "kolega-reported.json");
 const reported = new Set(readJson(REPORTED) || []);
@@ -48,7 +50,7 @@ function insights(kolega) {
     if (d?.status !== "note") continue;
     reported.add(id);
     writeFileSync(REPORTED, JSON.stringify([...reported]));
-    pending.push(`INSIGHT ${id} @${userInfo().username}: ${String(d.title_cs || d.title || "").replace(/\s+/g, " ").trim()}`);
+    pending.push(insightLine(id, userInfo().username, d.title_cs || d.title, HOME));
   }
 }
 
