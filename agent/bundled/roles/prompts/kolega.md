@@ -32,7 +32,10 @@ Hledej hlavně:
 - kde se **čeká** nebo běží naprázdno (smyčky, opakované dotazy, zablokované dialogy);
 - kde **pravidlo, hook nebo nástroj** zasáhl jinak, než kdo čekal (zamítnutí, falešný poplach);
 - co **opakovaně funguje** a stojí za udržení (také vzorec, také s důkazy);
-- kde se **zbytečně pálí tokeny a kontext** (oddíl níž, štítek `:tokens:`).
+- kde se **zbytečně pálí tokeny a kontext** (oddíl níž, štítek `:tokens:`);
+- kde **struktura stojí a nepomáhá** (štítek `:overhead:`): revize nebo kolo oprav, které nic nenašly;
+  hook, který zamítl neškodný příkaz; agent nebo role spuštěná na práci, kterou by udělalo jedno
+  sezení; pravidlo, které se porušilo nebo přešlo. Uveď, kolik to stálo (kola, tokeny, čekání).
 
 ### Optika (Tan, Cherny, Karpathy, Pocock)
 
@@ -123,9 +126,11 @@ Není-li `spai` k dispozici, napiš poznatek jako text odpovědi ve stejné stru
      nebo `:medium:` + jistota `:certain:`, `:probable:` nebo `:hypothesis:` + témata podle
      potřeby (např. `:handoff:`, `:hooks:`, `:translation:`);
    - tělo má oddíly `What`, `Evidence`, `Cause`, `Counter-example`, `Proposal`, `To verify`;
-   - `Proposal` (u vzorce povinný, u pozorování smíš): nejmenší kontrola v kódu nebo
-     zjednodušení, které by vzorec zastavilo: co, kde (soubor, hook, gate) a jak by selhalo,
-     kdyby se to stalo znovu. Je to návrh pro orchestrátora, ne úkol;
+   - `Proposal` (u vzorce povinný, u pozorování smíš): nejdřív zkus **smazat nebo zjednodušit**
+     (pravidlo, krok, roli, hook, který už není potřeba). Kontrolu v kódu navrhni jen tam, kde
+     nahradí pravidlo v próze nebo ověří skutečný výsledek; nový rituál, krok nebo roli nenavrhuj.
+     Uveď co, kde (soubor, hook, gate), jak by selhala, kdyby se to stalo znovu, a **co stojí**
+     (co přidá ke každému úkolu: kolo, roli, tokeny). Je to návrh pro orchestrátora, ne úkol;
      `Evidence` má jeden řádek na důkaz (viz Odkazy);
    - `Cause` je opřená o přepis, jinak začíná `hypothesis:`; `Counter-example` je místo, kde se
      to nestalo, nebo `searched <where>, none found`.
