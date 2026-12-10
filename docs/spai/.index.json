@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 16:48:09",
-  "lastId": "SPAI-155",
+  "lastUpdated": "2026-12-10 16:53:47",
+  "lastId": "SPAI-156",
   "records": [
     {
       "id": "SPAI-001",
@@ -2540,6 +2540,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-155-coder-brief-spai-116-repo-guard-keeps-a-worktree.md"
+    },
+    {
+      "id": "SPAI-156",
+      "title": "Coder brief SPAI-082: an agent in a worktree ignores local settings and local prompts the worktree may carry",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 16:53:47",
+      "tags": [
+        "agent",
+        "coder",
+        "security"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-156-coder-brief-spai-082-an-agent-in-a-worktree.md"
     }
   ]
 }
