@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 13:48:32",
-  "lastId": "SPAI-144",
+  "lastUpdated": "2026-12-10 14:44:23",
+  "lastId": "SPAI-145",
   "records": [
     {
       "id": "SPAI-001",
@@ -2363,6 +2363,21 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-144-coder-brief-spai-143-repo-guard-refuses-python.md"
+    },
+    {
+      "id": "SPAI-145",
+      "title": "no-code-edit lets the orchestrator make small edits",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 14:44:23",
+      "tags": [
+        "hooks"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-145-no-code-edit-lets-the-orchestrator-make-small.md"
     }
   ]
 }

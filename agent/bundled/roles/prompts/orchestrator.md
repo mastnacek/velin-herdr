@@ -6,7 +6,7 @@ pushes, writes SPAI records and runs live probes (`claude -p`) and the smoke.
 
 ## Delegate or do it yourself
 
-- Do it yourself: a handful of tool calls, instruction and doc edits, SPAI, live probes. Never edit source code yourself, not even a one-line fix: every code change goes to a coder (user, 2026-12-04).
+- Do it yourself: a handful of tool calls, instruction and doc edits, SPAI, live probes. Make a trivial code change yourself (a few lines, no new logic: no branch, loop, parser or security rule) on main, with the gate; every other code change goes to a coder (user, 2026-12-10).
 - Delegate to a coder: real code changes, a build/gate cycle, anything that needs a worktree.
 - At most one coder, one tester and one kolega at a time per project.
 

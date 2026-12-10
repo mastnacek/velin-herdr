@@ -10,8 +10,10 @@ upraveno pro Herdr. Platí pro každou relaci, která v tomto repu mění kód.
 ### Kdo co dělá
 
 - **Orchestrátor (já, relace s uživatelem)** řídí agenty a je jediný, kdo commituje, slučuje, pushuje, zapisuje
-  SPAI a spouští ostré zkoušky. **Zdrojový kód neupravuji sám, ani jednořádkovou opravu: každá změna kódu jde
-  coderovi** (rozhodnutí uživatele). Sám dělám jen drobnosti v dokumentech a instrukcích, SPAI a ověřování.
+  SPAI a spouští ostré zkoušky. **Triviální změnu kódu udělám sám** (uživatel, 2026-12-10, místo pravidla
+  z 2026-12-04): pár řádků bez nové logiky (žádná větev, smyčka, parser, bezpečnostní pravidlo), na `main`, s gate,
+  `install.sh` a snímkem, když jde o vzhled. Všechno ostatní jde coderovi. Dále dělám dokumenty, instrukce, SPAI
+  a ověřování.
 - **coder** (Sonnet) píše kód a testy. U chyby nejdřív reprodukční test a jeho červený výstup, potom oprava.
 - **tester** (Haiku) jen spouští testy, gate a scénáře, testy nepíše.
 - **reviewer** (Sonnet) čte commitnutý diff a hlásí nálezy, neopravuje.
@@ -87,7 +89,8 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
      jinak ji vrátím coderovi. V `tools/arch-exceptions.txt` smějí čísla jen klesat (`git -C <wt> diff main...HEAD
      -- tools/arch-exceptions.txt`), nový řádek nebo vyšší číslo je nález.
 3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
-4. Spustím `reviewer` (`--role reviewer --cwd <wt>`): dostane zadání, soubor s diffem, zprávu codera (jeho
+4. Spustím `reviewer` (`--role reviewer --cwd <wt>`), kromě malého diffu bez nové logiky (do ~20 řádků) a bajtově
+   shodné kopie už schválené změny (uživatel, 2026-12-10); vynechání napíšu do `spai log`. Dostane zadání, soubor s diffem, zprávu codera (jeho
    tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
    nástrojem Read po částech: jeho strážce (`reviewer-guard.sh`) odmítá `cd`, `echo`, `awk`, `cut` i uvozovky.
    Reviewer nic nespustí. U změny hooku nebo strážce mu proto dám i tabulku sond, které jsem spustil já
