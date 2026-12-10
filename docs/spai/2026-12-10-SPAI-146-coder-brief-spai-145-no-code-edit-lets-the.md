@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-145: no-code-edit lets the orchestrator make small edits on main"
 timestamp: 2026-12-10 14:46:52
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, hooks]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Stručný popis pro SPAI-145: no-code-edit umožňuje orchestrátoru provádět drobné úpravy v main"
+done_evidence: "22d1435, bash tools/check.sh exit 0, arch from main ok, probes allow mods/shared 1-line edit, deny guard scripts, arch-exceptions, tests; reviewer Approve"
 ---
 
 # SPAI-146: Coder brief SPAI-145: no-code-edit lets the orchestrator make small edits on main
 
-. Coder brief SPAI-145: no-code-edit lets the orchestrator make small edits on main @velin-herdr :agent:coder:hooks:
+x Coder brief SPAI-145: no-code-edit lets the orchestrator make small edits on main @velin-herdr :agent:coder:hooks:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-145
 ALLOWED_PATHS: .claude/hooks/repo-guard.mjs (listed in .claude/allow-gate by the orchestrator), tools/repo-guard-small-edit.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -37,3 +38,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green tests and GATE output, and anything you could not do.
 Commit proposal: 🔧 chore(repo-guard): the orchestrator may make small edits on main (SPAI-145)
+
+## Log
+- 2026-12-10 15:37 (spai) done: 22d1435, bash tools/check.sh exit 0, arch from main ok, probes allow mods/shared 1-line edit, deny guard scripts, arch-exceptions, tests; reviewer Approve

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 15:30:55",
+  "lastUpdated": "2026-12-10 15:37:16",
   "lastId": "SPAI-149",
   "records": [
     {
@@ -2368,8 +2368,8 @@
       "id": "SPAI-145",
       "title": "no-code-edit lets the orchestrator make small edits",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 14:44:23",
       "tags": [
         "hooks"
@@ -2383,8 +2383,8 @@
       "id": "SPAI-146",
       "title": "Coder brief SPAI-145: no-code-edit lets the orchestrator make small edits on main",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-10 14:46:52",
       "tags": [
         "agent",
