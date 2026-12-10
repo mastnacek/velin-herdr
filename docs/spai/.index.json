@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 15:17:04",
-  "lastId": "SPAI-147",
+  "lastUpdated": "2026-12-10 15:22:11",
+  "lastId": "SPAI-148",
   "records": [
     {
       "id": "SPAI-001",
@@ -2410,6 +2410,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-147-velin-agent-reads-velins-per-project-roles-layer.md"
+    },
+    {
+      "id": "SPAI-148",
+      "title": "Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 15:22:11",
+      "tags": [
+        "agent",
+        "coder",
+        "roles"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-148-coder-brief-spai-147-velin-agent-reads-velins-per.md"
     }
   ]
 }
