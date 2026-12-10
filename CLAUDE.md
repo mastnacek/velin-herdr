@@ -90,7 +90,9 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
      -- tools/arch-exceptions.txt`), nový řádek nebo vyšší číslo je nález.
 3. Commit na větev agenta (`git -C <wt>`) a diff `git -C <wt> diff main...HEAD` do souboru.
 4. Spustím `reviewer` (`--role reviewer --cwd <wt>`), kromě malého diffu bez nové logiky (do ~20 řádků) a bajtově
-   shodné kopie už schválené změny (uživatel, 2026-12-10); vynechání napíšu do `spai log`. Dostane zadání, soubor s diffem, zprávu codera (jeho
+   shodné kopie už schválené změny (uživatel, 2026-12-10); vynechání napíšu do `spai log`. Hooky, strážci a jiný
+   bezpečnostní kód jdou recenzentovi vždy, i malý diff: tam reviewer opakovaně našel skutečné obcházení, které
+   gate i sondy pustily (SPAI-155 @jaroslav, SPAI-150). Dostane zadání, soubor s diffem, zprávu codera (jeho
    tvrzení jsou neověřená) a výstupy gate. Generované soubory do diffu nedávám a ve zprávě mu řeknu, ať soubory čte
    nástrojem Read po částech: jeho strážce (`reviewer-guard.sh`) odmítá `cd`, `echo`, `awk`, `cut` i uvozovky.
    Reviewer nic nespustí. U změny hooku nebo strážce mu proto dám i tabulku sond, které jsem spustil já
