@@ -2,21 +2,22 @@
 type: Todo
 title: "Coder brief SPAI-116: repo-guard keeps a worktree session inside its worktree"
 timestamp: 2026-12-10 16:37:50
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, hooks, security]
 facets:
   priority: high
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro SPAI-116: repo-guard udržuje sezení worktree uvnitř svého worktree"
+done_evidence: "fbc9ee5 (a681881, fe7b049), bash tools/check.sh exit 0, arch from main ok, probe tables: main checkout and other worktrees denied via Edit and shell, own worktree and temp allowed; reviewer Approve after one fix round"
 ---
 
 # SPAI-155: Coder brief SPAI-116: repo-guard keeps a worktree session inside its worktree
 
-. Coder brief SPAI-116: repo-guard keeps a worktree session inside its worktree !high @velin-herdr :agent:coder:hooks:security:
+x Coder brief SPAI-116: repo-guard keeps a worktree session inside its worktree !high @velin-herdr :agent:coder:hooks:security:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-116
 ALLOWED_PATHS: .claude/hooks/repo-guard.mjs (listed in .claude/allow-gate by the orchestrator), tools/repo-guard-scope.test.mjs (new), tools/arch-exceptions.txt (only to lower a limit)
@@ -42,3 +43,6 @@ Steps:
 
 Report: the red output of step 1, the diff summary, the green tests and GATE output, and anything you could not do.
 Commit proposal: 🔒 fix(repo-guard): keep a worktree session inside its worktree; case, one-line and cd fixes (SPAI-116)
+
+## Log
+- 2026-12-10 16:48 (spai) done: fbc9ee5 (a681881, fe7b049), bash tools/check.sh exit 0, arch from main ok, probe tables: main checkout and other worktrees denied via Edit and shell, own worktree and temp allowed; reviewer Approve after one fix round
