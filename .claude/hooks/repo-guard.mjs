@@ -54,8 +54,8 @@ function newlineInQuotes(text) {
 
 const checks = {
   "one-line"(input) {
-    const m = /velin-agent\S*\s+agent\s+(start|send)\b/.exec(input.command ?? "");
-    if (m && newlineInQuotes(input.command.slice(m.index))) {
+    const cmd = input.command ?? "";
+    if ([...cmd.matchAll(/velin-agent\S*\s+agent\s+(start|send)\b/g)].some((m) => newlineInQuotes(cmd.slice(m.index)))) {
       deny("Keep the --message or send text on one line: velin-agent.cmd cuts it at the first newline.");
     }
   },
@@ -122,7 +122,9 @@ const checks = {
     const cmd = input.command ?? "";
     const root = process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd();
     const outside = (target) => {
-      const t = target.replace(/^["']|["']$/g, "").replaceAll("\\", "/");
+      // Win32 device prefix (//?/D:/x) and Git Bash / Cygwin drives (/d/x, /cygdrive/d/x) become D:/x
+      const t = target.replace(/^["']|["']$/g, "").replaceAll("\\", "/").replace(/^\/\/[?.]\//, "")
+        .replace(/^\/(?:cygdrive\/)?([a-z])(?=\/)/i, "$1:");
       if (!t.trim() || /^(\/dev\/null|nul|\$null|&\d+)$/i.test(t)) return true;
       if (/[$%]/.test(t)) return t.includes(".claude/tmp/") && !t.includes("..");
       // normalized first, so ".." cannot climb out of .claude/tmp; a relative path is only judged by its own form

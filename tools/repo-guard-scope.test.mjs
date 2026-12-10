@@ -36,6 +36,8 @@ assert.match(run("no-code-edit", "Write", { file_path: `${root}/MODS/X.JS` }), /
 assert.equal(bash("one-line", 'velin-agent agent send x "hi" && git commit -m "a\nb"'), "", "later quoted newline");
 assert.match(bash("one-line", 'velin-agent agent send x "a\nb" && ls'), /one line/, "own quoted newline");
 
+assert.match(bash("one-line", 'velin-agent agent send a "hi" && velin-agent agent send b "x\ny"'), /one line/, "second send");
+
 // 4. no-cd-worktree: switch forms
 for (const c of ["Set-Location -Path:D:/r/.claude/worktrees/x", "Set-Location -LiteralPath -PassThru D:/r/.claude/worktrees/x"]) {
   assert.match(bash("no-cd-worktree", c), /git -C/, `deny: ${c}`);
@@ -44,5 +46,10 @@ for (const c of ["Set-Location -Path:D:/r/.claude/worktrees/x", "Set-Location -L
 for (const c of [`echo x > ${root}/mods/x.js`, `node -e "require('fs').writeFileSync('${root}/tools/check.sh','x')"`]) {
   assert.match(bash("no-shell-edit", c, "coder"), /no-shell-edit/, `deny: ${c}`);
 }
+const gitBash = root.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`);
+for (const c of [`echo x > ${gitBash}/tools/check.sh`, `echo x > //?/${root}/mods/x.js`, `echo x > /cygdrive${gitBash}/mods/x.js`]) {
+  assert.match(bash("no-shell-edit", c, "coder"), /no-shell-edit/, `deny: ${c}`);
+}
+assert.equal(bash("no-shell-edit", "echo x > /c/Users/u/AppData/Local/Temp/x.txt", "coder"), "", "git bash temp path allowed");
 assert.equal(bash("no-shell-edit", "echo x > C:/Users/u/AppData/Local/Temp/x.txt", "coder"), "", "temp path allowed");
 console.log("repo-guard-scope: ok");
