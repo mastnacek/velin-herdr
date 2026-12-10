@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-133: weather places of the sidebar, w cycles them in the forecast popup"
 timestamp: 2026-12-10 08:14:01
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, weather]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Zadání pro kodéra SPAI-133: místa počasí v sidebar, w je cykluje ve vyskakovacím okně předpovědi"
+done_evidence: "b1e65ff (2a0bb62), bash tools/check.sh exit 0, arch from main ok, red verified, live popup snapshots after two fix rounds, reviewer Approve"
 ---
 
 # SPAI-134: Coder brief SPAI-133: weather places of the sidebar, w cycles them in the forecast popup
 
-. Coder brief SPAI-133: weather places of the sidebar, w cycles them in the forecast popup @velin-herdr :agent:coder:weather:
+x Coder brief SPAI-133: weather places of the sidebar, w cycles them in the forecast popup @velin-herdr :agent:coder:weather:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-133
 ALLOWED_PATHS: shared/weather.js, mods/velin-weather/main.js, mods/velin-centre/features/weather/weather.js, tools/weather-places.test.mjs (new), README.md (the weather line), tools/arch-exceptions.txt (only to lower a limit)
@@ -35,3 +36,6 @@ Steps:
 
 Report: the red output of step 1, the files and what changed, the green test and GATE output, and what you could not verify (the orchestrator checks w and the chip live).
 Commit proposal: ✨ feat(weather): the sidebar's 9 places, w cycles them (SPAI-133)
+
+## Log
+- 2026-12-10 09:13 (spai) done: b1e65ff (2a0bb62), bash tools/check.sh exit 0, arch from main ok, red verified, live popup snapshots after two fix rounds, reviewer Approve
