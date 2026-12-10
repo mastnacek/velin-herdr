@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 12:39:06",
-  "lastId": "SPAI-139",
+  "lastUpdated": "2026-12-10 12:42:17",
+  "lastId": "SPAI-140",
   "records": [
     {
       "id": "SPAI-001",
@@ -2280,6 +2280,23 @@
         "done": 0,
         "total": 4
       }
+    },
+    {
+      "id": "SPAI-140",
+      "title": "Coder brief SPAI-139: an agent restored after a reboot comes back in its role through velin-agent launch",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 12:42:17",
+      "tags": [
+        "agent",
+        "coder",
+        "security"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-140-coder-brief-spai-139-an-agent-restored-after-a.md"
     }
   ]
 }
