@@ -2,20 +2,21 @@
 type: Todo
 title: "Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer"
 timestamp: 2026-12-10 15:22:11
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, roles]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer"
+done_evidence: "8ee0815 (702e2df), bash tools/check.sh exit 0, arch from main ok (R1 727->723), probes: key = Velín Java vector, worktree argv reads the project file, roles show source project, bad file in problems; reviewer Approve"
 ---
 
 # SPAI-148: Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer
 
-. Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer @velin-herdr :agent:coder:roles:
+x Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer @velin-herdr :agent:coder:roles:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-147
 ALLOWED_PATHS: agent/velin-agent.mjs, agent/project-layer.mjs (new), tools/project-layer.test.mjs (new), README.md (one line), tools/arch-exceptions.txt (only to lower a limit)
@@ -41,3 +42,6 @@ Commit proposal: ✨ feat(agent): roles read Velín's per-project layer (SPAI-14
 ## Původní znění
 
 Coder brief SPAI-147: velin-agent reads Velín's per-project roles layer
+
+## Log
+- 2026-12-10 15:30 (spai) done: 8ee0815 (702e2df), bash tools/check.sh exit 0, arch from main ok (R1 727->723), probes: key = Velín Java vector, worktree argv reads the project file, roles show source project, bad file in problems; reviewer Approve
