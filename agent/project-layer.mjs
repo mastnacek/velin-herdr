@@ -5,22 +5,30 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, dirname, basename, resolve } from "node:path";
 
-/** roles merged per role and field; null removes; other top-level keys replace */
+const isMap = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+
+/** two plain objects merge key by key (recursively, null removes the key), anything else replaces whole (Velín LayerFiles) */
+function deep(base, over) {
+  if (!isMap(base) || !isMap(over)) return over;
+  const res = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (v === null) delete res[k]; else res[k] = deep(base[k], v);
+  }
+  return res;
+}
+
+/** roles merged per role and field (maps key by key); null removes; other top-level keys merge like maps */
 export function merge(base, over) {
   const res = { ...base };
   for (const [k, v] of Object.entries(over || {})) {
     if (k === "roles") {
-      const roles = Object.fromEntries(Object.entries(base.roles || {}).map(([r, f]) => [r, { ...f }]));
+      const roles = { ...base.roles };
       for (const [r, fields] of Object.entries(v || {})) {
-        if (fields === null) { delete roles[r]; continue; }
-        const cur = (roles[r] ??= {});
-        for (const [f, val] of Object.entries(fields)) {
-          if (val === null) delete cur[f]; else cur[f] = val;
-        }
+        if (fields === null) delete roles[r]; else roles[r] = deep(roles[r] ?? {}, fields);
       }
       res.roles = roles;
     } else if (v === null) delete res[k];
-    else res[k] = v;
+    else res[k] = deep(base[k], v);
   }
   return res;
 }
