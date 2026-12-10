@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 17:06:42",
-  "lastId": "SPAI-156",
+  "lastUpdated": "2026-12-10 19:13:44",
+  "lastId": "SPAI-157",
   "records": [
     {
       "id": "SPAI-001",
@@ -2557,6 +2557,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-156-coder-brief-spai-082-an-agent-in-a-worktree.md"
+    },
+    {
+      "id": "SPAI-157",
+      "title": "Coder brief: tools/check.sh runs the tests without the hook's GIT_* variables",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 19:13:44",
+      "tags": [
+        "agent",
+        "coder",
+        "gate"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-157-coder-brief-toolschecksh-runs-the-tests-without.md"
     }
   ]
 }
