@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 16:15:21",
-  "lastId": "SPAI-154",
+  "lastUpdated": "2026-12-10 16:37:50",
+  "lastId": "SPAI-155",
   "records": [
     {
       "id": "SPAI-001",
@@ -2522,6 +2522,24 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-154-coder-brief-spai-153-velin-agent-merges-role.md"
+    },
+    {
+      "id": "SPAI-155",
+      "title": "Coder brief SPAI-116: repo-guard keeps a worktree session inside its worktree",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-10 16:37:50",
+      "tags": [
+        "agent",
+        "coder",
+        "hooks",
+        "security"
+      ],
+      "priority": "high",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-10-SPAI-155-coder-brief-spai-116-repo-guard-keeps-a-worktree.md"
     }
   ]
 }
