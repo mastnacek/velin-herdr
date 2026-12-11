@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 15:12:25",
-  "lastId": "SPAI-174",
+  "lastUpdated": "2026-12-11 17:18:28",
+  "lastId": "SPAI-175",
   "records": [
     {
       "id": "SPAI-001",
@@ -2739,8 +2739,8 @@
       "id": "SPAI-168",
       "title": "Git itself refuses agents changes to main and pushes",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 12:21:34",
       "tags": [
         "security",
@@ -2846,6 +2846,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-174-coder-brief-spai-173-gate-runs-once-per-tree-tests.md"
+    },
+    {
+      "id": "SPAI-175",
+      "title": "Coder brief SPAI-168: git hooks refuse agents changes to main and pushes",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 17:01:43",
+      "tags": [
+        "agent",
+        "coder",
+        "security",
+        "guard"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-175-coder-brief-spai-168-git-hooks-refuse-agents.md"
     }
   ]
 }
