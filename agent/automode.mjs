@@ -33,8 +33,64 @@ export const file = (dir) => fileAt(root(dir));
 export const isOn = (dir) => readAt(root(dir)).automode === true;
 export const set = (dir, on) => setAt(root(dir), on);
 
-// a line that names the velin program, `automode` and a bare on|off, in any order (so also a line it cannot read)
-const SWITCH = (c) => /(?<![\w-])velin(?:-agent)?(?![\w-])/i.test(c) && /\bautomode\b/i.test(c) && /(?<![\w-])(?:on|off)(?![\w-])/i.test(c);
+// Is the line a switch of automode? Split into segments (; & | newline outside quotes), read each like judge() in velin-agent.mjs:
+// asked only when a segment runs the velin program with `automode` and on|off. Text inside a quoted argument of another
+// command (a message, a log text, an echo) is free. A segment it cannot read (substitution, variable) asks when it names
+// velin and a bare on|off and the line names `automode`.
+const VELIN_WORD = /(?<![\w-])velin(?:-agent)?(?![\w-])/i, ONOFF = /(?<![\w-])(?:on|off)(?![\w-])/i;
+
+/** segments of a line; null when a quote stays open */
+function segments(line) {
+  const out = [];
+  let cur = "", q = null;
+  for (const c of line) {
+    if (q) { if (c === q) q = null; cur += c; continue; }
+    if (c === "'" || c === '"') q = c;
+    if (!q && /[;&|\n\r]/.test(c)) { out.push(cur); cur = ""; continue; }
+    cur += c;
+  }
+  if (q) return null;
+  return [...out, cur].filter((s) => s.trim());
+}
+
+/** words with quotes removed; null when the segment holds anything a regex cannot judge */
+function words(seg) {
+  const t = [];
+  let cur = "", inTok = false, q = null;
+  for (const c of seg) {
+    if (q === "'") { if (c === "'") q = null; else cur += c; continue; }
+    if (c === "\\" || c === "`" || c === "$") return null;
+    if (q === '"') { if (c === '"') q = null; else cur += c; continue; }
+    if (c === "'" || c === '"') { q = c; inTok = true; continue; }
+    if (/[<>(){}*?[]/.test(c) || (c === "~" && !inTok)) return null;
+    if (c === " " || c === "\t") { if (inTok) t.push(cur); cur = ""; inTok = false; continue; }
+    cur += c; inTok = true;
+  }
+  if (q) return null;
+  if (inTok) t.push(cur);
+  return t;
+}
+
+function isSwitch(line, whole = line) {
+  const segs = segments(line);
+  if (!segs) return VELIN_WORD.test(line) && /\bautomode\b/i.test(line) && ONOFF.test(line);
+  return segs.some((seg) => {
+    const t = words(seg);
+    if (!t) return VELIN_WORD.test(seg) && ONOFF.test(seg) && /\bautomode\b/i.test(whole);
+    while (/^([A-Za-z_]\w*=|env$)/.test(t[0] ?? "")) t.shift();
+    if (/(^|[\\/])(sh|bash|zsh|dash|cmd|cmd\.exe|pwsh|powershell)(\.exe)?$/i.test(t[0] ?? "")) {
+      const at = t.findIndex((w) => /^-(c|lc|command)$|^\/c$/i.test(w));
+      return at >= 0 && t.slice(at + 1).some((w) => isSwitch(w));
+    }
+    const prog = /(^|[\\/])velin(-agent)?(\.mjs|\.cmd)?$/i;
+    const i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : prog.test(t[0] ?? "") ? 1 : -1;
+    if (i < 0) return false;
+    let rest = t.slice(i);
+    while (rest[0]?.startsWith("--")) rest = rest.slice(rest[0] === "--project" ? 2 : 1);
+    return /^automode$/i.test(rest[0] ?? "") && rest.slice(1).some((w) => /^(on|off)$/i.test(w));
+  });
+}
+const SWITCH = (c) => isSwitch(c);
 
 /**
  * The approve hook's first step. Switching automode is the person's decision: it answers "ask" (and returns true).
