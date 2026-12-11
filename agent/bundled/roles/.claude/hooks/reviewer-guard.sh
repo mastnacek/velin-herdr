@@ -2,9 +2,12 @@
 # reviewer-guard.sh — PreToolUse hook (matcher .*): the reviewer reads and never changes anything.
 # Active only with CC_ROLE=reviewer (set by Velín); other sessions are not limited.
 #   Read / Grep / Glob   allowed (read only)
-#   Bash                 only pipelines of: git diff|show|log|status|rev-parse|merge-base (no --output, no -O),
-#                        rg grep cat head tail wc ls, sed -n '<N[,M]>p', and at most one focused test
-#                        ./mvnw -q -o test -Dtest=<Class>; no redirection, expansion, background or other command
+#   Bash                 only pipelines of: git status|rev-parse|merge-base and git diff|show|log (no --output, no -O;
+#                        both --no-ext-diff and --no-textconv required, because a diff driver or textconv of the reviewed
+#                        branch would run code the coder controls; the hook denies and tells the reviewer to add them,
+#                        it does not rewrite the command), rg grep cat head tail wc ls, sed -n '<N[,M]>p';
+#                        no test runs (./mvnw is the coder's file), no unquoted glob * ? [ ] (a planted file named like
+#                        an option), no redirection, expansion, background or other command
 #   everything else      Write, Edit, NotebookEdit, Agent, PowerShell, WebFetch, WebSearch, mcp__* ... denied
 # A hook error or unreadable input = deny (fail closed). Needs python3 (python).
 # Switch off: NO_REVIEWER_GUARD=1 in the environment of the hook process, never from the text of a command.
@@ -16,8 +19,9 @@ set -uo pipefail
 IFS= read -r -d '' py <<'PY' || true
 import json, re, sys
 
-ALLOWED = ("Read/Grep/Glob; Bash only pipelines of git diff|show|log|status|rev-parse|merge-base, rg grep cat head tail wc ls, "
-           "sed -n 'N,Mp' and one focused './mvnw -q -o test -Dtest=<Class>'; no writes, no redirection, no network")
+ALLOWED = ("Read/Grep/Glob; Bash only pipelines of git status|rev-parse|merge-base and git diff|show|log with "
+           "--no-ext-diff --no-textconv, rg grep cat head tail wc ls, sed -n 'N,Mp'; files named without * ? [ ]; "
+           "no writes, no redirection, no network, no test runs")
 
 
 class Deny(Exception):
@@ -28,15 +32,23 @@ def deny(why):
     raise Deny(why)
 
 
+class W(str):
+    """A word; glob is True when it has an unquoted * ? [ ] (the shell would expand it into file names)."""
+    glob = False
+
+
 def tokenize(s):
     segs, words, cur = [], [], None
-    i, n = 0, len(s)
+    i, n, glob = 0, len(s), False
 
     def end_word():
-        nonlocal cur
+        nonlocal cur, glob
         if cur is not None:
-            words.append(cur)
+            w = W(cur)
+            w.glob = glob
+            words.append(w)
             cur = None
+        glob = False
 
     def end_seg(strict):
         nonlocal words
@@ -92,6 +104,8 @@ def tokenize(s):
             continue
         if c in "<>(){}`$\\!@#":
             deny("forbidden character outside single quotes: " + c)
+        if c in "*?[]":
+            glob = True
         cur = (cur or "") + c
         i += 1
     end_seg(False)
@@ -175,32 +189,32 @@ GIT_SUBS = {"diff", "show", "log", "status", "rev-parse", "merge-base"}
 
 
 def chk_git(args):
+    if args[:1] == ["-C"]:  # a planted nested repo in <dir> could run its core.fsmonitor
+        deny("git -C is not allowed: run git in your working directory without -C")
     if not args or args[0] not in GIT_SUBS:
-        deny("git: only diff, show, log, status, rev-parse, merge-base (no global options)")
+        deny("git: only diff, show, log, status, rev-parse, merge-base (no global options; run git in your cwd)")
     for a in args[1:]:
-        # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs
-        if re.match(r"--(output|open-files-in-pager|ext-diff|textconv)", a) or re.match(r"-O", a):
+        # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs;
+        # git accepts unique abbreviations of long options (--out), so a prefix of those names is denied too
+        name = a.partition("=")[0]
+        if (a.startswith("--") and len(name) > 3 and any(f.startswith(name) for f in (
+                "--output", "--open-files-in-pager", "--ext-diff", "--textconv"))) or re.match(r"-O", a):
             deny("git: option not allowed: " + a)
-
-
-def chk_mvnw(args):
-    if not (len(args) == 4 and args[:3] == ["-q", "-o", "test"] and re.fullmatch(r"-Dtest=[A-Za-z0-9_.*]+(,[A-Za-z0-9_.*]+)*", args[3])):
-        deny("mvnw: only './mvnw -q -o test -Dtest=<Class>' allowed")
+    # A diff driver or textconv (.gitattributes, git config of the coder's worktree) runs a program the coder chose.
+    # The hook does not rewrite commands: the reviewer must pass both flags itself.
+    if args[0] in ("diff", "show", "log") and not {"--no-ext-diff", "--no-textconv"} <= set(args[1:]):
+        deny("git " + args[0] + " needs both --no-ext-diff and --no-textconv (a diff driver would run code of the "
+             "reviewed branch); add them, e.g. git " + args[0] + " --no-ext-diff --no-textconv ...")
 
 
 def chk_shell(cmdline):
     segs = tokenize(cmdline)
     if not segs:
         deny("empty command")
-    tests = 0
     for w in segs:
+        if any(x.glob for x in w):
+            deny("unquoted * ? [ ] would expand into file names (a planted file can be named like an option); name the files")
         name, args = w[0], w[1:]
-        if name in ("./mvnw", "./mvnw.cmd"):
-            tests += 1
-            if tests > 1:
-                deny("at most one focused test")
-            chk_mvnw(args)
-            continue
         low = re.sub(r"\.ex[e]$", "", name.lower())
         if "/" in name or "\\" in name or "=" in name:
             deny("command must be a bare allowlisted name: " + name)
