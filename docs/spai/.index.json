@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 08:54:33",
+  "lastUpdated": "2026-12-11 10:07:51",
   "lastId": "SPAI-161",
   "records": [
     {
@@ -99,8 +99,8 @@
       "id": "SPAI-007",
       "title": "Close the Kolega popup when the pointer leaves, as Velín does",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "cancelled",
+      "symbol": "z",
       "timestamp": "2026-12-07 17:38:24",
       "tags": [
         "ui"
@@ -1036,8 +1036,8 @@
       "id": "SPAI-066",
       "title": "Kolega notes popup shows new notes while it is open",
       "type": "Todo",
-      "status": "working",
-      "symbol": "/",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 10:11:00",
       "tags": [
         "agent",
@@ -1120,8 +1120,8 @@
       "id": "SPAI-071",
       "title": "Kolega notes popup closes when the pointer leaves the row and the popup",
       "type": "Todo",
-      "status": "working",
-      "symbol": "/",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 11:11:01",
       "tags": [
         "agent",

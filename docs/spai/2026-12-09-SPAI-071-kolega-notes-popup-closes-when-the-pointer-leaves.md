@@ -2,20 +2,21 @@
 type: Todo
 title: "Kolega notes popup closes when the pointer leaves the row and the popup"
 timestamp: 2026-12-09 11:11:01
-status: working
+status: done
 source: claude-code
 tags: [agent, coder, ui, kolega]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '/'
+spai_symbol: 'x'
 lang: en
 title_cs: "Popup v poznámkách kolegy se zavře, když ukazatel opustí řádek a popup"
+done_evidence: "b9c7fc9 merged; superseded by SPAI-161 (025cd8e)"
 ---
 
 # SPAI-071: Kolega notes popup closes when the pointer leaves the row and the popup
 
-/ Kolega notes popup closes when the pointer leaves the row and the popup @velin-herdr :agent:coder:ui:kolega:
+x Kolega notes popup closes when the pointer leaves the row and the popup @velin-herdr :agent:coder:ui:kolega:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/kolega-leave
 ALLOWED_PATHS: mods/velin-sessions/main.js (only the hover method and the Kolega row's on_hover), mods/velin-insights/main.js, shared/insights.js (only for a pure helper), tools/insights.test.mjs, tools/arch-exceptions.txt (only to lower a limit)
@@ -40,3 +41,5 @@ Commit proposal: ✨ feat(kolega): the notes popup closes when the pointer leave
 
 ## Log
 - 2026-12-09 11:36 (claude-code) Merged b9c7fc9 (ae1b6c9, 5a4a398, f2a1d57). Review: F1 timer after close and F2 setShared every 150 ms (Important, verified), F3 F4 minor, F5 palette popup closing itself (Important, verified), F6 stale flag after crash: all fixed, re-review Approve. Live: palette-opened popup seen at 2 s, gone at 3 s while the user was typing in another space: inconclusive. Hover close not yet tried live.
+- 2026-12-11 10:07 (claude-code) Superseded by SPAI-161 (2026-12-11): popups open centred and stay until Esc or a click beside; the pointer-leave close is gone. Closed on user decision.
+- 2026-12-11 10:07 (spai) done: b9c7fc9 merged; superseded by SPAI-161 (025cd8e)

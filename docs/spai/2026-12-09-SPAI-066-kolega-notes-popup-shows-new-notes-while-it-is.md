@@ -2,20 +2,21 @@
 type: Todo
 title: "Kolega notes popup shows new notes while it is open"
 timestamp: 2026-12-09 10:11:00
-status: working
+status: done
 source: claude-code
 tags: [agent, coder, ui, kolega]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '/'
+spai_symbol: 'x'
 lang: en
 title_cs: "Popup s poznámkami kolegy zobrazuje nové poznámky, i když je otevřený"
+done_evidence: "add2321, user check"
 ---
 
 # SPAI-066: Kolega notes popup shows new notes while it is open
 
-/ Kolega notes popup shows new notes while it is open @velin-herdr :agent:coder:ui:kolega:
+x Kolega notes popup shows new notes while it is open @velin-herdr :agent:coder:ui:kolega:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/insights-refresh
 ALLOWED_PATHS: mods/velin-insights/main.js, tools/arch-exceptions.txt (only to lower a limit)
@@ -39,3 +40,5 @@ Commit proposal: ✨ feat(insights): the Kolega popup shows new notes while it i
 
 ## Log
 - 2026-12-09 10:35 (claude-code) Reviewer Approve; Minor F1 logged as its own task. Live popup check pending.
+- 2026-12-11 10:07 (claude-code) User accepted the live behaviour 2026-12-11.
+- 2026-12-11 10:07 (spai) done: add2321, user check
