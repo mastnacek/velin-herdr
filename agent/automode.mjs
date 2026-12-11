@@ -76,18 +76,17 @@ function isSwitch(line, whole = line) {
   if (!segs) return VELIN_WORD.test(line) && /\bautomode\b/i.test(line) && ONOFF.test(line);
   return segs.some((seg) => {
     const t = words(seg);
-    if (!t) return VELIN_WORD.test(seg) && ONOFF.test(seg) && /\bautomode\b/i.test(whole);
-    while (/^([A-Za-z_]\w*=|env$)/.test(t[0] ?? "")) t.shift();
-    if (/(^|[\\/])(sh|bash|zsh|dash|cmd|cmd\.exe|pwsh|powershell)(\.exe)?$/i.test(t[0] ?? "")) {
-      const at = t.findIndex((w) => /^-(c|lc|command)$|^\/c$/i.test(w));
-      return at >= 0 && t.slice(at + 1).some((w) => isSwitch(w));
-    }
+    if (!t) return VELIN_WORD.test(whole) && ONOFF.test(seg) && /\bautomode\b/i.test(whole);
+    // a quoted argument is one word: a shell or eval judges it again; the other words are scanned for the velin program
+    const again = t.findIndex((w) => /(^|[\\/])(sh|bash|zsh|dash|cmd|pwsh|powershell)(\.exe)?$|^eval$/i.test(w));
+    if (again >= 0 && t.slice(again + 1).some((w) => / /.test(w) && isSwitch(w))) return true;
     const prog = /(^|[\\/])velin(-agent)?(\.mjs|\.cmd)?$/i;
-    const i = t[0] === "node" && /velin-agent\.mjs$/.test(t[1] ?? "") ? 2 : prog.test(t[0] ?? "") ? 1 : -1;
-    if (i < 0) return false;
-    let rest = t.slice(i);
-    while (rest[0]?.startsWith("--")) rest = rest.slice(rest[0] === "--project" ? 2 : 1);
-    return /^automode$/i.test(rest[0] ?? "") && rest.slice(1).some((w) => /^(on|off)$/i.test(w));
+    return t.some((w, i) => {
+      if (!prog.test(w)) return false;
+      let rest = t.slice(i + 1);
+      while (rest[0]?.startsWith("--")) rest = rest.slice(rest[0] === "--project" ? 2 : 1);
+      return /^automode$/i.test(rest[0] ?? "") && rest.slice(1).some((x) => /^(on|off)$/i.test(x));
+    });
   });
 }
 const SWITCH = (c) => isSwitch(c);

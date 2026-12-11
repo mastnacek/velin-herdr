@@ -29,6 +29,8 @@ const ask = [
   "velin-agent.cmd automode --json off", "/usr/bin/velin-agent automode ON", "FOO=1 velin-agent automode on",
   "sh -c 'velin-agent automode on'", "velin-agent $(echo automode) on", "X=automode; velin-agent $X on",
   "velin-agent automode on --project D:/x", "cd D:/x && velin-agent automode off",
+  "nohup velin-agent automode on", "env -i velin-agent automode on", "node --no-warnings agent/velin-agent.mjs automode on",
+  "if true; then velin-agent automode on; fi", 'eval "velin-agent automode on"', "X=velin-agent; $X automode on",
 ];
 try {
   for (const c of free) assert.equal(asks(c), false, `free: ${c}`);
