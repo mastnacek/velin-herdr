@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 13:38:45",
-  "lastId": "SPAI-169",
+  "lastUpdated": "2026-12-11 13:46:34",
+  "lastId": "SPAI-170",
   "records": [
     {
       "id": "SPAI-001",
@@ -2767,6 +2767,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-169-reviewer-guard-allows-the-knowledge-base-and-lsp.md"
+    },
+    {
+      "id": "SPAI-170",
+      "title": "Reviewer guard allows the knowledge base and LSP (SPAI-169)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 13:45:47",
+      "tags": [
+        "agent",
+        "coder",
+        "security",
+        "guard"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-170-reviewer-guard-allows-the-knowledge-base-and-lsp.md"
     }
   ]
 }
