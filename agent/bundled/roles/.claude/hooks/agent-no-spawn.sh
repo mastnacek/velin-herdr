@@ -9,6 +9,7 @@
 # `>f` `2>&1` `<f` are dropped wherever they stand), the wrappers (VAR=…, env, exec, nohup, time, timeout N, xargs,
 # find -exec, start, Start-Process, iex, hc run, sudo, shell keywords then/do/else/elif/{/!, a leading { or &, sh/bash -c,
 # eval, cmd /c, pwsh/powershell -c, npx/bunx/pnpx/pnpm dlx) are peeled off from each segment and the rest is judged again.
+# `velin-agent automode on|off` is denied too (the user's approvals switch); `automode status` passes.
 # Denied outright: an encoded PowerShell command, a shell fed from stdin (`echo '…' | sh`), a command word that the shell
 # builds (`$` * ? [ { or a backtick: cla*de, $(which claude)), an interpreter -c/-e whose code names an agent program.
 # A mention as an argument (`cat notes.md`, `rg claude`, `wc -l`, `ls`) is allowed.
@@ -418,6 +419,8 @@ def judge(w, depth):
             r = rest[1:] if rest[:1] == ["agent"] else rest
             if r[:1] and r[0].lower() in ("start", "send", "stop", "end", "launch"):
                 deny()
+            if r[:1] and r[0].lower() == "automode" and any(x.lower() in ("on", "off") for x in r[1:]):
+                deny("automode is the user's switch (approvals): agents may read it (automode status), not change it.")
             return
         elif name in INTERP:
             interpreter(rest, depth)

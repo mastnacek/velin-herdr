@@ -1,13 +1,15 @@
 // The approval and no-spawn hooks of agent/velin-agent.mjs, run as child processes: node tools/hooks.test.mjs
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const cli = new URL("../agent/velin-agent.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const scratch = new URL("../.claude/tmp/hooks-test", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 mkdirSync(scratch, { recursive: true });
 // no HC_TERMINAL_ID: the approve hook must never focus a real terminal
-const env = { ...process.env, HERDR_APP_HOME: scratch };
+// a temporary VELIN_HOME: the user's real automode state must not decide what the approve hook does
+const env = { ...process.env, HERDR_APP_HOME: scratch, VELIN_HOME: join(scratch, "velin-home") };
 delete env.HC_TERMINAL_ID;
 delete env.NO_AGENT_GUARD;
 

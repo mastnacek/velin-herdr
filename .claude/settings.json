@@ -1,5 +1,8 @@
 {
   "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/agent/velin-agent.mjs\" hook automode" }] }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash|PowerShell",

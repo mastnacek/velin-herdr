@@ -32,6 +32,7 @@ import { waitStep } from "./wait.mjs";
 import { tabLabels, nameTab } from "./place.mjs";
 import { restoreAgent } from "./restore.mjs";
 import { merge, mainCheckout, projectLayer, settingSources } from "./project-layer.mjs";
+import * as automode from "./automode.mjs";
 
 const HOME = homedir();
 const VELIN_HOME = process.env.VELIN_HOME || join(HOME, ".velin");
@@ -183,11 +184,10 @@ function plan(id, cwd, modelOverride) {
     if (!spec) throw new Fail(`role ${id}: unknown hook ${h}`, "bad_role");
     return { matcher: spec.matcher ?? ".*", hooks: [{ type: "command", command: `bash "${join(bundledDir(), spec.script)}"` }] };
   });
-  // An orchestrator's `agent start|send` waits for the person: the hook below makes Claude Code ask in the
-  // terminal itself (so it also shows on the phone through Remote Control), see `hook approve`.
+  // An orchestrator's `agent start|send` waits for the person: Claude Code asks in the terminal (also on the phone), see `hook approve`.
   const gate = role.orchestrator || id === "orchestrator" ? "approve" : "no-spawn";
   pre.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `node "${ME}" hook ${gate}` }] });
-  settings.hooks = { PreToolUse: pre };
+  settings.hooks = { PreToolUse: pre, UserPromptSubmit: gate === "approve" ? automode.promptHooks(ME) : undefined };
   if (role.claudeMd === false) {
     settings.claudeMdExcludes = [`${HOME.replace(/\\/g, "/")}/.claude/CLAUDE.md`, "**/CLAUDE.md", "**/CLAUDE.local.md"];
     settings.pluginConfigs = { "cc-plugin-agents-md@builtin": { options: { instructionFiles: "claude-md-and-agents-md" } } };
@@ -588,9 +588,8 @@ function ensureKolega(cwd) {
 // file) passes unasked.
 const GATED = /\bvelin(?:-agent)?(?:\.mjs)?["']?\s+agent\s+(start|send)\s+([a-z0-9_-]+)/;
 
-// Shared by both hooks: `velin` counts only as the program word (velin, velin-agent, velin-agent.mjs, velin.cmd,
-// also at the end of a path) that is followed by the `agent` subcommand. Not as a part of another word
-// (velin-herdr) and not as a folder in a path (velin/docs).
+// Shared by both hooks: `velin` counts only as the program word (velin, velin-agent, velin-agent.mjs, velin.cmd, also at
+// the end of a path) followed by the `agent` subcommand; not part of another word (velin-herdr), not a folder (velin/docs).
 const VELIN_PROGRAM = String.raw`(?<![\w-])velin(?:-agent)?(?:\.mjs|\.cmd)?["']?\s+`;
 const VELIN_AGENT = new RegExp(`${VELIN_PROGRAM}agent(?=["'\\s\\\\]|$)`);
 
@@ -642,6 +641,7 @@ function judge(line, loose) {
 function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
+  if (automode.isOn(call?.cwd)) return; // automode of the project: starts and sends go on unasked
   const command = String(call?.tool_input?.command ?? "");
   // gated: the line runs the velin program with `agent`, or looks like `agent ... start|send` (st""art, velin-""agent)
   const loose = /\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command);
@@ -710,9 +710,9 @@ function main(argv) {
       const r = spawnSync(p.argv[0], p.argv.slice(1), { stdio: "inherit", cwd: p.cwd, env: { ...process.env, ...p.env } });
       process.exit(r.status ?? 1);
     }
-    if (cmd === "hook" && args[0] === "approve") { approveHook(); process.exit(0); }
-    if (cmd === "hook" && args[0] === "no-spawn") { noSpawnHook(); process.exit(0); }
-    const fn = { agent, roles, prompt, templates }[cmd];
+    const hooks = { approve: approveHook, "no-spawn": noSpawnHook, automode: automode.hook };
+    if (cmd === "hook" && hooks[args[0]]) { hooks[args[0]](); process.exit(0); }
+    const fn = { agent, roles, prompt, templates, automode: automode.cli }[cmd];
     if (!fn) throw new Fail(`unknown command ${cmd}`, "bad_args");
     out(fn(args));
   } catch (e) {

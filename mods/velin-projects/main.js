@@ -11,6 +11,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { spaces, theme, run, pickFolder, keys, window, layout, openOverlay, checking } from "herdr";
 import { AUTO, choice, apply, look } from "./shared/theme.js";
 import { glass, load } from "./shared/settings.js";
+import { AutoStates, letter } from "./shared/automode.js";
 
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -53,7 +54,9 @@ export default class Projects extends View {
   }
 
   init(_props, cx) {
+    this.auto = new AutoStates();
     if (checking()) return;
+    this.auto.start(cx);
     // Show the chosen theme now, and let "auto" follow the sun.
     cx.spawn(async () => { await load(); apply(); });
     cx.timer.every(60000, () => { if (choice() === AUTO) apply(); });
@@ -73,6 +76,7 @@ export default class Projects extends View {
       .text_size(12.5)
       .children(list.map((s) => {
         const active = s.active;
+        const au = this.auto.of(s); // automode of this project: a bold "A" while on, a muted one on the active chip to switch it on
         return h_flex().id(`p-${s.id}`).flex_none().max_w(220).h(28).px(10).gap(6).items_center().rounded(6)
           .cursor_pointer()
           .bg(active ? t.surface : t.chrome)
@@ -82,6 +86,9 @@ export default class Projects extends View {
           .on_click(() => run("space.select", { id: s.id }))
           .tooltip(s.folder || s.name)
           .child(div().truncate().when(active, (el) => el.font_semibold()).child(s.machine ? `${s.machine}: ${s.name}` : s.name))
+          .when(Boolean(au) && (au.on || active), (el) => el.child(letter(t, au.on).id(`auto-${s.id}`).cursor_pointer()
+            .tooltip(`Automode tohoto projektu: ${au.on ? "zapnuto" : "vypnuto"}`)
+            .on_click((_e, cx) => { cx.stop_propagation?.(); cx.spawn(() => this.auto.toggle(s, cx)); })))
           .when(!active && Boolean(badge(t, s.status)), (el) => el.child(badge(t, s.status)))
           .when(list.length > 1, (el) => el.child(div().id(`close-${s.id}`).flex_none().size(16).rounded(4).flex().items_center()
             .justify_center().text_color(t.dim).hover((st) => st.bg(t.hover).text_color(t.foreground))
