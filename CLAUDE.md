@@ -103,6 +103,9 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
    Po druhém kole oprav codera ukončím a další kolo dá nový coder se zadáním a souborem revize (kontext jinak roste
    ze 40k na 200k, postřeh kolegy SPAI-183 @jaroslav). Gate codera nikdy neberu ze zprávy ani z jeho logu, spouštím
    ho vždy sám (coder zkusil dopsat do logu „test ok“, SPAI-181 @jaroslav).
+   Strážci, kteří čtou text příkazu shellu, jsou pojistka proti omylu, ne hranice: kvůli exotickým zápisům (komentář,
+   aritmetika, vnořené substituce) další kolo revize nespouštím, zapíšu je do `spai log` úkolu. Skutečnou hranici
+   dává sám git (hooky ve sdíleném `.git`), ne čtení textu (uživatel, 2026-12-11, SPAI-182 @jaroslav).
 6. Spustím `tester` na scénáře, které je třeba projet v běžícím Herdru (`herdr-app shot`, skutečný `hc`), když
    se změna týká mods nebo agentů.
 7. `git merge --no-ff agent/<úkol> -m "🔀 merge: … (SPAI-NNN)"` na `main`, push. Commity s gitmoji podle `AGENTS.md`

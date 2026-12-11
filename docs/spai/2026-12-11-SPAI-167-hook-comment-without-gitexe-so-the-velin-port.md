@@ -2,20 +2,21 @@
 type: Todo
 title: "Hook comment without git.exe so the Velin port passes PortableSourcesTest"
 timestamp: 2026-12-11 12:11:17
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, guard]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Komentář hooku bez git.exe, aby port Velin prošel testem PortableSourcesTest"
+done_evidence: "d1e2d39, check.sh exit 0, no reviewer (comment-only diff, checked by orchestrator); Velin mvnw test exit 0"
 ---
 
 # SPAI-167: Hook comment without git.exe so the Velin port passes PortableSourcesTest
 
-. Hook comment without git.exe so the Velin port passes PortableSourcesTest @velin-herdr :agent:coder:guard:
+x Hook comment without git.exe so the Velin port passes PortableSourcesTest @velin-herdr :agent:coder:guard:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-hook-comment (your cwd)
 ALLOWED_PATHS: agent/bundled/roles/.claude/hooks/orchestrator-only-git.sh (comment line 8 only)
@@ -28,3 +29,6 @@ Steps:
 2. Run bash tools/check.sh.
 Report: the changed line, grep result, gate last lines.
 Commit proposal: "📝 docs(hooks): git guard comment without a Windows program name (SPAI-162 port)"
+
+## Log
+- 2026-12-11 12:39 (spai) done: d1e2d39, check.sh exit 0, no reviewer (comment-only diff, checked by orchestrator); Velin mvnw test exit 0

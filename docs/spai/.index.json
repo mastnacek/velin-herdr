@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 12:11:17",
-  "lastId": "SPAI-167",
+  "lastUpdated": "2026-12-11 12:39:17",
+  "lastId": "SPAI-168",
   "records": [
     {
       "id": "SPAI-001",
@@ -2723,8 +2723,8 @@
       "id": "SPAI-167",
       "title": "Hook comment without git.exe so the Velin port passes PortableSourcesTest",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 12:11:17",
       "tags": [
         "agent",
@@ -2734,6 +2734,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-167-hook-comment-without-gitexe-so-the-velin-port.md"
+    },
+    {
+      "id": "SPAI-168",
+      "title": "Git itself refuses agents changes to main and pushes",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 12:21:34",
+      "tags": [
+        "security",
+        "guard"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-168-git-itself-refuses-agents-changes-to-main-and.md"
     }
   ]
 }
