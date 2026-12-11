@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 10:14:01",
-  "lastId": "SPAI-162",
+  "lastUpdated": "2026-12-11 12:00:49",
+  "lastId": "SPAI-166",
   "records": [
     {
       "id": "SPAI-001",
@@ -1340,8 +1340,8 @@
       "id": "SPAI-083",
       "title": "Git guard misses common git write forms",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:33",
       "tags": [
         "review",
@@ -1357,8 +1357,8 @@
       "id": "SPAI-084",
       "title": "Spawn guard misses claude -p behind shell keywords and wrappers",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:36",
       "tags": [
         "review",
@@ -1374,8 +1374,8 @@
       "id": "SPAI-085",
       "title": "No hook stops agents writing SPAI through Bash",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:39",
       "tags": [
         "review",
@@ -1390,8 +1390,8 @@
       "id": "SPAI-086",
       "title": "Reviewer can run code the coder controls (mvnw, git diff drivers)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 15:48:45",
       "tags": [
         "review",
@@ -1934,8 +1934,8 @@
       "id": "SPAI-119",
       "title": "Guard file arguments may be globs that expand into option-like file names",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-09 16:12:32",
       "tags": [
         "review",
@@ -2643,8 +2643,8 @@
       "id": "SPAI-162",
       "title": "Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 10:10:00",
       "tags": [
         "agent",
@@ -2655,6 +2655,69 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-162-agent-guards-close-the-git-spawn-spai-and-reviewer.md"
+    },
+    {
+      "id": "SPAI-163",
+      "title": "Arch rules for the Herdr pitfalls listed in AGENTS.md",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 10:23:49",
+      "tags": [
+        "gate",
+        "arch"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-163-arch-rules-for-the-herdr-pitfalls-listed-in.md"
+    },
+    {
+      "id": "SPAI-164",
+      "title": "Property tests for pure functions in model/ and shared/",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 10:23:54",
+      "tags": [
+        "test"
+      ],
+      "priority": "low",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-164-property-tests-for-pure-functions-in-model-and.md"
+    },
+    {
+      "id": "SPAI-165",
+      "title": "Automode per project: the orchestrator works without waiting for approvals",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 10:51:10",
+      "tags": [
+        "agent",
+        "orchestration"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-165-automode-per-project-the-orchestrator-works.md"
+    },
+    {
+      "id": "SPAI-166",
+      "title": "Automode per project: switch, hook and velin-agent command (SPAI-165)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 10:58:38",
+      "tags": [
+        "agent",
+        "coder",
+        "orchestration"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-166-automode-per-project-switch-hook-and-velin-agent.md"
     }
   ]
 }

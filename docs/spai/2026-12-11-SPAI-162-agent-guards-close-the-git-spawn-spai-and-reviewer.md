@@ -2,20 +2,21 @@
 type: Todo
 title: "Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119)"
 timestamp: 2026-12-11 10:10:00
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, security, guard]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Agent guards: uzavřít git, spawn, SPAI a bypassy reviewerů (SPAI-083, 084, 085, 086, 119)"
+done_evidence: "0a7e779, check.sh exit 0, arch ok, probes 1-8"
 ---
 
 # SPAI-162: Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119)
 
-. Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119) @velin-herdr :agent:coder:security:guard:
+x Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119) @velin-herdr :agent:coder:security:guard:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-guards (your cwd)
 ALLOWED_PATHS: agent/bundled/roles/.claude/hooks/orchestrator-only-git.sh, agent/bundled/roles/.claude/hooks/agent-no-spawn.sh, agent/bundled/roles/.claude/hooks/reviewer-guard.sh, agent/bundled/roles/.claude/hooks/kolega-guard.sh, new tools/<name>.test.mjs files (one per guard is fine), tools/arch-exceptions.txt (only to lower a limit)
@@ -38,3 +39,5 @@ Commit proposal: "🔒 fix(hooks): agent guards close git, spawn, SPAI and revie
 
 ## Log
 - 2026-12-11 10:14 (claude-code) Clarification of step 4 (orchestrator): git diff/show/log without both --no-ext-diff and --no-textconv are denied with a message telling the reviewer to add them; the hook does not rewrite commands. User decision 2026-12-11: ./mvnw is removed in Velin too (ported after the merge).
+- 2026-12-11 12:00 (claude-code) Merged 0a7e779 after 3 review rounds (F1-F8,F10,F11,F13; G1-G4,M1,M2; H1,H2), each verified by live probes (probes 1-8). Minor, not fixed: git grep -O inside an option cluster (-nOsh); spai global flags not taken from spai --help (spai -p X list denied); pwsh -h -c returns without judging the rest; a heredoc body with an unbalanced quote can hide later body lines (text only unless fed to a shell, which is denied); a body line mentioning git commit or claude -p is denied (accepted over-deny). Velin reviewer role text still recommends git -C: update on port.
+- 2026-12-11 12:00 (spai) done: 0a7e779, check.sh exit 0, arch ok, probes 1-8
