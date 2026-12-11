@@ -260,7 +260,8 @@ command -v python3 >/dev/null 2>&1 || pybin=python
 out="$(printf '%s' "$input" | MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 "$pybin" -I -c "$py" 2>/dev/null)" || out=""
 case "$out" in
   ALLOW) exit 0 ;;
-  "") printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"reviewer-guard could not run (fail closed): it needs python3 (see the Setup panel of Velín)"}}' ;;
+  "") printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",'\
+'"permissionDecisionReason":"reviewer-guard could not run (fail closed): it needs python3 (see the Setup panel of Velín)"}}' ;;
   *) printf '%s\n' "$out" ;;
 esac
 exit 0
