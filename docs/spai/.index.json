@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 10:07:51",
-  "lastId": "SPAI-161",
+  "lastUpdated": "2026-12-11 10:14:01",
+  "lastId": "SPAI-162",
   "records": [
     {
       "id": "SPAI-001",
@@ -2638,6 +2638,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-161-open-every-velin-popup-in-the-centre-of-the-herdr.md"
+    },
+    {
+      "id": "SPAI-162",
+      "title": "Agent guards: close the git, spawn, SPAI and reviewer bypasses (SPAI-083, 084, 085, 086, 119)",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 10:10:00",
+      "tags": [
+        "agent",
+        "coder",
+        "security",
+        "guard"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-162-agent-guards-close-the-git-spawn-spai-and-reviewer.md"
     }
   ]
 }
