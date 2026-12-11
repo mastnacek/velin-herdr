@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 08:19:53",
+  "lastUpdated": "2026-12-11 08:52:22",
   "lastId": "SPAI-161",
   "records": [
     {
@@ -2627,8 +2627,8 @@
       "id": "SPAI-161",
       "title": "Open every Velin popup in the centre of the Herdr window",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 08:19:53",
       "tags": [
         "agent",

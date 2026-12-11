@@ -2,20 +2,21 @@
 type: Todo
 title: "Open every Velin popup in the centre of the Herdr window"
 timestamp: 2026-12-11 08:19:53
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, mods]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Otevřít každé vyskakovací okno Velin na středu okna Herdr"
+done_evidence: "025cd8e, check.sh exit 0, install ok, status errors []"
 ---
 
 # SPAI-161: Open every Velin popup in the centre of the Herdr window
 
-. Open every Velin popup in the centre of the Herdr window @velin-herdr :agent:coder:mods:
+x Open every Velin popup in the centre of the Herdr window @velin-herdr :agent:coder:mods:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-centre (your cwd)
 ALLOWED_PATHS: shared/ (new file for the helper), mods/velin-centre/, mods/velin-sessions/, mods/velin-pane/, mods/velin-weather/, mods/velin-insights/, shared/insights.js, tools/insights.test.mjs (only to drop or adapt cases of code you remove), a new tools/<name>.test.mjs, tools/arch-exceptions.txt (only to lower a limit)
@@ -35,3 +36,7 @@ Steps:
 
 Report: files changed, the helper's signature, test output, gate output, status errors, which popups you verified on screen and which not.
 Commit proposal: "✨ feat(mods): popups open in the centre of the window, hover popups stay until Esc"
+
+## Log
+- 2026-12-11 08:52 (claude-code) Reviewer approved 10932b2 (no findings >= 80). Minor: mods/velin-sessions/main.js:304 has two chained .when statements on one line with trailing whitespace (pre-existing). Not checked on screen by the orchestrator: hover popups (weather chip, Kolega row) cannot be opened from the CLI; the user checks them.
+- 2026-12-11 08:52 (spai) done: 025cd8e, check.sh exit 0, install ok, status errors []
