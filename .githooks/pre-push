@@ -7,7 +7,7 @@ agent=0
 [ -n "$role" ] && [ "$role" != orchestrator ] && agent=1
 top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo /)")"
-case "$top/" in "$main/.claude/worktrees/"?*) agent=1 ;; esac
+case "${top,,}/" in "${main,,}/.claude/worktrees/"?*) agent=1 ;; esac # case-insensitive (Windows)
 if [ "$agent" = 1 ]; then
   echo "pre-push: only the orchestrator may push." >&2
   exit 1

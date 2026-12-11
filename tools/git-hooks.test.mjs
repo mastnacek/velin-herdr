@@ -75,6 +75,25 @@ try {
   allowed("orchestrator via git -C worktree: commit on agent/x", main, "orchestrator", "-C", wt, "commit", "-q", "-m", "o");
   allowed("orchestrator deletes a branch in the main checkout", main, "orchestrator", "branch", "-D", "other");
 
+  // Own branch is named by the worktree folder, not by HEAD: switching HEAD to another agent/* branch gains nothing.
+  allowed("branch", main, "orchestrator", "branch", "agent/other");
+  allowed("switch HEAD", wt, "coder", "symbolic-ref", "HEAD", "refs/heads/agent/other");
+  denied("HEAD switched to agent/other: commit", wt, "coder", "commit", "-q", "--allow-empty", "-m", "z");
+  allowed("switch HEAD back", wt, "coder", "symbolic-ref", "HEAD", "refs/heads/agent/x");
+
+  // A rebase (detached HEAD, then the branch is updated) of the worktree's own branch passes for the orchestrator.
+  allowed("main moves", main, "orchestrator", "commit", "-q", "--allow-empty", "-m", "main moves");
+  allowed("orchestrator rebase on agent/x", wt, "orchestrator", "rebase", "-q", "main");
+  allowed("orchestrator rebase through git -C", main, "orchestrator", "-C", wt, "rebase", "-q", "main");
+
+  // The same worktree under another letter case still counts as an agent worktree (Windows file system).
+  if (process.platform === "win32") {
+    const upper = join(main, ".CLAUDE", "WORKTREES", "X");
+    const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: upper, env: base, encoding: "utf8" }).stdout.trim();
+    assert.notEqual(top.toLowerCase(), "", "git must see the worktree at the other-case path");
+    denied("worktree path in other case: tag", upper, "", "tag", "t-case");
+  }
+
   // CC_ROLE rule of agent-no-spawn.sh
   const hook = join(root, "agent/bundled/roles/.claude/hooks/agent-no-spawn.sh");
   const decision = (command, role = "coder") => {
