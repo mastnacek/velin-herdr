@@ -23,7 +23,8 @@ import json, re, sys
 KB_TOOLS = ("mcp__knowledge-base__kb_search", "mcp__knowledge-base__kb_read_source",
             "mcp__knowledge-base__kb_list_collections", "LSP")  # exact match only, no prefix or pattern
 
-ALLOWED = ("Read/Grep/Glob, knowledge base search/read/list and LSP; Bash only pipelines of git status|rev-parse|merge-base and git diff|show|log with "
+ALLOWED = ("Read/Grep/Glob, knowledge base search/read/list and LSP; "
+           "Bash only pipelines of git status|rev-parse|merge-base and git diff|show|log with "
            "--no-ext-diff --no-textconv, rg grep cat head tail wc ls, sed -n 'N,Mp'; files named without * ? [ ]; "
            "no writes, no redirection, no network, no test runs")
 
