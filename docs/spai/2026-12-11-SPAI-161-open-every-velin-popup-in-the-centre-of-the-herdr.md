@@ -40,3 +40,4 @@ Commit proposal: "✨ feat(mods): popups open in the centre of the window, hover
 ## Log
 - 2026-12-11 08:52 (claude-code) Reviewer approved 10932b2 (no findings >= 80). Minor: mods/velin-sessions/main.js:304 has two chained .when statements on one line with trailing whitespace (pre-existing). Not checked on screen by the orchestrator: hover popups (weather chip, Kolega row) cannot be opened from the CLI; the user checks them.
 - 2026-12-11 08:52 (spai) done: 025cd8e, check.sh exit 0, install ok, status errors []
+- 2026-12-11 08:54 (claude-code) User confirmed on screen 2026-12-11: weather popup opens centred.
