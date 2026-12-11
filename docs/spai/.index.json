@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-10 21:51:33",
-  "lastId": "SPAI-160",
+  "lastUpdated": "2026-12-11 08:19:53",
+  "lastId": "SPAI-161",
   "records": [
     {
       "id": "SPAI-001",
@@ -2622,6 +2622,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-10-SPAI-160-coder-brief-spai-087-four-mods-stop-starting-work.md"
+    },
+    {
+      "id": "SPAI-161",
+      "title": "Open every Velin popup in the centre of the Herdr window",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 08:19:53",
+      "tags": [
+        "agent",
+        "coder",
+        "mods"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-161-open-every-velin-popup-in-the-centre-of-the-herdr.md"
     }
   ]
 }

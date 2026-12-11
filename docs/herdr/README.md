@@ -1,7 +1,7 @@
 # Herdr app API (copy)
 
 Copied by `tools/herdr-docs.sh` from the Herdr app's home folder (`~/.config/herdr-app`), where the
-app writes them on every start. Version: **herdr-app 0.1.20**.
+app writes them on every start. Version: **herdr-app 0.1.21**.
 
 - `AGENTS.md`: the whole interface as files: layouts, layout options, themes, mods, commands, settings.
 - `herdr.d.ts`: the `herdr` module a mod imports (agents, spaces, panes, run, exec, readTextFile, ...).
