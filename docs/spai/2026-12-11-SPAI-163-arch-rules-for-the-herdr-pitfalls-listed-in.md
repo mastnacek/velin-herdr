@@ -21,3 +21,6 @@ title_cs: "Pravidla architektury pro úskalí Herdr uvedená v AGENTS.md"
 Move prose rules into the deterministic gate (Lauren Tan, poteto pyramid, video 2026-12-11): each pitfall of AGENTS.md "Zaludnosti Herdru" that code can detect becomes a rule in tools/arch.test.mjs, like R7 (no work started from render), and its AGENTS.md line shrinks to a pointer.
 Candidates: h_flex/v_flex imported from gpui-kit instead of gpui-base; InputState.new outside init; readTextFile(x, undefined); .child(null) or a child that may be null; openOverlay with kind "popup" that does not go through shared/centre.js (SPAI-161).
 Each rule gets a test that it catches a planted violation (see SPAI-098).
+
+## Log
+- 2026-12-11 14:18 (claude-code) Added 2026-12-11 (Kolega insight SPAI-195 @jaroslav): R1 (140 chars) also for agent/bundled/roles/.claude/hooks/*.sh, existing long lines (e.g. reviewer-guard.sh 228 chars) as ratchet exceptions.

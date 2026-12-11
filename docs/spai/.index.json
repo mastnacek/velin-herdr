@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 13:46:34",
-  "lastId": "SPAI-170",
+  "lastUpdated": "2026-12-11 15:12:25",
+  "lastId": "SPAI-174",
   "records": [
     {
       "id": "SPAI-001",
@@ -2755,8 +2755,8 @@
       "id": "SPAI-169",
       "title": "reviewer-guard allows the knowledge base and LSP for reviewers",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 12:50:53",
       "tags": [
         "security",
@@ -2772,8 +2772,8 @@
       "id": "SPAI-170",
       "title": "Reviewer guard allows the knowledge base and LSP (SPAI-169)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 13:45:47",
       "tags": [
         "agent",
@@ -2784,6 +2784,68 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-170-reviewer-guard-allows-the-knowledge-base-and-lsp.md"
+    },
+    {
+      "id": "SPAI-171",
+      "title": "Automode switch check asks only for a real velin-agent automode on|off",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 13:51:24",
+      "tags": [
+        "agent",
+        "bug"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-171-automode-switch-check-asks-only-for-a-real-velin.md"
+    },
+    {
+      "id": "SPAI-172",
+      "title": "Coder brief SPAI-171: automode switch check asks only for a real velin-agent automode on|off",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 14:18:01",
+      "tags": [
+        "agent",
+        "coder",
+        "bug"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-172-coder-brief-spai-171-automode-switch-check-asks.md"
+    },
+    {
+      "id": "SPAI-173",
+      "title": "Gate runs once per tree: pre-commit skips a tree that already passed, tests run in parallel",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 14:18:46",
+      "tags": [
+        "gate"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-173-gate-runs-once-per-tree-pre-commit-skips-a-tree.md"
+    },
+    {
+      "id": "SPAI-174",
+      "title": "Coder brief SPAI-173: gate runs once per tree, tests in parallel",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 14:51:37",
+      "tags": [
+        "agent",
+        "coder",
+        "gate"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-174-coder-brief-spai-173-gate-runs-once-per-tree-tests.md"
     }
   ]
 }
