@@ -51,11 +51,38 @@ class W(str):
     dyn = False
 
 
+def close_paren(s, j):
+    """The index after the parenthesis that closes a group opened just before s[j]."""
+    depth = 1
+    while j < len(s) and depth:
+        depth += (s[j] == "(") - (s[j] == ")")
+        j += 1
+    return j
+
+
+def subs(t):
+    """The commands inside the $( ) and backtick substitutions of a text (what the shell runs while expanding it)."""
+    out, i = [], 0
+    while i < len(t):
+        if t[i] == "$" and t[i + 1:i + 2] == "(":
+            j = close_paren(t, i + 2)
+            out.append(t[i + 2:j - 1 if t[j - 1:j] == ")" else j])
+            i = j
+        elif t[i] == "`":
+            j = t.find("`", i + 1)
+            j = len(t) if j < 0 else j
+            out.append(t[i + 1:j])
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+
 def tokenize(s, mode):
     """Words by segments, plus the texts of command substitutions. mode: bash (a backslash escapes), lit (a backslash is
     a path char), ps (a backtick escapes; backtick + new line continues the line)."""
     esc, ps = mode == "bash", mode == "ps"
-    segs, words, extra = [], [], []
+    segs, words, extra, hd = [], [], [], []
     cur, glob, dyn, i, n = None, False, False, 0, len(s)
 
     def put(t):
@@ -66,7 +93,7 @@ def tokenize(s, mode):
         nonlocal cur, glob, dyn
         if cur is not None:
             w = W(cur)
-            w.glob, w.dyn = glob, dyn
+            w.glob, w.dyn = glob and cur not in ("[", "[[", "]", "]]"), dyn  # the test words are not globs
             words.append(w)
         cur, glob, dyn = None, False, False
 
@@ -96,9 +123,7 @@ def tokenize(s, mode):
                 j += 1
             if "$" in buf or "`" in buf:
                 dyn = True
-                m = re.search(r"\$\(|`", buf)
-                if m:
-                    extra.append(buf[m.end():])
+                extra.extend(subs(buf))
             put(buf)
             i = j + 1
             continue
@@ -124,11 +149,8 @@ def tokenize(s, mode):
             i = j + 1
             continue
         if c == "$" and s[i + 1:i + 2] == "(":
-            depth, j = 1, i + 2
-            while j < n and depth:
-                depth += (s[j] == "(") - (s[j] == ")")
-                j += 1
-            extra.append(s[i + 2:j - 1 if depth == 0 else j])
+            j = close_paren(s, i + 2)
+            extra.append(s[i + 2:j - 1 if s[j - 1:j] == ")" else j])
             dyn = True
             put("")
             i = j
@@ -137,21 +159,49 @@ def tokenize(s, mode):
             if cur is not None and cur.isdigit():
                 cur = None
             end_word()
-            i += 1
-            while i < n and s[i] in "<>&|":
-                i += 1
+            j = i
+            while j < n and s[j] in "<>&|":
+                j += 1
+            op, i = s[i:j], j
+            dash = op == "<<" and s[i:i + 1] == "-"
+            i += dash
             while i < n and s[i] in " \t":
                 i += 1
+            start = i
             while i < n and s[i] not in " \t\r\n;&|()<>":
-                if s[i] in "'\"":
+                if s[i] in "'\"`":
                     j = s.find(s[i], i + 1)
                     i = n if j < 0 else j + 1
+                elif s[i] == "$" and s[i + 1:i + 2] == "(":
+                    i = close_paren(s, i + 2)
                 else:
                     i += 1
+            target = s[start:i]
+            if op == "<<":  # a here-document: the body up to the delimiter line is read at the next new line
+                hd.append((re.sub(r"['\"\\]", "", target), dash, not re.search(r"['\"\\]", target)))
+            elif not target.startswith("'"):  # the target is expanded: >"$(cmd)" >`cmd`
+                extra.extend(subs(target))
+            continue
+        if c == "\n":
+            end_seg()
+            i += 1
+            for delim, dash, expand in hd:
+                body = []
+                while i < n:
+                    j = s.find("\n", i)
+                    j = n if j < 0 else j
+                    line = s[i:j].rstrip("\r")
+                    i = j + 1
+                    if (line.lstrip("\t") if dash else line) == delim:
+                        break
+                    body.append(line)
+                if expand:  # an unquoted delimiter: the body is expanded, so its substitutions run
+                    extra.extend(subs("\n".join(body)))
+            hd.clear()
             continue
         if c in " \t\r":
             end_word()
-        elif c in "\n;&|()":
+        elif c in ";&|()":
             end_seg()
         elif c == "{" and cur is None:
             j = i
@@ -430,7 +480,7 @@ def shell(args, depth):
                 break
             return  # a script file
         i += 1
-        if o in ("-o", "+o", "--rcfile", "--init-file"):
+        if o in ("-o", "+o", "-O", "+O", "--rcfile", "--init-file"):
             i += 1
         elif not o.startswith("--"):
             if "c" in o[1:]:
@@ -449,6 +499,8 @@ def pwsh(args, depth):
             run(" ".join(args[i:]), depth + 1)
             return
         i += 1
+        if o in ("--version", "--help", "-help", "-h", "-?") or (o in ("-v", "-version") and i >= len(args)):
+            return
         if o == "-ec" or (len(o) > 1 and "-encodedcommand".startswith(o) and o[:2] == "-e"):
             deny("an encoded PowerShell command cannot be judged. " + MSG)
         if len(o) > 1 and "-command".startswith(o):

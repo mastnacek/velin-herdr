@@ -189,13 +189,16 @@ GIT_SUBS = {"diff", "show", "log", "status", "rev-parse", "merge-base"}
 
 
 def chk_git(args):
-    while len(args) > 2 and args[0] == "-C":  # git -C <dir> <subcommand>: the only global option allowed
-        args = args[2:]
+    if args[:1] == ["-C"]:  # a planted nested repo in <dir> could run its core.fsmonitor
+        deny("git -C is not allowed: run git in your working directory without -C")
     if not args or args[0] not in GIT_SUBS:
-        deny("git: only diff, show, log, status, rev-parse, merge-base (only -C <dir> before the subcommand)")
+        deny("git: only diff, show, log, status, rev-parse, merge-base (no global options; run git in your cwd)")
     for a in args[1:]:
-        # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs
-        if re.match(r"--(output|open-files-in-pager|ext-diff|textconv)", a) or re.match(r"-O", a):
+        # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs;
+        # git accepts unique abbreviations of long options (--out), so a prefix of those names is denied too
+        name = a.partition("=")[0]
+        if (a.startswith("--") and len(name) > 3 and any(f.startswith(name) for f in (
+                "--output", "--open-files-in-pager", "--ext-diff", "--textconv"))) or re.match(r"-O", a):
             deny("git: option not allowed: " + a)
     # A diff driver or textconv (.gitattributes, git config of the coder's worktree) runs a program the coder chose.
     # The hook does not rewrite commands: the reviewer must pass both flags itself.

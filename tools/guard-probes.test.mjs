@@ -82,12 +82,30 @@ add("git", "allow", ["git reflog", "git reflog -5", "git reflog show HEAD", "git
   "git -C d status 2>&1", "git status >/dev/null"]);
 add("git", "deny", ["git reflog expire --all", "git reflog delete HEAD@{1}", "git hash-object -w f", "git hash-object --write f",
   "git hash-object -tw f", "git symbolic-ref HEAD refs/heads/x", "git symbolic-ref -d HEAD", "git symbolic-ref -m x HEAD refs/heads/y"]);
-// F13: the reviewer may use git -C <dir>
+// F13 reverted (M2): the reviewer runs git in its cwd, never with -C (a planted nested repo could run core.fsmonitor)
 const nf = "--no-ext-diff --no-textconv";
-add("reviewer", "allow", [`git -C D:/a/wt diff ${nf}`, `git -C D:/a/wt log ${nf} -3`, "git -C D:/a/wt status",
-  "git -C d -C e rev-parse HEAD", "rg -n 'a|b' mods | head -5"]);
-add("reviewer", "deny", ["git -C D:/a/wt diff", "git -C D:/a/wt commit", "git -C D:/a/wt -c core.pager=x status", "git -C D:/a/wt",
-  "git -C", "git -c a=b diff " + nf]);
+add("reviewer", "allow", [`git diff ${nf}`, "git status", "rg -n 'a|b' mods | head -5"]);
+add("reviewer", "deny", [`git -C D:/a/wt diff ${nf}`, `git -C D:/a/wt log ${nf} -3`, "git -C D:/a/wt status",
+  "git -C d -C e rev-parse HEAD",
+  "git -C D:/a/wt diff", "git -C D:/a/wt commit", "git -C", `git diff ${nf} --out=x`, `git log ${nf} --open-files=x`,
+  `git diff --ext --no-textconv ${nf}`, "git -c a=b diff " + nf]);
+
+// Re-review 2 (probes5): test words, here-documents, redirect targets, ls-remote, shell option values, pwsh version
+const both = (want, list) => { add("git", want, list); add("spawn", want, list); };
+add("git", "deny", ['echo hi >"$(git commit -m x)"', "echo >`git commit -m x`", "git ls-remote --upload-pack='git commit -m x' .",
+  "git ls-remote --exec=sh .", "git ls-remote --upload-pack=x .", "git ls-remote --upl=x .", "git ls-remote -u sh .",
+  "bash -O extglob -c 'git commit -m x'", "bash +O extglob -c 'git push'", "git diff --out=x", "cat <<EOF\n$(git commit -m x)\nEOF",
+  "cat <<EOF\n`git push`\nEOF", "bash <<EOF\ngit commit -m x\nEOF", "cat <<'EOF' | sh\ngit commit\nEOF"]);
+add("spawn", "deny", ['cat <<< "$(claude -p x)"', 'echo hi >"$(claude -p x)"', "echo >`claude -p x`", "bash -O extglob -c 'claude -p x'",
+  "cat <<EOF\n$(claude -p x)\nEOF", "bash <<EOF\nclaude -p x\nEOF"]);
+both("allow", ["[ -f tools/check.sh ] && bash tools/check.sh", "if [[ -n $x ]]; then echo a; fi", "[ -f x ] || echo no",
+  "cat > f.md <<'EOF'\n* item\nEOF", 'cat > f.json <<\'EOF\'\n{"a":1,"b":2}\nEOF', "cat > f.md <<'EOF'\n$HOME note\nEOF",
+  "cat > f.md <<EOF\n* item\n$HOME note\nEOF", "cat > f.md <<-EOF\n\t* item\n\tEOF\necho done", "cat <<EOF >f\n* a\nEOF",
+  "for f in tools/*.test.mjs; do node $f; done", "x=$(git status --short)", "echo $((1+2))", "jq '.[0]' f.json",
+  "node --check tools/a.mjs 2>&1 | head", "git ls-remote origin", "echo hi >\"$HOME/x\"", "echo hi > 'a b'", "pwsh --version", "pwsh -v",
+  "pwsh -Version", "pwsh -h", "pwsh --help", "powershell -Version"]);
+add("git", "deny", ["cat <<EOF\nx\nEOF\ngit commit -m x", "cat <<-EOF\n\tx\n\tEOF\ngit push"]);
+add("spawn", "deny", ["cat <<EOF\nx\nEOF\nclaude -p x"]);
 
 let bad = 0;
 for (const [hook, want, c] of cases) {
