@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 19:49:14",
-  "lastId": "SPAI-176",
+  "lastUpdated": "2026-12-11 20:07:08",
+  "lastId": "SPAI-177",
   "records": [
     {
       "id": "SPAI-001",
@@ -2676,8 +2676,8 @@
       "id": "SPAI-164",
       "title": "Property tests for pure functions in model/ and shared/",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 10:23:54",
       "tags": [
         "test"
@@ -2880,6 +2880,22 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-176-coder-brief-spai-163-herdr-pitfalls-into-arch.md"
+    },
+    {
+      "id": "SPAI-177",
+      "title": "Coder brief SPAI-164: property tests for pure functions in model/ and shared/",
+      "type": "Todo",
+      "status": "done",
+      "symbol": "x",
+      "timestamp": "2026-12-11 19:51:24",
+      "tags": [
+        "agent",
+        "coder",
+        "test"
+      ],
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-177-coder-brief-spai-164-property-tests-for-pure.md"
     }
   ]
 }
