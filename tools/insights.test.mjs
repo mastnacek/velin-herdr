@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../shared/insights.js", import.meta.url), "utf8")
   .replace(/^import .*$/m, "").replace(/export /g, "");
-const { mangle, belongs, unseen, newestFirst, byStatus, RESOLVED, shouldClose } = new Function(
-  `${src};return { mangle, belongs, unseen, newestFirst, byStatus, RESOLVED, shouldClose }`)();
+const { mangle, belongs, unseen, newestFirst, byStatus, RESOLVED } = new Function(
+  `${src};return { mangle, belongs, unseen, newestFirst, byStatus, RESOLVED }`)();
 
 assert.equal(mangle("D:\\01_programovani\\velin-herdr"), "D--01-programovani-velin-herdr");
 assert.ok(belongs("C:\\Users\\x\\.claude\\projects\\D--01-programovani-velin-herdr\\a.jsonl:12", "D:\\01_programovani\\velin-herdr"));
@@ -28,9 +28,4 @@ assert.deepEqual(noStatus.map((n) => n.id), ["x", "d"], "no status = unknown");
 assert.deepEqual([...RESOLVED].sort(), ["cancelled", "done"]);
 const all = [{ id: "a", status: "done" }, { id: "b", status: "cancelled" }, { id: "c", status: "todo" }, { id: "d" }];
 assert.equal(unseen(all, []), 2, "resolved notes are not counted");
-// the popup closes once the pointer has been away from both the row and the popup for a poll (Velín's HoverPopup.away)
-assert.equal(shouldClose(true, false, 1000), false, "on the row");
-assert.equal(shouldClose(false, true, 1000), false, "on the popup");
-assert.equal(shouldClose(false, false, 0), false, "just left: the move row -> popup may still report");
-assert.equal(shouldClose(false, false, 150), true, "away from both");
 console.log("insights model ok");

@@ -9,8 +9,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, props, closeOverlay, checking, spaces, panes, shared, setShared } from "herdr";
-import { loadNotes, loadBody, loadSeen, markSeen, projectOf, shouldClose, RESOLVED } from "./shared/insights.js";
+import { theme, props, closeOverlay, checking, spaces, panes, setShared } from "herdr";
+import { loadNotes, loadBody, loadSeen, markSeen, projectOf, RESOLVED } from "./shared/insights.js";
 import { statusColor, statusBg } from "./shared/status.js";
 
 const STATUS = {
@@ -39,21 +39,12 @@ export default class Insights extends View {
       } catch (e) { this.error = String(e?.message ?? e); this.notes = []; }
       cx.notify();
     });
-    // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
-    // Velín's HoverPopup.poll: every 150 ms close when the pointer is over neither the Kolega's row (shared, set by
-    // velin-sessions) nor this popup; "open" tells velin-sessions not to open a second one. The first 300 ms are
-    // grace: no hover event has arrived yet. (No setShared on a timer: it re-renders every mod.)
-    // Only a popup opened by the row (props.hover) does this; from the palette only Esc and a click beside close it.
+    // "open" tells velin-sessions not to open a second popup; only Esc and a click beside close this one
     this.hover = Boolean(props()?.hover);
-    this.timers = [];
-    let awaySince = Date.now() + 300;
     if (this.hover) setShared("velin.hover.open", true);
-    if (this.hover) this.timers.push(cx.timer.every(150, () => {
-      if (shared("velin.hover.row") || this.popupHover) awaySince = Date.now();
-      else if (!this.closed && shouldClose(false, false, Date.now() - awaySince)) { this.closed = true; closeOverlay(props().overlay); }
-    }));
+    // the timer lives in init (one made in render does not run); notes the Kolega writes meanwhile appear here
     const key = (l) => (l ?? []).map((n) => `${n.id}|${n.status}|${n.timestamp}`).join(";");
-    this.timers.push(cx.timer.every(8000, () => cx.spawn(async (cx) => {
+    this.timer = cx.timer.every(8000, () => cx.spawn(async (cx) => {
       let next, seen;
       if (this.closed) return;
       try { [next, seen] = await Promise.all([loadNotes(project), loadSeen(project)]); } catch { return; } // keep the list
@@ -62,11 +53,11 @@ export default class Insights extends View {
       this.notes = next; this.seen = seen; this.error = "";
       if (this.openId && !next.some((n) => n.id === this.openId)) this.openId = null;
       if (changed) cx.notify();
-    })));
+    }));
   }
 
-  /** the host closes this copy (Esc, a click beside, the poll): stop the timers, tell velin-sessions */
-  close() { this.closed = true; this.timers?.forEach((t) => t.cancel()); if (this.hover) setShared("velin.hover.open", false); }
+  /** the host closes this copy (Esc, a click beside): stop the timer, tell velin-sessions */
+  close() { this.closed = true; this.timer?.cancel(); if (this.hover) setShared("velin.hover.open", false); }
 
   pick(note, cx) {
     const project = this.project;
@@ -81,7 +72,7 @@ export default class Insights extends View {
     });
   }
 
-  render(cx) {
+  render() {
     const t = theme();
     const list = this.notes ?? [], done = list.filter((n) => RESOLVED.includes(n.status));
     // a chip on the plain surface has no edge of its own: it gets a border
@@ -107,7 +98,7 @@ export default class Insights extends View {
           .children(this.body.split("\n").filter((l) => l.trim()).map((l) => div().child(l)))));
     };
     return v_flex().id("insights").track_focus(this.handle)
-      .on_hover((on) => { this.popupHover = on; }).size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
+      .size_full().min_h(0).p(10).gap(6).rounded(8).bg(t.popover)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().px(4)
         .child(div().flex_none().w(28)) // as wide as "Esc": keeps the title in the middle

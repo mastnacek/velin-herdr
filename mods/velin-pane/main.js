@@ -7,6 +7,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, terminals, props, run, theme, home, hc, openOverlay, checking, window } from "herdr";
 import { GitReader, chip } from "./shared/git.js";
+import { popup } from "./shared/centre.js";
 import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
 
 const STATE = {
@@ -118,7 +119,7 @@ export default class VelinPane extends View {
       // the SPAI task: its chip and title; a click opens the record (not the pane focus)
       .when(showTask, (el) => el.child(h_flex().id(`vp-task-${pane}`).flex_shrink_1().max_w(320).min_w(0).gap(6).items_center().cursor_pointer()
         .hover((s) => s.opacity(0.8)).tooltip("Záznam úkolu")
-        .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
+        .on_click((_e, cx) => { cx.stop_propagation(); openOverlay(popup({ mod: "velin-task", width: 520, height: 0.6, props: { id: task.id, project: task.project } })); })
         .child(taskChip(div, t, task.id, rec?.status))
         .when(Boolean(rec?.title), (e) => e.child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.foreground).child(rec.title)))))
       // the folder the program runs in: a folder icon, the path (~ for home), the whole path in the tooltip
