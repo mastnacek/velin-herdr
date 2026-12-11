@@ -84,15 +84,23 @@ def check_glob_pattern(pat):
         check(prefix.rstrip("/\\") or prefix)
 
 
+class W(str):
+    """A word; glob is True when it has an unquoted * ? [ ] (the shell would expand it into file names)."""
+    glob = False
+
+
 def tokenize(s, ps):
     segs, words, cur = [], [], None
-    i, n = 0, len(s)
+    i, n, glob = 0, len(s), False
 
     def end_word():
-        nonlocal cur
+        nonlocal cur, glob
         if cur is not None:
-            words.append(cur)
+            w = W(cur)
+            w.glob = glob
+            words.append(w)
             cur = None
+        glob = False
 
     def end_seg(strict):
         nonlocal words
@@ -158,6 +166,8 @@ def tokenize(s, ps):
             continue
         if c in "<>(){}`$\\!@#":
             deny("forbidden character outside single quotes: " + c)
+        if c in "*?[]":
+            glob = True
         cur = (cur or "") + c
         i += 1
     end_seg(False)
@@ -361,6 +371,8 @@ def chk_shell(cmdline, ps):
     if not segs:
         deny("empty command")
     for w in segs:
+        if any(x.glob for x in w):
+            deny("unquoted * ? [ ] would expand into file names (a planted file can be named like an option); name the files")
         name, args = w[0], w[1:]
         low = name.lower()
         low = re.sub(r"\.ex[e]$", "", low)
