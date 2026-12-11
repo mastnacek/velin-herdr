@@ -75,16 +75,13 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
 
 ## Záludnosti Herdru (ověřené)
 
-- `cx.spawn` založený v `render` se nespustí (čtení souboru visí): zakládej v `init`, v události nebo v `cx.timer.every`
-  z `init` (kanban sleduje projekt časovačem 1 s). `readTextFile(path, undefined)` také nevrátí: druhý argument jen když je.
+- Hlídá gate (`tools/arch.test.mjs`, `tools/arch-pitfalls.mjs`): práce z `render` (R7), `h_flex`/`v_flex`/`TextView`/
+  `Input`/`InputState` jen z `gpui-base` (R6), `InputState.new` jen v `init` (R8), `readTextFile(x, undefined)` (R9),
+  `.child(null)` (R10; použij `.children([...].filter(Boolean))` nebo `.when`), popup jen přes `popup()` z `shared/centre.js` (R11).
 - `space.folder` je jen místo, kde začínají nové terminály (často `~`), projekt je `cwd` panelů (`panes()`).
 - Stack přepíná `run("layout.select", {stack, child})`, zobrazené dítě je `activeChild(layout(), id)` (shared/layout.js);
   reinstalace layoutu vrátí stack na `active` ze souboru.
-- `TextView`, `Input`, `InputState` jsou z `"gpui-base"`.
-- `child(null)` spadne: `.children([...].filter(Boolean))` nebo `.when(cond, el => ...)`.
-- `h_flex` a `v_flex` jsou z `"gpui-base"`, ne z `"gpui-kit"`.
 - Import mimo složku modu se odmítne (`resolves outside the application directory`).
-- `cx.timer.every` spouštěj v `init`; časovač založený v `render` se nespustil.
 - `layout.set` chce celý layout (`jq -c '.theme=…' layouts/velin.json`); neúplný odmítne bez chyby ve status.
 - Motiv layoutu má dvě poloviny `{light, dark}`; `app.theme` mění jen polovinu podle světlosti motivu.
   Volba motivu proto nastavuje obě (viz `mods/velin-projects/theme.js`).
@@ -100,7 +97,7 @@ claude/                 statusline a hook pro Claude Code (zdroj dat bočního p
   `~/.config/herdr-app/velin/settings.json` (`writeTextFile` z modu), živě přes `setShared("velin.settings")`.
   Volby layoutu jen na to, co mění uzly a nemá vlastní UI (mezera).
 - Mod jako dialog: `openOverlay({mod, kind: "dialog", width, height})`, z CLI `herdr-app do mod.open --name <mod>`.
-  `InputState.new()` jen v `init`, pole kreslí `Input.new(state)` (`gpui-base`).
+  Pole kreslí `Input.new(state)` (`gpui-base`).
 - Agenti: role jsou soubory Velínu (`<velinRepo>/src/main/resources/roles.json`, `~/.velin/roles.json`, `~/.velin/roles/prompts`);
   zapisuje je jen `velin-agent` (mod volá `exec("node", [cli, ...])`). Pomocník z `hc run` dostane vlastní záložku
   `terminal.keep {terminal, place: "tab"}` (zůstane mu `parent`, rodiči přijde `<hc>… exited`); panel jen `place: right|down`.
