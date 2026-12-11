@@ -8,7 +8,8 @@
 #                        it does not rewrite the command), rg grep cat head tail wc ls, sed -n '<N[,M]>p';
 #                        no test runs (./mvnw is the coder's file), no unquoted glob * ? [ ] (a planted file named like
 #                        an option), no redirection, expansion, background or other command
-#   everything else      Write, Edit, NotebookEdit, Agent, PowerShell, WebFetch, WebSearch, mcp__* ... denied
+#   knowledge base, LSP  exactly mcp__knowledge-base__kb_search, kb_read_source, kb_list_collections and LSP (exact names)
+#   everything else      Write, Edit, NotebookEdit, Agent, PowerShell, WebFetch, WebSearch, other mcp__* ... denied
 # A hook error or unreadable input = deny (fail closed). Needs python3 (python).
 # Switch off: NO_REVIEWER_GUARD=1 in the environment of the hook process, never from the text of a command.
 set -uo pipefail
@@ -19,7 +20,11 @@ set -uo pipefail
 IFS= read -r -d '' py <<'PY' || true
 import json, re, sys
 
-ALLOWED = ("Read/Grep/Glob; Bash only pipelines of git status|rev-parse|merge-base and git diff|show|log with "
+KB_TOOLS = ("mcp__knowledge-base__kb_search", "mcp__knowledge-base__kb_read_source",
+            "mcp__knowledge-base__kb_list_collections", "LSP")  # exact match only, no prefix or pattern
+
+ALLOWED = ("Read/Grep/Glob, knowledge base search/read/list and LSP; "
+           "Bash only pipelines of git status|rev-parse|merge-base and git diff|show|log with "
            "--no-ext-diff --no-textconv, rg grep cat head tail wc ls, sed -n 'N,Mp'; files named without * ? [ ]; "
            "no writes, no redirection, no network, no test runs")
 
@@ -230,7 +235,7 @@ def chk_shell(cmdline):
 
 def decide(data):
     tool = data.get("tool_name") or ""
-    if tool in ("Read", "Grep", "Glob"):
+    if tool in ("Read", "Grep", "Glob") or tool in KB_TOOLS:
         return
     if tool == "Bash":
         chk_shell((data.get("tool_input") or {}).get("command") or "")
