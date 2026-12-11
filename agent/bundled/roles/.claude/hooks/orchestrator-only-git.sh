@@ -5,7 +5,8 @@
 # The command is tokenized (quotes, `;` `&&` `||` `|` `&` brackets, new lines; redirects `>f` `2>&1` `<f` are dropped
 # wherever they stand), the wrappers (VAR=…, env, exec, nohup, time, timeout N, xargs, find -exec, start, Start-Process,
 # iex, sh/bash -c, eval, cmd /c, pwsh -c, shell keywords, a leading { or &) are peeled off and git is recognised by its
-# file name (git, git.exe, /usr/bin/git). Its global options (-C dir, --git-dir …) are skipped and the subcommand is
+# file name (git, the Windows git program, a path ending in /git).
+# Its global options (-C dir, --git-dir …) are skipped and the subcommand is
 # judged: only read-only subcommands pass (status diff show log rev-parse merge-base ls-files blame grep reflog ls-remote …;
 # branch/tag/remote/stash/worktree/config only in their list forms).
 # Denied outright for agents: `git -c` (it can run programs), GIT_* variables before git, a command word that the shell
