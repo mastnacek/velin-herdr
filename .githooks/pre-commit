@@ -3,7 +3,14 @@
 # Enable: git config core.hooksPath .githooks
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-bash "$root/tools/check.sh"
+# Skip check.sh only when the working tree is exactly the one the last green gate run stamped.
+stamp="$(git rev-parse --path-format=absolute --git-common-dir)/velin-gate-ok"
+tree="$(bash "$root/tools/check.sh" --tree-id)"
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$tree" ]; then
+  echo "pre-commit: gate already green for tree $tree"
+else
+  bash "$root/tools/check.sh"
+fi
 if git diff --cached --name-only | grep -qE '^(themes/|tools/themes\.mjs$|tools/palette\.mjs$)'; then
   out="$(node "$root/tools/contrast.mjs")"
   echo "$out"
