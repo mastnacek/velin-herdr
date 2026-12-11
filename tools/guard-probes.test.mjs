@@ -107,6 +107,16 @@ both("allow", ["[ -f tools/check.sh ] && bash tools/check.sh", "if [[ -n $x ]]; 
 add("git", "deny", ["cat <<EOF\nx\nEOF\ngit commit -m x", "cat <<-EOF\n\tx\n\tEOF\ngit push"]);
 add("spawn", "deny", ["cat <<EOF\nx\nEOF\nclaude -p x"]);
 
+// Review 3 (probes7): a # comment and ((arithmetic)) hide no heredoc, a body line is judged as text, targets are quote-aware
+add("git", "deny", ["echo hi # <<X\ngit commit -m x", "((i=1<<2))\ngit commit -m x", "echo >'a'\"$(git commit -m x)\"",
+  "cat > f.md <<'EOF'\nnotes\nEOF\ngit commit -m x", "cat <<'EOF'\ngit commit -m x\nEOF", "cat <<EOF\nx\n`git push`\nEOF",
+  "for ((i=0;i<3;i++)); do git commit -m x; done", "# note\ngit push"]);
+add("spawn", "deny", ["echo hi # <<X\nclaude -p x", "((i=1<<2))\nclaude -p x", "cat <<<'a'\"$(claude -p x)\"",
+  "cat > f.md <<'EOF'\nnotes\nEOF\nclaude -p x", "cat <<'EOF'\nclaude -p x\nEOF", "# note\nclaude -p x"]);
+both("allow", ["cat > f.md <<'EOF'\n* item\n$HOME note\nEOF", "[ -f x ] && echo ok", "echo hi # <<X", "echo hi # git commit -m x",
+  "((i=1<<2))\necho $i", "echo $((1<<2))", "cat <<'EOF'\n{\"a\":1,\"b\":2}\n* x\n$HOME y\n[ z ]\nEOF", "echo '#' x", "echo a#b",
+  "cat <<'EOF'\nit's here\nEOF"]);
+
 let bad = 0;
 for (const [hook, want, c] of cases) {
   const got = decision(hook, c);

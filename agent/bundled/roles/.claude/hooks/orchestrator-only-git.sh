@@ -68,11 +68,24 @@ def subs(t):
     return out
 
 
+def unsingle(t):
+    """The text without its single-quoted segments (nothing is expanded inside them)."""
+    out, i = "", 0
+    while i < len(t):
+        if t[i] == "'":
+            j = t.find("'", i + 1)
+            i = len(t) if j < 0 else j + 1
+        else:
+            out += t[i]
+            i += 1
+    return out
+
+
 def tokenize(s, mode):
     """Words by segments, plus the texts of command substitutions. mode: bash (a backslash escapes), lit (a backslash is
     a path char), ps (a backtick escapes; backtick + new line continues the line)."""
     esc, ps = mode == "bash", mode == "ps"
-    segs, words, extra, hd = [], [], [], []
+    segs, words, extra, hd, bodies = [], [], [], [], []
     cur, glob, dyn, i, n = None, False, False, 0, len(s)
 
     def put(t):
@@ -145,6 +158,16 @@ def tokenize(s, mode):
             put("")
             i = j
             continue
+        if c == "#" and cur is None:  # a comment runs to the end of the line
+            while i < n and s[i] != "\n":
+                i += 1
+            continue
+        if c == "(" and s[i + 1:i + 2] == "(" and cur is None:  # ((arithmetic)): no commands, << is a shift
+            end_seg()
+            j = close_paren(s, i + 1)
+            extra.extend(subs(s[i + 2:j]))
+            i = j
+            continue
         if c in "<>":  # a redirect (and its target) is not a word: >f 2>&1 <<< 'x' &>f
             if cur is not None and cur.isdigit():
                 cur = None
@@ -168,14 +191,14 @@ def tokenize(s, mode):
                     i += 1
             target = s[start:i]
             if op == "<<":  # a here-document: the body up to the delimiter line is read at the next new line
-                hd.append((re.sub(r"['\"\\]", "", target), dash, not re.search(r"['\"\\]", target)))
-            elif not target.startswith("'"):  # the target is expanded: >"$(cmd)" >`cmd`
-                extra.extend(subs(target))
+                hd.append((re.sub(r"['\"\\]", "", target), dash))
+            else:  # the target is expanded unless single-quoted: >"$(cmd)" >`cmd` >'a'"$(cmd)"
+                extra.extend(subs(unsingle(target)))
             continue
         if c == "\n":
             end_seg()
             i += 1
-            for delim, dash, expand in hd:
+            for delim, dash in hd:
                 body = []
                 while i < n:
                     j = s.find("\n", i)
@@ -185,8 +208,7 @@ def tokenize(s, mode):
                     if (line.lstrip("\t") if dash else line) == delim:
                         break
                     body.append(line)
-                if expand:  # an unquoted delimiter: the body is expanded, so its substitutions run
-                    extra.extend(subs("\n".join(body)))
+                bodies.append("\n".join(body))  # judged as commands (an over-deny), but see LAX
             hd.clear()
             continue
         if c in " \t\r":
@@ -212,7 +234,7 @@ def tokenize(s, mode):
             put(c)
         i += 1
     end_seg()
-    return segs, extra
+    return segs, extra, bodies
 
 
 def base(a):
@@ -251,15 +273,23 @@ def skip_opts(w, vals, depth):
     return w
 
 
-def run(s, depth=0):
+LAX = False  # True while judging the body of a here-document: text, so a built command word ($ * ? [ {) is not denied
+
+
+def run(s, depth=0, lax=False):
+    global LAX
     if depth > 6:
         deny("command nesting is too deep to judge")
+    old, LAX = LAX, LAX or lax
     for mode in ("bash", "lit", "ps"):
-        segs, extra = tokenize(s, mode)
+        segs, extra, bodies = tokenize(s, mode)
         for w in segs:
             judge(w, depth)
         for e in extra:
             run(e, depth + 1)
+        for b in bodies:
+            run(b, depth + 1, True)
+    LAX = old
 
 
 def judge(w, depth):
@@ -276,7 +306,7 @@ def judge(w, depth):
         if a in KEYWORDS:
             w.pop(0)
             continue
-        if a.glob or a.dyn:
+        if (a.glob or a.dyn) and not LAX:
             deny(DYN_MSG)
         name, rest = base(a), w[1:]
         if name == "command" and rest[:1] in (["-v"], ["-V"]):
