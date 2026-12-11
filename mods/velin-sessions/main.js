@@ -1,14 +1,12 @@
 // Velín's session list (features/sessions, SessionList / SessionRow): the shown project's sessions
-// (Herdr tabs). A row: a stripe and a round badge in the colour and icon of the role, the name, the
-// role with model and effort, the state with the time it lasts (m:ss, from an hour h:mm:ss), a dot
-// when a turn ended unseen, "!" on the warning colour while a request waits for approval. The
-// selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers its agent started with
-// `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín role
-// (velin-agent launch <role>), plain Claude Code or a plain terminal (the default shell).
-// SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre), not buttons here as in Velín.
-// Model, effort and context come from the statusline JSON (~/.cache/velin-herdr/status/<terminal>.json); the
-// context fills the row from the left. Each agent's row has its own small robot (features/avatar, Velín's
-// RobotAvatar) in place of the role badge; it follows the hook file (~/.cache/velin-herdr/tool/<terminal>.json); features/restore.
+// (Herdr tabs). A row: a stripe and a round badge in the colour and icon of the role, the name, the role with model and effort,
+// the state with the time it lasts (m:ss, from an hour h:mm:ss), a dot when a turn ended unseen, "!" while a request waits. The
+// selected row takes the theme's selection colour (the role colour stays on stripe, icon and word). Under a session the helpers
+// its agent started with `hc run`, indented. Click a session to show it, a helper to peek at it; "+" starts a session of a Velín
+// role (velin-agent launch <role>), plain Claude Code or a plain terminal. The orchestrator's row shows "A" in automode.
+// SPAI Kanban and Agenti are tabs above the centre (mods/velin-centre). Model, effort and context come from the statusline
+// JSON (~/.cache/velin-herdr/status/<terminal>.json); the context fills the row from the left. Each agent's row has its own
+// small robot (features/avatar, Velín's RobotAvatar) instead of the role badge; it follows ~/.cache/velin-herdr/tool/<terminal>.json.
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -23,6 +21,7 @@ import { kilo } from "./shared/format.js";
 import { popup } from "./shared/centre.js";
 import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
 import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
+import { AutoStates, letter } from "./shared/automode.js";
 
 const MOD = "velin-sessions";
 // Velín's kinds of tool: their icon (Lucide), as in the side panel
@@ -84,9 +83,8 @@ export default class Sessions extends View {
         }
       });
     }
-    this.avatar.start(cx);
-    // the elapsed time ticks every second, as in Velín; not while the window is not presented
-    // (it also picks up the task of a new agent within a second: timers live in init, a spawn in render does not run)
+    this.avatar.start(cx); (this.auto = new AutoStates()).start(cx); // automode of the spaces: the "A" on the orchestrator row
+    // the elapsed time ticks every second (not while hidden); it also picks up a new agent's task: timers live in init, not render
     this.tasks = new TaskCache(); // the SPAI tasks of the shown space's agents
     cx.timer.every(1000, (cx) => {
       if (agents().some((a) => !(a.address in this.raw))) this.readAll(cx); // a new session: its files are read once
@@ -291,6 +289,8 @@ export default class Sessions extends View {
       .when(role === "kolega" && (this.insights?.count ?? 0) > 0, (el) => el.child(div().id(`ins-${tab.id}`).flex_none().h(18).px(6).rounded(9)
         .bg(t.velin_spark_bg ?? t.raised).text_size(11).font_semibold().text_color(t.velin_spark ?? t.accent)
         .flex().items_center().tooltip("Nepřečtené postřehy kolegy k projektu").child(`★ ${this.insights.count}`)))
+      .when(role === "orchestrator" && this.auto?.of(spaces().find((s) => s.active))?.on, (el) => el.child(letter(t, true)
+        .id(`auto-${tab.id}`).tooltip("Automode zapnutý: orchestrátor pracuje bez potvrzování")))
       .when(status === "done" && !sel, (el) => el.child(div().flex_none().size(10).rounded(5).bg(t.accent).tooltip("Tah skončil, ještě jste ho neviděli")))
       .when(status === "blocked", (el) => el.child(div().flex_none().size(18).rounded(9).bg(t.velin_warn ?? t.blocked)
         .flex().items_center().justify_center().text_color(t.accent_foreground).text_size(11).font_semibold()
