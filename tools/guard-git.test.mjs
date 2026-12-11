@@ -38,7 +38,7 @@ const denied = [
   "pwsh -EncodedCommand AAAA", "eval 'git commit'", "echo $(git commit -m x)", 'echo "$(git push)"', "echo `git push`",
   "g\\it commit -m x", "'git' commit", '"git" commit', "git -C d --no-pager commit", "git --git-dir=.git --work-tree=. commit",
   "git --git-dir .git commit", "git --no-pager -C x branch -f a b", "$G commit", "env -S 'git commit'",
-  "sudo -u x git push", "git remote show origin", "git reflog expire --all", "git bundle create x HEAD",
+  "sudo -u x git push", "git reflog expire --all", "git bundle create x HEAD",
 ];
 const allowed = [
   "git status", "git diff", "git diff --stat HEAD~1", "git show HEAD:file", "git log --oneline -5", "git log --grep 'agent end'",

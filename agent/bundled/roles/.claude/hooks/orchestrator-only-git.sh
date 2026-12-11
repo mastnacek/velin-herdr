@@ -2,12 +2,16 @@
 # orchestrator-only-git.sh — PreToolUse hook (Bash, PowerShell): only the orchestrator writes to git.
 # Agents started by Velín have CC_ROLE (coder, tester…); every git WRITE they run is denied with an explanation.
 # A session without CC_ROLE (the orchestrator, the user) is not limited.
-# The command is tokenized (quotes, `;` `&&` `||` `|` `&` brackets, new lines), the wrappers (VAR=…, env, exec, nohup,
-# time, timeout N, xargs, sh/bash -c, cmd /c, pwsh -c, shell keywords) are peeled off, git is recognised by its file name
-# (git, git.exe, /usr/bin/git, "C:/Program Files/Git/bin/git.exe"), its global options (-C dir, --git-dir …) are skipped
-# and the subcommand is judged: only read-only subcommands pass (status diff show log rev-parse merge-base ls-files
-# blame grep …; branch/tag/remote/stash/worktree/config only in their list forms). `git -c` is denied (it can run programs).
-# A mention as an argument (`rg "git commit" docs`) is allowed. Needs python3 (python); an error = deny (fail closed).
+# The command is tokenized (quotes, `;` `&&` `||` `|` `&` brackets, new lines; redirects `>f` `2>&1` `<f` are dropped
+# wherever they stand), the wrappers (VAR=…, env, exec, nohup, time, timeout N, xargs, find -exec, start, Start-Process,
+# iex, sh/bash -c, eval, cmd /c, pwsh -c, shell keywords, a leading { or &) are peeled off and git is recognised by its
+# file name (git, git.exe, /usr/bin/git). Its global options (-C dir, --git-dir …) are skipped and the subcommand is
+# judged: only read-only subcommands pass (status diff show log rev-parse merge-base ls-files blame grep reflog ls-remote …;
+# branch/tag/remote/stash/worktree/config only in their list forms).
+# Denied outright for agents: `git -c` (it can run programs), GIT_* variables before git, a command word that the shell
+# builds (`$` * ? [ { or a backtick: git${IFS}commit, /usr/bin/g?t, $(which git)), a git without a subcommand after xargs,
+# and a shell fed from stdin (`echo '…' | sh`). A mention as an argument (`rg "git commit" docs`) is allowed.
+# Needs python3 (python); an error = deny (fail closed).
 set -uo pipefail
 
 role="${CC_ROLE:-}"
@@ -20,6 +24,7 @@ ROLE = sys.argv[1]
 MSG = ("only the orchestrator writes to git (commit, push, merge, rebase, reset, checkout, branch, tag, stash, worktree, "
        "config, update-ref …). Read with status, diff, log, show; leave the changes in the working tree and propose "
        "a commit message and any clean-up in your final report.")
+DYN_MSG = ("the command word is built by the shell ($ * ? [ { or a backtick): write the program name literally. " + MSG)
 
 
 class Deny(Exception):
@@ -30,53 +35,133 @@ def deny(why=MSG):
     raise Deny(why)
 
 
-def tokenize(s, esc):
-    """Split into segments of words. esc: a backslash escapes the next char (bash), else it is literal (a Windows path)."""
+class W(str):
+    """A word. glob: an unquoted * ? [ ]; dyn: a $ expansion, a command substitution, a backtick or a brace list."""
+    glob = False
+    dyn = False
+
+
+def tokenize(s, mode):
+    """Words by segments, plus the texts of command substitutions. mode: bash (a backslash escapes), lit (a backslash is
+    a path char), ps (a backtick escapes; backtick + new line continues the line)."""
+    esc, ps = mode == "bash", mode == "ps"
     segs, words, extra = [], [], []
-    cur, i, n = None, 0, len(s)
+    cur, glob, dyn, i, n = None, False, False, 0, len(s)
+
+    def put(t):
+        nonlocal cur
+        cur = (cur or "") + t
+
+    def end_word():
+        nonlocal cur, glob, dyn
+        if cur is not None:
+            w = W(cur)
+            w.glob, w.dyn = glob, dyn
+            words.append(w)
+        cur, glob, dyn = None, False, False
+
+    def end_seg():
+        nonlocal words
+        end_word()
+        if words:
+            segs.append(words)
+        words = []
+
     while i < n:
         c = s[i]
         if c == "'":
             j = s.find("'", i + 1)
             j = n if j < 0 else j
-            cur = (cur or "") + s[i + 1:j]
+            put(s[i + 1:j])
             i = j + 1
             continue
         if c == '"':
             j, buf = i + 1, ""
             while j < n and s[j] != '"':
-                if s[j] == "\\" and esc and j + 1 < n:
+                if (esc and s[j] == "\\" or ps and s[j] == "`") and j + 1 < n:
                     buf += s[j + 1]
                     j += 2
                     continue
                 buf += s[j]
                 j += 1
-            m = re.search(r"\$\(|`", buf)
-            if m:  # a command substitution inside double quotes runs
-                extra.append(buf[m.end():])
-            cur = (cur or "") + buf
+            if "$" in buf or "`" in buf:
+                dyn = True
+                m = re.search(r"\$\(|`", buf)
+                if m:
+                    extra.append(buf[m.end():])
+            put(buf)
             i = j + 1
             continue
         if c == "\\" and esc and i + 1 < n:
             if s[i + 1] != "\n":
-                cur = (cur or "") + s[i + 1]
+                put(s[i + 1])
             i += 2
             continue
-        if c in " \t\r\n;&|()`":
-            if cur is not None:
-                words.append(cur)
-                cur = None
-            if c in "\n;&|()`" and words:
-                segs.append(words)
-                words = []
-            i += 1
+        if c == "`" and ps and i + 1 < n:
+            if s[i + 1] in "\r\n":
+                end_word()
+                i += 3 if s[i + 1:i + 3] == "\r\n" else 2
+            else:
+                put(s[i + 1])
+                i += 2
             continue
-        cur = (cur or "") + c
+        if c == "`":
+            j = s.find("`", i + 1)
+            j = n if j < 0 else j
+            extra.append(s[i + 1:j])
+            dyn = True
+            put("")
+            i = j + 1
+            continue
+        if c == "$" and s[i + 1:i + 2] == "(":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                depth += (s[j] == "(") - (s[j] == ")")
+                j += 1
+            extra.append(s[i + 2:j - 1 if depth == 0 else j])
+            dyn = True
+            put("")
+            i = j
+            continue
+        if c in "<>":  # a redirect (and its target) is not a word: >f 2>&1 <<< 'x' &>f
+            if cur is not None and cur.isdigit():
+                cur = None
+            end_word()
+            i += 1
+            while i < n and s[i] in "<>&|":
+                i += 1
+            while i < n and s[i] in " \t":
+                i += 1
+            while i < n and s[i] not in " \t\r\n;&|()<>":
+                if s[i] in "'\"":
+                    j = s.find(s[i], i + 1)
+                    i = n if j < 0 else j + 1
+                else:
+                    i += 1
+            continue
+        if c in " \t\r":
+            end_word()
+        elif c in "\n;&|()":
+            end_seg()
+        elif c == "{" and cur is None:
+            j = i
+            while j < n and s[j] not in " \t\r\n;&|()":
+                j += 1
+            if "," in s[i:j] or ".." in s[i:j]:  # a brace list
+                dyn = True
+                put("{")
+            else:  # a group: { git commit; } or &{git commit}
+                words.append(W("{"))
+        elif c == "}" and cur is not None and s[i + 1:i + 2] in ("", " ", "\t", "\r", "\n", ";", "&", "|", ")"):
+            end_word()
+        else:
+            if c in "*?[]":
+                glob = True
+            if c == "$":
+                dyn = True
+            put(c)
         i += 1
-    if cur is not None:
-        words.append(cur)
-    if words:
-        segs.append(words)
+    end_seg()
     return segs, extra
 
 
@@ -98,6 +183,9 @@ SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "ash"}
 PWSH = {"pwsh", "powershell", "pwsh-preview"}
 PWSH_VAL = {"-executionpolicy", "-ep", "-workingdirectory", "-wd", "-configurationname", "-inputformat", "-if",
             "-outputformat", "-of", "-windowstyle", "-w", "-version", "-v", "-settingsfile", "-psconsolefile"}
+PS_SP_VAL = {"-workingdirectory", "-wd", "-verb", "-redirectstandardinput", "-redirectstandardoutput",
+             "-redirectstandarderror", "-windowstyle", "-credential"}
+STDIN_MSG = "a shell without -c and without a script file reads commands from stdin and cannot be judged. " + MSG
 
 
 def skip_opts(w, vals, depth):
@@ -116,8 +204,8 @@ def skip_opts(w, vals, depth):
 def run(s, depth=0):
     if depth > 6:
         deny("command nesting is too deep to judge")
-    for esc in (True, False):
-        segs, extra = tokenize(s, esc)
+    for mode in ("bash", "lit", "ps"):
+        segs, extra = tokenize(s, mode)
         for w in segs:
             judge(w, depth)
         for e in extra:
@@ -126,60 +214,127 @@ def run(s, depth=0):
 
 def judge(w, depth):
     w = list(w)
+    xargs = gitenv = False
     for _ in range(40):
         if not w:
             return
         a = w[0]
-        if ASSIGN.match(a) or a in KEYWORDS:
+        if ASSIGN.match(a):
+            gitenv = gitenv or a.startswith("GIT_")
             w.pop(0)
             continue
-        name = base(a)
-        if name == "command" and len(w) > 1 and w[1] in ("-v", "-V"):
+        if a in KEYWORDS:
+            w.pop(0)
+            continue
+        if a.glob or a.dyn:
+            deny(DYN_MSG)
+        name, rest = base(a), w[1:]
+        if name == "command" and rest[:1] in (["-v"], ["-V"]):
             return
         if name in OPTVAL:
+            xargs = xargs or name == "xargs"
             w = skip_opts(w, OPTVAL[name], depth)
         elif name == "timeout":
             w = skip_opts(w, {"-s", "--signal", "-k", "--kill-after"}, depth)[1:]
-        elif name == "eval":
-            run(" ".join(w[1:]), depth + 1)
+        elif name in ("eval", "iex", "invoke-expression"):
+            run(" ".join(rest), depth + 1)
             return
         elif name in SHELLS:
-            shell(w[1:], depth)
+            shell(rest, depth)
             return
         elif name == "cmd":
-            r = [x.lower() for x in w[1:]]
-            for k, x in enumerate(r):
-                if x in ("/c", "/k"):
-                    run(" ".join(w[k + 2:]), depth + 1)
-                    break
-            return
+            for k, x in enumerate(rest):
+                if x.lower() in ("/c", "/k"):
+                    run(" ".join(rest[k + 1:]), depth + 1)
+                    return
+            deny(STDIN_MSG)
         elif name in PWSH:
-            pwsh(w[1:], depth)
+            pwsh(rest, depth)
+            return
+        elif name == "find":
+            find(rest, depth)
+            return
+        elif name == "start":
+            r = list(rest)
+            while r and r[0].startswith("/"):
+                r.pop(0)
+            judge(r, depth + 1)
+            judge(r[1:], depth + 1)  # the first word may be the window title
+            return
+        elif name in ("start-process", "saps"):
+            start_process(rest, depth)
             return
         elif name == "git":
-            check_git(w[1:])
+            if gitenv:
+                deny("GIT_* variables can make git run programs. " + MSG)
+            check_git(rest, xargs)
             return
         else:
-            if "$" in a and any(x in WRITE_WORDS for x in w[1:]):
-                deny()
             return
 
 
-WRITE_WORDS = {"commit", "push", "merge", "rebase", "reset", "checkout", "switch", "restore", "update-ref", "commit-tree",
-               "cherry-pick", "revert", "am", "pull", "fetch", "clean", "rm", "mv", "add", "stash", "tag", "branch"}
+def find(args, depth):
+    k = 0
+    while k < len(args):
+        if args[k] in ("-exec", "-execdir", "-ok", "-okdir"):
+            e = k + 1
+            while e < len(args) and args[e] not in (";", "+"):
+                e += 1
+            judge(args[k + 1:e], depth + 1)
+            k = e
+        k += 1
+
+
+def start_process(args, depth):
+    prog, argl, k = None, [], 0
+    while k < len(args):
+        o = args[k].lower()
+        k += 1
+        if o in ("-filepath", "-fp") and k < len(args):
+            prog = args[k]
+            k += 1
+        elif o in ("-argumentlist", "-args") and k < len(args):
+            argl.append(args[k])
+            k += 1
+        elif o in PS_SP_VAL:
+            k += 1
+        elif o.startswith("-"):
+            continue
+        elif prog is None:
+            prog = args[k - 1]
+        else:
+            argl.append(args[k - 1])
+    if prog:
+        run(prog + " " + " ".join(argl).replace(",", " "), depth + 1)
 
 
 def shell(args, depth):
-    i = 0
-    while i < len(args) and args[i][:1] in "-+" and args[i] not in ("-", "+"):
+    i, stdin = 0, False
+    while i < len(args):
         o = args[i]
-        i += 1
-        if o in ("-o", "+o"):
-            i += 1
-        elif not o.startswith("--") and "c" in o[1:]:
-            if i < len(args):
-                run(args[i], depth + 1)
+        if o in ("--version", "--help"):
             return
+        if o == "--":
+            i += 1
+            continue
+        if o == "-":  # read the commands from stdin
+            stdin = True
+            i += 1
+            continue
+        if o == "" or o[0] not in "-+" or o == "+":
+            if stdin:
+                break
+            return  # a script file
+        i += 1
+        if o in ("-o", "+o", "--rcfile", "--init-file"):
+            i += 1
+        elif not o.startswith("--"):
+            if "c" in o[1:]:
+                if i < len(args):
+                    run(args[i], depth + 1)
+                return
+            stdin = stdin or "s" in o[1:]
+    deny(STDIN_MSG)
 
 
 def pwsh(args, depth):
@@ -191,20 +346,25 @@ def pwsh(args, depth):
             return
         i += 1
         if o == "-ec" or (len(o) > 1 and "-encodedcommand".startswith(o) and o[:2] == "-e"):
-            deny("an encoded PowerShell command cannot be judged")
+            deny("an encoded PowerShell command cannot be judged. " + MSG)
         if len(o) > 1 and "-command".startswith(o):
+            if " ".join(args[i:]).strip() in ("", "-"):
+                deny(STDIN_MSG)
             run(" ".join(args[i:]), depth + 1)
+            return
+        if o in ("-file", "-f"):
             return
         if o in PWSH_VAL:
             i += 1
+    deny(STDIN_MSG)
 
 
 READ_SUBS = {"status", "diff", "show", "log", "rev-parse", "merge-base", "ls-files", "blame", "grep", "ls-tree", "cat-file",
              "rev-list", "describe", "shortlog", "show-ref", "for-each-ref", "name-rev", "diff-tree", "diff-index",
-             "diff-files", "version", "check-ignore", "count-objects", "whatchanged", "var"}
+             "diff-files", "version", "check-ignore", "count-objects", "whatchanged", "var", "ls-remote"}
 
 
-def listing(sub, rest, short_ok, long_ok, long_val):
+def listing(rest, short_ok, long_ok, long_val):
     """Only the list form: known options, positionals (patterns) only with --list / -l."""
     lst = any(a == "--list" or (a[:1] == "-" and a[1:2] != "-" and "l" in a[1:]) for a in rest)
     i = 0
@@ -245,7 +405,7 @@ def check_config(rest):
         deny()
 
 
-def check_git(args):
+def check_git(args, xargs=False):
     i = 0
     while i < len(args) and args[i].startswith("-"):
         o = args[i]
@@ -255,6 +415,8 @@ def check_git(args):
         if o in ("-C", "--git-dir", "--work-tree", "--namespace", "--super-prefix"):
             i += 1
     if i >= len(args):
+        if xargs:  # xargs adds the subcommand from its input
+            deny("git without a subcommand after xargs. " + MSG)
         return
     sub, rest = args[i], args[i + 1:]
     if sub in READ_SUBS:
@@ -262,21 +424,33 @@ def check_git(args):
             if re.match(r"--(output|open-files-in-pager)", a) or (sub == "grep" and a.startswith("-O")):
                 deny()
         return
+    if xargs:
+        deny("git after xargs: the subcommand comes from the input. " + MSG)
     if sub == "branch":
-        listing(sub, rest, "avrlq", "list all remotes verbose show-current contains no-contains merged no-merged points-at "
+        listing(rest, "avrlq", "list all remotes verbose show-current contains no-contains merged no-merged points-at "
                 "sort format abbrev no-abbrev color no-color column no-column ignore-case omit-empty".split(),
                 "contains no-contains merged no-merged points-at sort format abbrev".split())
     elif sub == "tag":
-        listing(sub, rest, "ln", "list contains no-contains merged no-merged points-at sort format column no-column "
+        listing(rest, "ln", "list contains no-contains merged no-merged points-at sort format column no-column "
                 "ignore-case color no-color".split(), "contains no-contains merged no-merged points-at sort format".split())
     elif sub == "remote":
-        if not (all(a in ("-v", "--verbose") for a in rest) or (rest and rest[0] == "get-url")):
+        if not (all(a in ("-v", "--verbose") for a in rest) or (rest and rest[0] in ("get-url", "show"))):
             deny()
     elif sub == "stash":
         if not rest or rest[0] not in ("list", "show"):
             deny()
     elif sub == "worktree":
         if not rest or rest[0] != "list":
+            deny()
+    elif sub == "reflog":
+        if rest and rest[0] in ("expire", "delete"):
+            deny()
+    elif sub == "hash-object":
+        if any(a == "--write" or (a[:1] == "-" and a[1:2] != "-" and "w" in a[1:]) for a in rest):
+            deny()
+    elif sub == "symbolic-ref":
+        if len([a for a in rest if not a.startswith("-")]) > 1 or any(
+                a not in ("-q", "--quiet", "--short", "--no-recurse", "--recurse") and a.startswith("-") for a in rest):
             deny()
     elif sub == "config":
         check_config(rest)

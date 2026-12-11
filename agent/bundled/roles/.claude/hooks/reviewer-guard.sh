@@ -189,8 +189,10 @@ GIT_SUBS = {"diff", "show", "log", "status", "rev-parse", "merge-base"}
 
 
 def chk_git(args):
+    while len(args) > 2 and args[0] == "-C":  # git -C <dir> <subcommand>: the only global option allowed
+        args = args[2:]
     if not args or args[0] not in GIT_SUBS:
-        deny("git: only diff, show, log, status, rev-parse, merge-base (no global options)")
+        deny("git: only diff, show, log, status, rev-parse, merge-base (only -C <dir> before the subcommand)")
     for a in args[1:]:
         # --output writes a file, -O / --open-files-in-pager and --ext-diff / --textconv run programs
         if re.match(r"--(output|open-files-in-pager|ext-diff|textconv)", a) or re.match(r"-O", a):

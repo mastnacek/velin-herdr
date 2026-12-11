@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # agent-no-spawn.sh — PreToolUse hook (Bash, PowerShell): agents do not start other agents and do not write SPAI.
 # Agents, sub-agents and testers are started by the orchestrator only. An agent started by Velín has
-# CC_ROLE (coder, tester, …); its command that would START claude, agy, pi, codex … or drive
-# `velin agent start|send|stop|end` is denied, and so is every `spai` subcommand that writes (add, set, done, log,
-# delete, dep, edit, reindex, check --fix …); only reads pass (show, list, ready, search, similar, status, where, projects,
-# check without --fix): SPAI records are kept by the orchestrator.
-# Only the start is denied: the command is tokenized (quotes, `;` `&&` `||` `|` `&` brackets, new lines), the wrappers
-# (VAR=…, env, exec, nohup, time, timeout N, xargs, sudo, shell keywords then/do/else/elif/{/!, sh/bash -c, eval,
-# cmd /c, pwsh/powershell -c, npx/bunx/pnpm dlx) are peeled off from each segment and the rest is judged again;
-# an encoded PowerShell command is denied outright. A mention as an argument (`cat notes.md`, `rg claude`, `wc -l`, `ls`)
-# is allowed. A session without CC_ROLE (the user) and the orchestrator are not limited.
+# CC_ROLE (coder, tester, …); its command that would START claude, agy, pi, codex, aider … or drive
+# `velin agent start|send|stop|end` / `velin-agent launch` is denied, and so is every `spai` subcommand that writes
+# (add, set, done, log, delete, dep, edit, reindex, check --fix …); only reads pass (show, list, ready, search, similar,
+# status, where, projects, check without --fix): SPAI records are kept by the orchestrator.
+# Only the start is denied: the command is tokenized (quotes, `;` `&&` `||` `|` `&` brackets, new lines; redirects
+# `>f` `2>&1` `<f` are dropped wherever they stand), the wrappers (VAR=…, env, exec, nohup, time, timeout N, xargs,
+# find -exec, start, Start-Process, iex, hc run, sudo, shell keywords then/do/else/elif/{/!, a leading { or &, sh/bash -c,
+# eval, cmd /c, pwsh/powershell -c, npx/bunx/pnpx/pnpm dlx) are peeled off from each segment and the rest is judged again.
+# Denied outright: an encoded PowerShell command, a shell fed from stdin (`echo '…' | sh`), a command word that the shell
+# builds (`$` * ? [ { or a backtick: cla*de, $(which claude)), an interpreter -c/-e whose code names an agent program.
+# A mention as an argument (`cat notes.md`, `rg claude`, `wc -l`, `ls`) is allowed.
+# A session without CC_ROLE (the user) and the orchestrator are not limited.
 # Velín wires it in with --settings for every agent role.
 # The Agent tool (sub-agents) is forbidden by Velín with --disallowedTools.
 # Switch: NO_AGENT_GUARD=1 in the environment of the hook process turns it off (set by the orchestrator when it
@@ -28,8 +31,10 @@ import json, re, sys
 ROLE = sys.argv[1]
 MSG = ("agents, sub-agents and testers are started by the orchestrator only. Leave a live test with an agent as "
        "NOT VERIFIED and describe it in your report; the orchestrator runs it.")
+DYN_MSG = "the command word is built by the shell ($ * ? [ { or a backtick): write the program name literally. " + MSG
 SPAI_MSG = ("SPAI records are kept by the orchestrator only. Reading is fine (spai show|list|ready|search|similar|status|"
             "where|projects|check); put findings and follow-ups in your report.")
+STDIN_MSG = "a shell without -c and without a script file reads commands from stdin and cannot be judged. " + MSG
 
 
 class Deny(Exception):
@@ -40,53 +45,133 @@ def deny(why=MSG):
     raise Deny(why)
 
 
-def tokenize(s, esc):
-    """Split into segments of words. esc: a backslash escapes the next char (bash), else it is literal (a Windows path)."""
+class W(str):
+    """A word. glob: an unquoted * ? [ ]; dyn: a $ expansion, a command substitution, a backtick or a brace list."""
+    glob = False
+    dyn = False
+
+
+def tokenize(s, mode):
+    """Words by segments, plus the texts of command substitutions. mode: bash (a backslash escapes), lit (a backslash is
+    a path char), ps (a backtick escapes; backtick + new line continues the line)."""
+    esc, ps = mode == "bash", mode == "ps"
     segs, words, extra = [], [], []
-    cur, i, n = None, 0, len(s)
+    cur, glob, dyn, i, n = None, False, False, 0, len(s)
+
+    def put(t):
+        nonlocal cur
+        cur = (cur or "") + t
+
+    def end_word():
+        nonlocal cur, glob, dyn
+        if cur is not None:
+            w = W(cur)
+            w.glob, w.dyn = glob, dyn
+            words.append(w)
+        cur, glob, dyn = None, False, False
+
+    def end_seg():
+        nonlocal words
+        end_word()
+        if words:
+            segs.append(words)
+        words = []
+
     while i < n:
         c = s[i]
         if c == "'":
             j = s.find("'", i + 1)
             j = n if j < 0 else j
-            cur = (cur or "") + s[i + 1:j]
+            put(s[i + 1:j])
             i = j + 1
             continue
         if c == '"':
             j, buf = i + 1, ""
             while j < n and s[j] != '"':
-                if s[j] == "\\" and esc and j + 1 < n:
+                if (esc and s[j] == "\\" or ps and s[j] == "`") and j + 1 < n:
                     buf += s[j + 1]
                     j += 2
                     continue
                 buf += s[j]
                 j += 1
-            m = re.search(r"\$\(|`", buf)
-            if m:  # a command substitution inside double quotes runs
-                extra.append(buf[m.end():])
-            cur = (cur or "") + buf
+            if "$" in buf or "`" in buf:
+                dyn = True
+                m = re.search(r"\$\(|`", buf)
+                if m:
+                    extra.append(buf[m.end():])
+            put(buf)
             i = j + 1
             continue
         if c == "\\" and esc and i + 1 < n:
             if s[i + 1] != "\n":
-                cur = (cur or "") + s[i + 1]
+                put(s[i + 1])
             i += 2
             continue
-        if c in " \t\r\n;&|()`":
-            if cur is not None:
-                words.append(cur)
-                cur = None
-            if c in "\n;&|()`" and words:
-                segs.append(words)
-                words = []
-            i += 1
+        if c == "`" and ps and i + 1 < n:
+            if s[i + 1] in "\r\n":
+                end_word()
+                i += 3 if s[i + 1:i + 3] == "\r\n" else 2
+            else:
+                put(s[i + 1])
+                i += 2
             continue
-        cur = (cur or "") + c
+        if c == "`":
+            j = s.find("`", i + 1)
+            j = n if j < 0 else j
+            extra.append(s[i + 1:j])
+            dyn = True
+            put("")
+            i = j + 1
+            continue
+        if c == "$" and s[i + 1:i + 2] == "(":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                depth += (s[j] == "(") - (s[j] == ")")
+                j += 1
+            extra.append(s[i + 2:j - 1 if depth == 0 else j])
+            dyn = True
+            put("")
+            i = j
+            continue
+        if c in "<>":  # a redirect (and its target) is not a word: >f 2>&1 <<< 'x' &>f
+            if cur is not None and cur.isdigit():
+                cur = None
+            end_word()
+            i += 1
+            while i < n and s[i] in "<>&|":
+                i += 1
+            while i < n and s[i] in " \t":
+                i += 1
+            while i < n and s[i] not in " \t\r\n;&|()<>":
+                if s[i] in "'\"":
+                    j = s.find(s[i], i + 1)
+                    i = n if j < 0 else j + 1
+                else:
+                    i += 1
+            continue
+        if c in " \t\r":
+            end_word()
+        elif c in "\n;&|()":
+            end_seg()
+        elif c == "{" and cur is None:
+            j = i
+            while j < n and s[j] not in " \t\r\n;&|()":
+                j += 1
+            if "," in s[i:j] or ".." in s[i:j]:  # a brace list
+                dyn = True
+                put("{")
+            else:  # a group: { claude -p; } or &{claude -p}
+                words.append(W("{"))
+        elif c == "}" and cur is not None and s[i + 1:i + 2] in ("", " ", "\t", "\r", "\n", ";", "&", "|", ")"):
+            end_word()
+        else:
+            if c in "*?[]":
+                glob = True
+            if c == "$":
+                dyn = True
+            put(c)
         i += 1
-    if cur is not None:
-        words.append(cur)
-    if words:
-        segs.append(words)
+    end_seg()
     return segs, extra
 
 
@@ -108,9 +193,16 @@ SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "ash"}
 PWSH = {"pwsh", "powershell", "pwsh-preview"}
 PWSH_VAL = {"-executionpolicy", "-ep", "-workingdirectory", "-wd", "-configurationname", "-inputformat", "-if",
             "-outputformat", "-of", "-windowstyle", "-w", "-version", "-v", "-settingsfile", "-psconsolefile"}
+PS_SP_VAL = {"-workingdirectory", "-wd", "-verb", "-redirectstandardinput", "-redirectstandardoutput",
+             "-redirectstandarderror", "-windowstyle", "-credential"}
 # a package name (without scope and version) or a program name that is an agent
 AGENTS = {"claude", "claude-code", "agy", "codex", "opencode", "opencode-ai", "copilot", "gemini", "gemini-cli", "hermes",
-          "omp", "pi-coding-agent", "oh-my-pi", "pi"}
+          "omp", "pi-coding-agent", "oh-my-pi", "pi", "cursor-agent", "aider", "goose", "qwen", "qwen-code", "amp"}
+# agent names that are safe to look for inside the code of an interpreter (pi, amp, omp are ordinary words there)
+AGENT_RE = re.compile(r"(?<![\w-])(claude|codex|agy|opencode|copilot|gemini|hermes|cursor-agent|aider|goose|qwen|"
+                      r"velin-agent)(?![\w-]|\.\w)", re.I)
+INTERP = {"node", "bun", "deno", "tsx", "python", "python2", "python3", "py", "perl", "ruby", "php"}
+EVAL_OPTS = {"-c", "-e", "-E", "-p", "-pe", "-ne", "-r"}
 CLAUDE_OK = {"plugin", "--help", "-h", "--version", "-v"}
 PI_OPTS = re.compile(r"^(-p|--print|--model|--exclude-tools|--mode)([=]|$)")
 SPAI_READ = {"show", "list", "ready", "search", "similar", "status", "where", "projects", "check"}
@@ -134,8 +226,8 @@ def skip_opts(w, vals, depth):
 def run(s, depth=0):
     if depth > 6:
         deny("command nesting is too deep to judge")
-    for esc in (True, False):
-        segs, extra = tokenize(s, esc)
+    for mode in ("bash", "lit", "ps"):
+        segs, extra = tokenize(s, mode)
         for w in segs:
             judge(w, depth)
         for e in extra:
@@ -148,7 +240,7 @@ def pkg_is_agent(p):
 
 
 def runner(w, depth):
-    """npx / bunx / pnpm dlx|exec / npm exec / yarn dlx / bun x: judge the packages and the program they run."""
+    """npx / bunx / pnpx / pnpm dlx|exec / npm exec / yarn dlx / bun x: judge the packages and the program they run."""
     w = list(w)
     pkgs = []
     while w and w[0].startswith("-") and w[0] != "-":
@@ -179,6 +271,8 @@ def judge(w, depth):
         if ASSIGN.match(a) or a in KEYWORDS:
             w.pop(0)
             continue
+        if a.glob or a.dyn:
+            deny(DYN_MSG)
         name, rest = base(a), w[1:]
         if name == "command" and rest[:1] in (["-v"], ["-V"]):
             return
@@ -186,7 +280,7 @@ def judge(w, depth):
             w = skip_opts(w, OPTVAL[name], depth)
         elif name == "timeout":
             w = skip_opts(w, {"-s", "--signal", "-k", "--kill-after"}, depth)[1:]
-        elif name == "eval":
+        elif name in ("eval", "iex", "invoke-expression"):
             run(" ".join(rest), depth + 1)
             return
         elif name in SHELLS:
@@ -196,16 +290,37 @@ def judge(w, depth):
             for k, x in enumerate(rest):
                 if x.lower() in ("/c", "/k"):
                     run(" ".join(rest[k + 1:]), depth + 1)
-                    break
-            return
+                    return
+            deny(STDIN_MSG)
         elif name in PWSH:
             pwsh(rest, depth)
             return
-        elif name in ("npx", "bunx"):
+        elif name == "find":
+            find(rest, depth)
+            return
+        elif name == "start":
+            r = list(rest)
+            while r and r[0].startswith("/"):
+                r.pop(0)
+            judge(r, depth + 1)
+            judge(r[1:], depth + 1)  # the first word may be the window title
+            return
+        elif name in ("start-process", "saps"):
+            start_process(rest, depth)
+            return
+        elif name in ("npx", "bunx", "pnpx"):
             runner(rest, depth)
             return
         elif name in ("pnpm", "npm", "yarn", "bun") and rest[:1] in (["dlx"], ["exec"], ["x"]):
             runner(rest[1:], depth)
+            return
+        elif name == "hc" and rest[:1] == ["run"]:
+            r, cands = list(rest[1:]), []
+            while r and r[0].startswith("-"):
+                r.pop(0)
+                cands.append(list(r[1:]))  # the option may have taken a value
+            for c in cands + [r]:
+                judge(c, depth + 1)
             return
         elif name == "claude":
             if not (rest and rest[0] in CLAUDE_OK):  # `claude plugin …` and the help do not start an agent
@@ -217,19 +332,68 @@ def judge(w, depth):
             if rest and PI_OPTS.match(rest[0]):
                 deny()
             return
-        elif name == "velin":
-            if len(rest) > 1 and rest[0].lower() == "agent" and rest[1].lower() in ("start", "send", "stop", "end"):
+        elif name == "velin" or name.startswith("velin-agent"):
+            if name == "velin" and rest[:1] != ["agent"]:
+                return
+            r = rest[1:] if rest[:1] == ["agent"] else rest
+            if r[:1] and r[0].lower() in ("start", "send", "stop", "end", "launch"):
                 deny()
             return
-        elif name in ("node", "bun", "deno", "tsx", "python", "python3"):
-            if any("claude-code" in x or "@anthropic-ai" in x for x in rest):
-                deny()
+        elif name in INTERP:
+            interpreter(rest, depth)
             return
         elif name == "spai":
             check_spai(rest)
             return
         else:
             return
+
+
+def interpreter(rest, depth):
+    for k, x in enumerate(rest):
+        if base(x).startswith("velin-agent"):  # node agent/velin-agent.mjs launch …
+            judge(rest[k:], depth + 1)
+            break
+    if any("claude-code" in x or "@anthropic-ai" in x for x in rest):
+        deny()
+    if any(x in EVAL_OPTS or x.startswith("--eval") for x in rest) and \
+            any(AGENT_RE.search(x) for x in rest if not x.startswith("-")):
+        deny("the code names an agent program. " + MSG)
+
+
+def find(args, depth):
+    k = 0
+    while k < len(args):
+        if args[k] in ("-exec", "-execdir", "-ok", "-okdir"):
+            e = k + 1
+            while e < len(args) and args[e] not in (";", "+"):
+                e += 1
+            judge(args[k + 1:e], depth + 1)
+            k = e
+        k += 1
+
+
+def start_process(args, depth):
+    prog, argl, k = None, [], 0
+    while k < len(args):
+        o = args[k].lower()
+        k += 1
+        if o in ("-filepath", "-fp") and k < len(args):
+            prog = args[k]
+            k += 1
+        elif o in ("-argumentlist", "-args") and k < len(args):
+            argl.append(args[k])
+            k += 1
+        elif o in PS_SP_VAL:
+            k += 1
+        elif o.startswith("-"):
+            continue
+        elif prog is None:
+            prog = args[k - 1]
+        else:
+            argl.append(args[k - 1])
+    if prog:
+        run(prog + " " + " ".join(argl).replace(",", " "), depth + 1)
 
 
 def check_spai(args):
@@ -249,16 +413,32 @@ def check_spai(args):
 
 
 def shell(args, depth):
-    i = 0
-    while i < len(args) and args[i][:1] in "-+" and args[i] not in ("-", "+"):
+    i, stdin = 0, False
+    while i < len(args):
         o = args[i]
-        i += 1
-        if o in ("-o", "+o"):
-            i += 1
-        elif not o.startswith("--") and "c" in o[1:]:
-            if i < len(args):
-                run(args[i], depth + 1)
+        if o in ("--version", "--help"):
             return
+        if o == "--":
+            i += 1
+            continue
+        if o == "-":  # read the commands from stdin
+            stdin = True
+            i += 1
+            continue
+        if o == "" or o[0] not in "-+" or o == "+":
+            if stdin:
+                break
+            return  # a script file
+        i += 1
+        if o in ("-o", "+o", "--rcfile", "--init-file"):
+            i += 1
+        elif not o.startswith("--"):
+            if "c" in o[1:]:
+                if i < len(args):
+                    run(args[i], depth + 1)
+                return
+            stdin = stdin or "s" in o[1:]
+    deny(STDIN_MSG)
 
 
 def pwsh(args, depth):
@@ -272,10 +452,15 @@ def pwsh(args, depth):
         if o == "-ec" or (len(o) > 1 and "-encodedcommand".startswith(o) and o[:2] == "-e"):
             deny("an encoded PowerShell command cannot be judged. " + MSG)
         if len(o) > 1 and "-command".startswith(o):
+            if " ".join(args[i:]).strip() in ("", "-"):
+                deny(STDIN_MSG)
             run(" ".join(args[i:]), depth + 1)
+            return
+        if o in ("-file", "-f"):
             return
         if o in PWSH_VAL:
             i += 1
+    deny(STDIN_MSG)
 
 
 try:
