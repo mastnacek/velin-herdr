@@ -20,6 +20,7 @@ import { Avatar } from "./features/avatar/robot.js";
 import { restoreRow } from "./features/restore/button.js";
 import { conversation, kolegaMoment, toolKind, KIND_LABEL } from "./shared/agent.js";
 import { kilo } from "./shared/format.js";
+import { popup } from "./shared/centre.js";
 import { loadNotes, loadSeen, unseen, projectOf } from "./shared/insights.js";
 import { taskOf, finished, TaskCache, taskChip } from "./shared/tasks.js";
 
@@ -135,15 +136,14 @@ export default class Sessions extends View {
     });
   }
 
-  /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `popup()` gives its overlay, or null */
-  hover(tabId, on, cx, popup) {
+  /** a popup, after the pointer rests 400 ms on a row (Velín's KolegaHover): `spec()` gives its overlay spec, or null; it opens centred */
+  hover(tabId, on, cx, spec) {
     this.hovered = on ? tabId : this.hovered === tabId ? null : this.hovered;
-    if ((this.hovered !== null) !== this.rowOn) setShared("velin.hover.row", this.rowOn = this.hovered !== null);
     this.shownFor = on ? this.shownFor : null;
     if (!on || this.shownFor === tabId || shared("velin.hover.open")) return;
     cx.timer.after(400, () => {
-      const overlay = this.hovered === tabId && this.shownFor !== tabId ? popup() : null;
-      if (overlay) { this.shownFor = tabId; openOverlay({ kind: "popup", ...overlay }); }
+      const overlay = this.hovered === tabId && this.shownFor !== tabId ? spec() : null;
+      if (overlay) { this.shownFor = tabId; openOverlay(popup(overlay)); }
     });
   }
 
@@ -198,7 +198,7 @@ export default class Sessions extends View {
       .child(item("history", "Dřívější sezení…", "obnovit sezení této složky", div().size(26).flex().items_center().justify_center()
         .child(svg("mods/workspace-chrome/plus.svg").size(13).text_color(t.muted)), () => {
         closeOverlay(props()?.overlay);
-        openOverlay({ mod: "velin-history", kind: "popup", props: { folder: this.folder(space) } });
+        openOverlay(popup({ mod: "velin-history", width: 640, height: 0.7, props: { folder: this.folder(space) } }));
       }))
       .child(item("shell", "Prázdný terminál", "shell ve složce projektu", div().size(26).flex().items_center().justify_center()
         .child(svg("mods/workspace-chrome/terminal.svg").size(13).text_color(t.muted)), () => start(null, null)));
@@ -285,7 +285,7 @@ export default class Sessions extends View {
         .when(showTask, (el) => el.child(h_flex().id(`task-${tab.id}`).min_w(0).gap(5).items_center()
           .cursor_pointer().hover((st) => st.opacity(0.8)).tooltip("Záznam úkolu")
           // a click here opens the record, not the session (as the fold button)
-          .on_click((_e, cx) => { cx.stop_propagation?.(); openOverlay({ mod: "velin-task", kind: "popup", props: { id: task.id, project: task.project } }); })
+          .on_click((_e, cx) => { cx.stop_propagation?.(); openOverlay(popup({ mod: "velin-task", width: 520, height: 0.6, props: { id: task.id, project: task.project } })); })
           .child(taskChip(div, t, task.id, rec?.status))
           .when(Boolean(rec?.title), (e) => e.child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.foreground).child(rec.title))))))
       .when(role === "kolega" && (this.insights?.count ?? 0) > 0, (el) => el.child(div().id(`ins-${tab.id}`).flex_none().h(18).px(6).rounded(9)
@@ -302,7 +302,7 @@ export default class Sessions extends View {
       .hover((st) => st.bg(sel ? t.selected : t.hover))
       .on_click(() => { run("tab.select", { id: tab.id }); showCentre(run, "chat"); }) // a session is the chat
       .when(role === "kolega", (el) => el.on_hover((on, cx) => this.hover(tab.id, on, cx,
-        () => this.insights.project ? { mod: "velin-insights", props: { project: this.insights.project, hover: true } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
+        () => this.insights.project ? { mod: "velin-insights", width: 520, height: 0.6, props: { project: this.insights.project, hover: true } } : null)))      .when(fillPct != null && hex(fillColor), (el) => el
         .child(div().absolute().top(0).left(0).h_full().w(`${fillPct}%`).bg(`${fillColor}${sel ? "30" : "22"}`))
         .child(div().absolute().top(0).h_full().w(2).left(`${fillPct}%`).bg(fillColor)
           .when(status === "working", (e) => e.loop("opacity", { from: 0.9, to: 0.25, period: 1600 }))
@@ -387,7 +387,7 @@ export default class Sessions extends View {
         .child(div().id("new-session").size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
           .text_color(t.velin_spark ?? t.accent).hover((s) => s.bg(t.velin_spark_bg ?? t.hover))
           .tooltip("Nové sezení (role)")
-          .on_click(() => openOverlay({ mod: MOD, props: { menu: "new" }, kind: "popup", width: 300, height: 450 }))
+          .on_click(() => openOverlay(popup({ mod: MOD, props: { menu: "new" }, width: 300, height: 450 })))
           .child(svg("mods/workspace-chrome/plus.svg").size(14))))
       .child(v_flex().id("list").flex_1().min_h(0).overflow_y_scrollbar().gap(2)
         .when(!space, (el) => el.child(div().p(8).text_size(12).text_color(t.dim).child("Otevřete projekt tlačítkem + nahoře.")))

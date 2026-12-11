@@ -1,18 +1,16 @@
 // The forecast popup (the TUI plugin's weather_ui.rs day_row): the place and when the data came, one row per day
 // (`Po  24.11.  −3° … 4°  2,1 mm  🌧`, today bold, the icon last so the columns line up), then the current wind and
-// humidity. Opened from the weather chip of velin-centre (props.hover: after the pointer rests there, it closes when
-// the pointer is over neither the chip nor the popup), from the palette or by a shortcut. It reads the cache and
+// humidity. Opened from the weather chip of velin-centre (in the centre of the window; it stays until Esc or a click
+// beside), from the palette or by a shortcut. It reads the cache and
 // fetches only when the cache is stale (shared/weather.js). w moves to the next of the 9 places, Esc closes it.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { theme, props, closeOverlay, checking, shared, setShared } from "herdr";
+import { theme, props, closeOverlay, checking, setShared } from "herdr";
 import {
   load, cachedForecast, chosenPlace, choosePlace, PLACES, placeOf, nextPlace, tempText, tempColor, precipText, dateLabel, hhmm,
 } from "./shared/weather.js";
-import { shouldClose } from "./shared/insights.js";
 
-const HOVER = "velin.weather.hover"; // set by the chip of velin-centre
 const OPEN = "velin.weather.open";
 const PLACE = "velin.weather.place"; // the chosen place id, told to the chip
 
@@ -31,17 +29,10 @@ export default class Weather extends View {
       cx.notify();
       await this.show(cx);
     });
-    // the timer lives in init (one made in render does not run); no setShared on it
-    this.hover = Boolean(props()?.hover);
-    let awaySince = Date.now() + 500; // grace: the popup has just opened under the pointer
-    if (this.hover) this.timer = cx.timer.every(150, () => {
-      if (shared(HOVER) || this.popupHover) awaySince = Date.now();
-      else if (!this.closed && shouldClose(false, false, Date.now() - awaySince)) { this.closed = true; closeOverlay(props().overlay); }
-    });
   }
 
-  /** the host closes this copy (Esc, a click beside, the timer): stop the timer, tell the chip */
-  close() { this.closed = true; this.timer?.cancel(); setShared(OPEN, false); }
+  /** the host closes this copy (Esc, a click beside): tell the chip */
+  close() { this.closed = true; setShared(OPEN, false); }
 
   /** Show the forecast of this.place: the cache at once (when there is one), then load (fresh cache or a fetch). */
   async show(cx) {
@@ -92,7 +83,6 @@ export default class Weather extends View {
         if (e.key === "escape") { closeOverlay(props().overlay); cx.stop_propagation(); }
         else if (e.key === "w") { this.next(cx); cx.stop_propagation(); }
       })
-      .on_hover((on) => { this.popupHover = on; })
       .child(h_flex().items_center().gap(8).px(4)
         .child(div().flex_1().min_w(0).truncate().text_size(13).font_semibold().text_color(t.foreground)
           .child(`Počasí · [${i} / ${PLACES.length}] ${this.place.name}`))
