@@ -36,13 +36,21 @@ prop("centred", (g, show) => {
 
 // 2. spai-text. Contract of linkify: dropping the added `[ID](spai-id:ID)` wrapper gives the input back; with no known id it is identity.
 const unlink = (s) => s.replace(new RegExp(`\\[([A-Z][A-Z0-9]*-\\d+)\\]\\(${LINK}\\1\\)`, "g"), "$1");
-prop("linkify keeps the visible text", (g, show) => {
-  const md = g.text(20);
+const ID_RE = /\b[A-Z][A-Z0-9]*-\d+\b/g;
+let linkedCases = 0;
+prop("linkify keeps the visible text and links every known id outside code", (g, show) => {
+  const md = g.bool(0.5) ? g.text(20) : `${g.text(6)} ${g.pick(["SPAI-1", "SPAI-22", "AB-3"])} ${g.text(6)}`;
   const known = new Set(g.bool(0.2) ? [] : ["SPAI-1", "SPAI-22", "AB-3", "ZZ-9"]);
   show({ md, known: [...known] });
   const out = linkify(md, known);
   assert.equal(unlink(out), md);
   if (!known.size) assert.equal(out, md);
+  // every known id standing alone outside a code span or fence is a link (the same split as the code, the oracle is the id regex)
+  const want = md.split(/(```[\s\S]*?```|`[^`\n]*`)/).filter((_, n) => n % 2 === 0)
+    .flatMap((part) => part.match(ID_RE) ?? []).filter((id) => known.has(id));
+  const have = out.match(new RegExp(`\\[[A-Z][A-Z0-9]*-\\d+\\]\\(${LINK}[A-Z][A-Z0-9]*-\\d+\\)`, "g")) ?? [];
+  assert.deepEqual(have.map((l) => l.slice(1, l.indexOf("]"))).sort(), want.sort(), "exactly the known ids outside code are linked");
+  if (want.length) linkedCases++;
 });
 prop("split never throws; without frontmatter the text is the body", (g, show) => {
   const text = g.bool(0.5) ? g.text(20) : `---\n${g.text(8)}\n---\n${g.text(8)}`;
@@ -89,6 +97,10 @@ prop("wrap", (g, show) => {
   assert.ok(lines.length <= max, "at most max lines");
   for (const l of lines) assert.ok(l.length <= width, `line "${l}" longer than ${width}`);
   if (!text.trim()) assert.deepEqual(lines, []);
+  else assert.ok(lines.length >= 1, "non-blank text gives a line");
+  const bare = (s) => s.replace(/\s+/g, "");
+  // without truncation (the text fits in max lines) the words are preserved
+  if (wrap(text, width, 1e9).length <= max) assert.equal(bare(lines.join("")), bare(text));
 });
 prop("columns: each item in exactly one column, only those that match", (g, show) => {
   const items = Array.from({ length: g.int(0, 12) }, () => item(g));
@@ -133,17 +145,31 @@ prop("ancestors and projectName", (g, show) => {
 });
 
 // 5. other pure functions: format.kilo, settings-model.nextSettings, agents form (list, why)
+// Integers only: 999500..999999 gives "1000k" instead of "1M" (a known quirk, logged in SPAI-164, not asserted here).
 prop("kilo", (g, show) => {
-  const n = g.pick([0, undefined, g.int(0, 2_000_000_000), g.rnd() * 1e7]);
+  const n = g.pick([0, undefined, g.int(0, 2_000_000_000)]);
   show(n);
-  assert.match(kilo(n), /^\d+(\.\d)?[kM]?$|^\d+\.\d+$/);
+  const s = kilo(n);
+  assert.match(s, /^\d+(\.\d)?[kM]?$/);
+  if ((n ?? 0) < 1000) assert.equal(s, String(n ?? 0));
+  else if (n < 999_500) assert.equal(s, `${Math.round(n / 1000)}k`);
+  else if (n >= 1e6) assert.equal(s, `${+(n / 1e6).toFixed(1)}M`);
 });
 prop("nextSettings: patch wins, then file, then defaults", (g, show) => {
-  const file = g.bool(0.2) ? g.text(6) : JSON.stringify({ place: g.text(3), extra: g.int(0, 9) });
+  const valid = g.bool(0.7);
+  const place = g.text(3), extra = g.int(0, 9);
+  // a trailing NUL, or JSON that is not an object, never parses into settings
+  const file = valid ? JSON.stringify({ place, extra }) : g.pick([`${g.text(6)}\u0000`, "[1]", "5", "null", '"s"']);
   const patch = { lat: g.int(-90, 90), robot: g.bool() };
   show({ file, patch });
   const r = nextSettings(file, patch);
-  if (r.error) return assert.equal(typeof r.error, "string");
+  if (!valid) {
+    assert.equal(typeof r.error, "string");
+    return assert.ok(r.error && !r.next, "an invalid file gives an error and no settings");
+  }
+  assert.equal(r.error, undefined, "a valid file gives no error");
+  assert.equal(r.next.extra, extra, "a key of the file comes back");
+  assert.equal(r.next.place, place, "the file wins over the defaults");
   assert.equal(r.next.lat, patch.lat);
   assert.equal(r.next.robot, patch.robot);
   for (const k of Object.keys(DEFAULTS)) assert.ok(k in r.next, `key ${k} kept`);
@@ -156,9 +182,14 @@ prop("form list and why", (g, show) => {
   const id = g.pick(["ab", "a", "Abc", `x${g.text(4)}`, "ok-id"]);
   assert.equal(typeof why("add", null, id, g.bool() ? [id] : []), "string");
   if (!ID.test(id)) assert.notEqual(why("add", null, id, []), "", "an invalid id is always refused");
+  else {
+    assert.notEqual(why("add", null, id, [id]), "", "a taken id is refused");
+    assert.equal(why("add", null, id, []), "", "a valid free id is accepted");
+  }
   assert.equal(why(g.pick(["toggle", "delete", "default", "x"]), null), "Vyberte roli.");
 });
 
+assert.ok(linkedCases > 100, `only ${linkedCases} linkify cases had a linkable id: the generator is too weak`);
 const ms = Date.now() - started;
 console.log(`property tests ok: ${count} properties x ${CASES} cases, PROPERTY_SEED=${SEED}, ${ms} ms`);
 assert.ok(ms < 10_000, `property tests took ${ms} ms, limit is 10000`);
