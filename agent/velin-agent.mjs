@@ -641,7 +641,7 @@ function judge(line, loose) {
 function approveHook() {
   let call;
   try { call = JSON.parse(readFileSync(0, "utf8")); } catch { return; }
-  if (automode.isOn(call?.cwd)) return; // automode of the project: starts and sends go on unasked
+  if (automode.early(call)) return; // asked for a switch of automode, or automode is on: starts and sends go on unasked
   const command = String(call?.tool_input?.command ?? "");
   // gated: the line runs the velin program with `agent`, or looks like `agent ... start|send` (st""art, velin-""agent)
   const loose = /\bagent\b[^\n]{0,40}\b(start|send)\b/i.test(command);

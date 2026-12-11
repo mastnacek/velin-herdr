@@ -46,21 +46,29 @@ export class AutoStates {
     cx.timer.every(3000, () => { if (window()?.visible !== false) cx.spawn(() => this.refresh(cx)); }); // not while hidden
   }
 
+  /** one status call per local space; skipped while a refresh is in flight or a toggle is pending (the A would flicker back) */
   async refresh(cx) {
-    const list = spaces().map((s) => ({ id: s.id, dir: projectOfSpace(s) })).filter((s) => s.dir);
-    const rows = await Promise.all(list.map(async (s) => {
-      const r = await call("status", "--project", s.dir);
-      return [s.id, { dir: s.dir, on: Boolean(r.automode) }];
-    }));
-    const next = new Map(rows);
-    if (JSON.stringify([...next]) !== JSON.stringify([...this.map])) { this.map = next; cx.notify(); }
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const list = spaces().map((s) => ({ id: s.id, dir: projectOfSpace(s) })).filter((s) => s.dir);
+      const rows = await Promise.all(list.map(async (s) => {
+        const r = await call("status", "--project", s.dir);
+        return [s.id, { dir: s.dir, on: Boolean(r.automode) }];
+      }));
+      const next = new Map(rows);
+      if (JSON.stringify([...next]) !== JSON.stringify([...this.map])) { this.map = next; cx.notify(); }
+    } finally { this.busy = false; }
   }
 
-  /** switches the project of a space (from a click) */
+  /** switches the project of a space (from a click); a click during a refresh is ignored (a few hundred ms), so no stale reading wins */
   async toggle(space, cx) {
     const cur = this.of(space);
-    if (!cur) return;
-    const r = await call(cur.on ? "off" : "on", "--project", cur.dir);
-    if (r.ok) { this.map.set(space.id, { dir: cur.dir, on: r.automode }); cx.notify(); }
+    if (!cur || this.busy) return;
+    this.busy = true;
+    try {
+      const r = await call(cur.on ? "off" : "on", "--project", cur.dir);
+      if (r.ok) { this.map.set(space.id, { dir: cur.dir, on: r.automode }); cx.notify(); }
+    } finally { this.busy = false; }
   }
 }

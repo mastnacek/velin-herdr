@@ -6,28 +6,51 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, dirname, basename } from "node:path";
 import { mainCheckout, projectKey } from "./project-layer.mjs";
+import { focusTerminal } from "./watch-lib.mjs";
 
 const root = (dir) => resolve(mainCheckout(resolve(dir || process.cwd())));
 
-/** the settings file of the project that `dir` (a checkout or a worktree) belongs to */
-export const file = (dir) =>
-  join(process.env.VELIN_HOME || join(homedir(), ".velin"), "projects", projectKey("", root(dir)), "settings.json");
+// The helpers ending in `At` take the project root (one git call per command); the exports take any folder of the project.
+const fileAt = (r) => join(process.env.VELIN_HOME || join(homedir(), ".velin"), "projects", projectKey("", r), "settings.json");
 
-function read(dir) {
+function readAt(r) {
   try {
-    const v = JSON.parse(readFileSync(file(dir), "utf8"));
+    const v = JSON.parse(readFileSync(fileAt(r), "utf8"));
     return v && typeof v === "object" && !Array.isArray(v) ? v : {};
   } catch { return {}; } // missing or unreadable = off
 }
 
-export const isOn = (dir) => read(dir).automode === true;
-
 /** writes the switch, keeping the other keys; temp file + rename, so a reader never sees half a file */
-export function set(dir, on) {
-  const f = file(dir), tmp = `${f}.${process.pid}.tmp`;
+function setAt(r, on) {
+  const f = fileAt(r), tmp = `${f}.${process.pid}.tmp`;
   mkdirSync(dirname(f), { recursive: true });
-  writeFileSync(tmp, `${JSON.stringify({ ...read(dir), automode: Boolean(on) }, null, 2)}\n`);
+  writeFileSync(tmp, `${JSON.stringify({ ...readAt(r), automode: Boolean(on) }, null, 2)}\n`);
   renameSync(tmp, f);
+}
+
+/** the settings file of the project that `dir` (a checkout or a worktree) belongs to */
+export const file = (dir) => fileAt(root(dir));
+export const isOn = (dir) => readAt(root(dir)).automode === true;
+export const set = (dir, on) => setAt(root(dir), on);
+
+// a line that names the velin program, `automode` and a bare on|off, in any order (so also a line it cannot read)
+const SWITCH = (c) => /(?<![\w-])velin(?:-agent)?(?![\w-])/i.test(c) && /\bautomode\b/i.test(c) && /(?<![\w-])(?:on|off)(?![\w-])/i.test(c);
+
+/**
+ * The approve hook's first step. Switching automode is the person's decision: it answers "ask" (and returns true).
+ * With automode on for the project it returns true too (starts and sends go on unasked). false = go on judging.
+ */
+export function early(call) {
+  const r = root(call?.cwd), command = String(call?.tool_input?.command ?? "");
+  if (SWITCH(command)) {
+    focusTerminal(process.env.HC_TERMINAL_ID);
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+      hookEventName: "PreToolUse", permissionDecision: "ask",
+      permissionDecisionReason: `Zapnout/Vypnout automode projektu ${basename(r)}: rozhoduje člověk`,
+    } }));
+    return true;
+  }
+  return readAt(r).automode === true;
 }
 
 const ON = (p) => `AUTOMODE ON for ${p}: do not wait for the user's approval of briefs, agent starts or sends; decide product questions `
@@ -41,8 +64,9 @@ export function cli(args) {
   if (!/^(on|off|status)$/.test(sub ?? "")) {
     throw Object.assign(new Error("automode on|off|status [--project <dir>] [--json]"), { code: "bad_args" });
   }
-  if (sub !== "status") set(project, sub === "on");
-  const reply = { ok: true, project: root(project), automode: isOn(project), file: file(project) };
+  const r = root(project);
+  if (sub !== "status") setAt(r, sub === "on");
+  const reply = { ok: true, project: r, automode: readAt(r).automode === true, file: fileAt(r) };
   if (json) return reply;
   process.stdout.write(`Automode ${reply.automode ? "zapnutý" : "vypnutý"} pro ${basename(reply.project)}\n`);
   process.exit(0);
@@ -53,9 +77,9 @@ export function hook() {
   try {
     const dir = JSON.parse(readFileSync(0, "utf8"))?.cwd;
     if (typeof dir !== "string" || !dir) return;
-    const name = basename(root(dir));
+    const r = root(dir), name = basename(r);
     process.stdout.write(JSON.stringify({ hookSpecificOutput: {
-      hookEventName: "UserPromptSubmit", additionalContext: isOn(dir) ? ON(name) : `Automode off for ${name}.`,
+      hookEventName: "UserPromptSubmit", additionalContext: readAt(r).automode === true ? ON(name) : `Automode off for ${name}.`,
     } }));
   } catch {}
 }
