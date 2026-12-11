@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-11 12:39:17",
-  "lastId": "SPAI-168",
+  "lastUpdated": "2026-12-11 13:38:45",
+  "lastId": "SPAI-169",
   "records": [
     {
       "id": "SPAI-001",
@@ -2691,8 +2691,8 @@
       "id": "SPAI-165",
       "title": "Automode per project: the orchestrator works without waiting for approvals",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 10:51:10",
       "tags": [
         "agent",
@@ -2707,8 +2707,8 @@
       "id": "SPAI-166",
       "title": "Automode per project: switch, hook and velin-agent command (SPAI-165)",
       "type": "Todo",
-      "status": "todo",
-      "symbol": ".",
+      "status": "done",
+      "symbol": "x",
       "timestamp": "2026-12-11 10:58:38",
       "tags": [
         "agent",
@@ -2750,6 +2750,23 @@
       "project": "velin-herdr",
       "projectPath": "D:/01_programovani/velin-herdr",
       "file": "2026-12-11-SPAI-168-git-itself-refuses-agents-changes-to-main-and.md"
+    },
+    {
+      "id": "SPAI-169",
+      "title": "reviewer-guard allows the knowledge base and LSP for reviewers",
+      "type": "Todo",
+      "status": "todo",
+      "symbol": ".",
+      "timestamp": "2026-12-11 12:50:53",
+      "tags": [
+        "security",
+        "guard",
+        "review"
+      ],
+      "priority": "medium",
+      "project": "velin-herdr",
+      "projectPath": "D:/01_programovani/velin-herdr",
+      "file": "2026-12-11-SPAI-169-reviewer-guard-allows-the-knowledge-base-and-lsp.md"
     }
   ]
 }

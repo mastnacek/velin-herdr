@@ -51,7 +51,10 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
   `spai add` k záznamu doplní český překlad (`spai show`, pole `body_cs`) a ten ukazuji uživateli ke schválení
   (jako to ukazoval Velín); log se nepřekládá. Agent dostane anglický originál. Záznam úkolu mi nesmí zůstat
   závislý na zadání (`--after` nepoužívám, nebo ho po zápisu odeberu přes `spai dep ... --remove`). V těle hlavička `WORKDIR`,
-  `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslované kroky, očekávaná zpráva a návrh commitu. Kritérium
+  `ALLOWED_PATHS`, `GATE`, `HARD_CONSTRAINTS`, očíslované kroky, očekávaná zpráva a návrh commitu. `GATE` codera
+  je jen `bash tools/check.sh` a `herdr-app check <mod>`; `./install.sh` ani snímek okna coder nespouští: nainstaluje
+  neschválený kód do Herdru uživatele (postřeh SPAI-193 @jaroslav). Instaluji já po sloučení, vzhled ověřím snímkem
+  potom; náhled větve v odděleném okně je SPAI-136. Kritérium
   hotovo musí být splnitelné v rozsahu úkolu, známé chyby cizích úkolů se uvedou jako výjimky. `ALLOWED_PATHS`
   změny kódu vždy obsahuje i `tools/arch-exceptions.txt (only to lower a limit)`: gate vyžaduje snížit výjimku,
   když soubor zkrátí. `HARD_CONSTRAINTS` vždy uvádí pravidla kódu: řádek nejvýš 140 znaků, soubor nejvýš 400 řádků
@@ -66,6 +69,11 @@ velin-agent agent send|wait|read|stop|end <jméno> ...
 - **Uživatel schvaluje každé zadání předem:** ukážu celé zadání v odpovědi a počkám na OK, teprve potom spustím
   `agent start`. Totéž platí pro `send`, který mění úkol. Tato relace není role orchestrátor, takže ji Claude Code
   sám nezastaví; schvalovací dotaz (`hook approve`) mají jen orchestrátoři spuštění přes `velin-agent`.
+  **Výjimka: automode projektu** (uživatel, 2026-12-11). Hook `UserPromptSubmit` (`velin-agent hook automode`) přidá
+  každému tahu řádek `AUTOMODE ON …` nebo `Automode off …`. Při ON zadání ani `start`/`send` neschvaluji předem,
+  produktové otázky rozhoduji sám (doporučená možnost) a každé rozhodnutí zapíšu do `spai log`; dál se zastavím u
+  `--force`, mazání záznamů SPAI, odstranění worktree se soubory a schvalování nástrojů agentů. Automode zapíná a
+  vypíná jen uživatel („A“ v čipu projektu nebo `velin-agent automode on|off`, které se ho vždy zeptá).
 - Soubory brány (`tools/check.sh`, `tools/arch.test.mjs`, testy z `main`, `.githooks/`, `.claude/` mimo `tmp/`)
   coder ani tester upravit nesmějí (hook `gate-files`). Povolí-li je zadání v `ALLOWED_PATHS`, zapíšu je
   po založení worktree a před první zprávou coderovi do `<wt>/.claude/allow-gate` (jedna cesta na řádek, git ho

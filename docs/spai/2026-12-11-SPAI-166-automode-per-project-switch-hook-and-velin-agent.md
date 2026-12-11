@@ -2,20 +2,21 @@
 type: Todo
 title: "Automode per project: switch, hook and velin-agent command (SPAI-165)"
 timestamp: 2026-12-11 10:58:38
-status: todo
+status: done
 source: claude-code
 tags: [agent, coder, orchestration]
 facets:
   project: velin-herdr
   project_path: D:/01_programovani/velin-herdr
-spai_symbol: '.'
+spai_symbol: 'x'
 lang: en
 title_cs: "Automode podle projektu: switch, hook a příkaz velin-agent (SPAI-165)"
+done_evidence: "6975056, check.sh exit 0, arch ok, status errors [], review Approve"
 ---
 
 # SPAI-166: Automode per project: switch, hook and velin-agent command (SPAI-165)
 
-. Automode per project: switch, hook and velin-agent command (SPAI-165) @velin-herdr :agent:coder:orchestration:
+x Automode per project: switch, hook and velin-agent command (SPAI-165) @velin-herdr :agent:coder:orchestration:
 
 WORKDIR: D:/01_programovani/velin-herdr/.claude/worktrees/spai-automode (your cwd)
 ALLOWED_PATHS: agent/automode.mjs (new), agent/velin-agent.mjs (wiring only, must not grow, see constraints), agent/project-layer.mjs (only if a helper must be exported), mods/velin-projects/ (the toggle), .claude/settings.json (only to add the UserPromptSubmit hook; listed in .claude/allow-gate), new tools/automode.test.mjs, tools/arch-exceptions.txt (only to lower a limit)
@@ -36,3 +37,11 @@ Steps:
 
 Report: files changed, CLI and hook usage, test output, gate, status errors, screenshot paths, what you could not verify.
 Commit proposal: "✨ feat(agent): automode per project, switch in the top bar and velin-agent automode (SPAI-165)"
+
+## Log
+- 2026-12-11 12:43 (claude-code) Orchestrator: never write into gate logs or fake gate output; the orchestrator reruns the gate itself. .claude/settings.json is listed in .claude/allow-gate for this task.
+- 2026-12-11 12:58 (claude-code) User 2026-12-11 (added step): when a project is in automode, its orchestrator row in the session list (mods/velin-sessions) shows a distinct 'A' badge: bold, velin_spark colour on velin_spark_bg (fallback accent/selected), tooltip 'Automode zapnutý: orchestrátor pracuje bez potvrzování'; nothing when off. State only through velin-agent automode status --json (move the exec helper of features/automode/auto.js to shared/automode.js and use it from both mods), refreshed from init/timer (skip when hidden), never from render. Screenshot of the row with the badge.
+- 2026-12-11 12:58 (claude-code) Decision 2026-12-11 (orchestrator, user said 'it seems global, I wanted per project'): storage is per project and correct; the separate 'Auto' button after the active tab looks global. The toggle becomes an 'A' inside every project chip of the top bar: a project with automode on shows a bold 'A' in velin_spark on velin_spark_bg in its own chip, also when it is not active; off shows a muted 'A' only in the active chip (to switch it on); click toggles only that project; tooltip 'Automode tohoto projektu: zapnuto/vypnuto'. The state of every local space is read (one velin-agent automode status per space folder/main checkout), not just the active one.
+- 2026-12-11 13:21 (claude-code) Review 1 (76c8536): F1 Important verified (orchestrator runs velin-agent automode on unasked; probe: hook approve prints nothing), F2-F4 minor sent with it; F5 minor (header comments of velin-sessions/main.js and velin-agent.mjs shortened, lost the note that Kanban/Agenti are tabs not buttons and the features/restore mention) not fixed. Known and accepted (SPAI-182): writing the settings file directly is not guarded.
+- 2026-12-11 13:38 (claude-code) Merged 6975056 after review 2 Approve. Minor left: F3 a click during a refresh is dropped; F5 shortened comments; the switch check also asks when a command only mentions 'velin-agent automode on' in a message (user saw it 2026-12-11, safe-side over-ask); script/file-write bypasses accepted (SPAI-182). User has automode on for velin-herdr, notes-port and dejaview.
+- 2026-12-11 13:38 (spai) done: 6975056, check.sh exit 0, arch ok, status errors [], review Approve
