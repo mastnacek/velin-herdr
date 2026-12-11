@@ -596,7 +596,8 @@ command -v python3 >/dev/null 2>&1 || pybin=python
 out="$(printf '%s' "$input" | MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' PYTHONUTF8=1 "$pybin" -I -c "$py" "$role" 2>/dev/null)" || out=""
 case "$out" in
   ALLOW) exit 0 ;;
-  "") printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"agent-no-spawn could not run (fail closed): it needs python3"}}' ;;
+  "") printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny",'\
+'"permissionDecisionReason":"agent-no-spawn could not run (fail closed): it needs python3"}}' ;;
   *) printf '%s\n' "$out" ;;
 esac
 exit 0

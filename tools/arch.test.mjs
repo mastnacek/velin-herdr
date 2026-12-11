@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pitfalls } from "./arch-pitfalls.mjs";
 
 const MAX_LINES = 400;
 const MAX_WIDTH = 140;
@@ -158,11 +159,24 @@ export function check(root) {
     if (parts[0] === "mods") {
       for (const f of renderSpawns(code)) add(path, lineOf(code, f.index), "R7", f.what);
     }
+    for (const f of pitfalls(code, closing, parts[0] === "mods" || parts[0] === "shared")) add(path, lineOf(code, f.index), f.rule, f.what);
     if (parts[0] === "mods" || parts[0] === "shared") {
       code.split("\n").forEach((l, i) => {
         for (const m of l.matchAll(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_])/g)) {
           add(path, i + 1, "R5", `hex colour ${m[0]}, take it from theme()`);
         }
+      });
+    }
+  }
+  // R2 only for the shell hooks (bundled is skipped by walk): role hooks and the git hooks.
+  for (const dir of ["agent/bundled/roles/.claude/hooks", ".githooks"]) {
+    if (!existsSync(join(root, dir))) continue;
+    for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {
+      if (!e.isFile() || (dir !== ".githooks" && !e.name.endsWith(".sh"))) continue;
+      const lines = readFileSync(join(root, dir, e.name), "utf8").split("\n");
+      lines.forEach((l, i) => {
+        const w = l.replace(/\r$/, "").length;
+        if (w > MAX_WIDTH) add(`${dir}/${e.name}`, i + 1, "R2", `${w} characters, max ${MAX_WIDTH}`);
       });
     }
   }
@@ -179,7 +193,7 @@ export function parseExceptions(text, file = "exceptions") {
     const l = raw.replace(/#.*/, "").trim();
     if (!l) continue;
     const [path, rule, ...rest] = l.split(/\s+/);
-    const m = /^(R[1-7])=(\d+)$/.exec(rule ?? "");
+    const m = /^(R(?:[1-9]|1[01]))=(\d+)$/.exec(rule ?? "");
     if (!path || !m || rest.length) throw new Error(`${file}:${i + 1}: expected '<path> <rule>=<n>  # reason'`);
     out.push({ path, rule: m[1], n: Number(m[2]), line: i + 1 });
   }
