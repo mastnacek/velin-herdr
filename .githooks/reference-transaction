@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# reference-transaction: git itself refuses an agent's changes to main, tags and branch deletion (SPAI-168).
+# Whatever the spelling (git.exe, alias, script, xargs), git runs this hook; no command text is parsed.
+# A process is an agent when CC_ROLE is set to a role other than orchestrator, or when the repository it writes
+# is an agent worktree (toplevel under <main checkout>/.claude/worktrees/). Neither marker: everything is allowed.
+# An agent may move only refs/heads/agent/<folder name of its worktree>, not the branch HEAD happens to name.
+# The orchestrator commits and rebases on an agent branch through `git -C <worktree>`: the worktree marker holds,
+# but that branch is the worktree's own, so it passes.
+# Not a hard boundary: an agent that clears CC_ROLE and writes the main checkout through `git -C <main>` passes
+# (agent-no-spawn.sh denies clearing CC_ROLE as a second layer). Only the state 'prepared' is judged.
+set -u
+[ "${1:-}" = prepared ] || exit 0
+
+agent=0
+role="${CC_ROLE:-}"
+[ -n "$role" ] && [ "$role" != orchestrator ] && agent=1
+top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo /)")"
+# Paths compare case-insensitively (Windows).
+top_l="${top,,}/"
+main_l="${main,,}"
+own=""
+case "$top_l" in "$main_l/.claude/worktrees/"?*) agent=1; own="refs/heads/agent/$(basename "$top")" ;; esac
+[ "$agent" = 1 ] || exit 0
+# own = the branch named after the worktree folder, whatever HEAD says (HEAD can be switched, or detached
+# during a rebase; the rebase still finishes by updating this very branch).
+own="${own,,}"
+
+while read -r old new ref; do
+  case "$ref" in
+    refs/tags/*) why="tags" ;;
+    refs/heads/*)
+      if [[ "$new" =~ ^0+$ ]]; then why="deleting branches"
+      elif [ "${ref,,}" != "$own" ]; then why="branch ${ref#refs/heads/}"
+      else continue; fi ;;
+    *) continue ;;
+  esac
+  echo "reference-transaction: only the orchestrator may change $why ($ref)." >&2
+  exit 1
+done
+exit 0

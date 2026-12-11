@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# pre-push: an agent never pushes (SPAI-168). Same two markers as reference-transaction: CC_ROLE set to a role other
+# than orchestrator, or a repository that is an agent worktree (<main checkout>/.claude/worktrees/...).
+set -u
+role="${CC_ROLE:-}"
+agent=0
+[ -n "$role" ] && [ "$role" != orchestrator ] && agent=1
+top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo /)")"
+case "${top,,}/" in "${main,,}/.claude/worktrees/"?*) agent=1 ;; esac # case-insensitive (Windows)
+if [ "$agent" = 1 ]; then
+  echo "pre-push: only the orchestrator may push." >&2
+  exit 1
+fi
+exit 0

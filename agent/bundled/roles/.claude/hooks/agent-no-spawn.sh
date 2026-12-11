@@ -13,6 +13,8 @@
 # Denied outright: an encoded PowerShell command, a shell fed from stdin (`echo '…' | sh`), a command word that the shell
 # builds (`$` * ? [ { or a backtick: cla*de, $(which claude)), an interpreter -c/-e whose code names an agent program.
 # A mention as an argument (`cat notes.md`, `rg claude`, `wc -l`, `ls`) is allowed.
+# Also denied: a command that clears or changes CC_ROLE (env -u/-i, unset, CC_ROLE=…, export, Remove-Item Env:CC_ROLE,
+# $env:CC_ROLE =, SetEnvironmentVariable): the git hooks of SPAI-168 read it, this is their cheap second layer.
 # A session without CC_ROLE (the user) and the orchestrator are not limited.
 # Velín wires it in with --settings for every agent role.
 # The Agent tool (sub-agents) is forbidden by Velín with --disallowedTools.
@@ -343,12 +345,38 @@ def runner(w, depth):
         judge(w, depth + 1)
 
 
+PS_ENV_CMDS = {"remove-item", "ri", "rm", "del", "erase", "set-item", "si", "clear-item", "ci", "new-item", "ni"}
+ROLE_MSG = ("CC_ROLE marks you as an agent (git hooks and guards read it): do not clear or change it. "
+            "Git refuses agents changes to main, tags and pushes; leave that to the orchestrator.")
+
+
+def role_guard(w):
+    """Second layer next to the git hooks: deny a command that clears or changes CC_ROLE."""
+    a, rest, name = w[0], w[1:], base(w[0])
+    if a.startswith("CC_ROLE=") or re.match(r"(?i)^\$\{?env:cc_role", a):
+        deny(ROLE_MSG)
+    if name in ("unset", "unsetenv") and "CC_ROLE" in rest:
+        deny(ROLE_MSG)
+    if name in ("export", "declare", "typeset", "readonly", "local") and any(x.startswith("CC_ROLE=") for x in rest):
+        deny(ROLE_MSG)
+    if name in PS_ENV_CMDS and any(re.match(r"(?i)^env:cc_role$", x) for x in rest):
+        deny(ROLE_MSG)
+    if name == "env":
+        for k, o in enumerate(rest):
+            if not o.startswith("-"):
+                break
+            if o in ("-", "-i", "--ignore-environment") or o == "-u" and rest[k + 1:k + 2] == ["CC_ROLE"] or \
+                    o in ("-uCC_ROLE", "--unset=CC_ROLE") or o == "--unset" and rest[k + 1:k + 2] == ["CC_ROLE"]:
+                deny(ROLE_MSG)
+
+
 def judge(w, depth):
     w = list(w)
     for _ in range(40):
         if not w:
             return
         a = w[0]
+        role_guard(w)
         if ASSIGN.match(a) or a in KEYWORDS:
             w.pop(0)
             continue
@@ -550,6 +578,8 @@ def pwsh(args, depth):
 
 try:
     ti = (json.loads(sys.stdin.read()).get("tool_input") or {})
+    if re.search(r"(?i)SetEnvironmentVariable\W+CC_ROLE", ti.get("command") or ""):
+        deny(ROLE_MSG)
     run(ti.get("command") or "")
     print("ALLOW")
 except Deny as e:
